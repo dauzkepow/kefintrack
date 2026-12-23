@@ -31,6 +31,13 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-23] Arah visual: tenang, rapi, jelas; grafik bulat dan daftar transaksi dari referensi-1, biru, tombol, dan isian lega dari referensi-2; detail di docs/DESIGN.md (Bos)
+- [2026-12-23] Beranda menampilkan Pemasukan dan Pengeluaran sama besar; gradasi hanya sedikit di kartu total (Bos)
+- [2026-12-23] Menu bawah: Beranda, Transaksi, tombol + (pilihan "Ketik" atau "Scan nota"), Tanya, Pengaturan (Bos)
+- [2026-12-23] Sapaan "Selamat pagi" beremoji dan avatar kartun dipertahankan, hanya di kepala Beranda; teks lain tanpa sapaan, bila terpaksa "kamu" (Bos; batas "hanya Beranda" adalah asumsi koordinator untuk dicek)
+- [2026-12-23] Mode gelap ditunda; warna dinamai berdasarkan fungsi agar mudah ditambah (Bos)
+- [2026-12-23] Tulisan besar, kontras tinggi, tombol utama dekat jempol karena sering dipakai di luar ruangan dan satu tangan (Bos)
+- [2026-12-23] Logo: konsep sederhana huruf K biru (Bos)
 - [2026-12-23] Stack: React Native Expo + TypeScript + NativeWind, SQLite + Drizzle ORM, tanpa backend atau database eksternal (Bos)
 - [2026-12-23] Hanya untuk Bos sendiri, HP Infinix Note 50 Pro (Android 16), dipasang lewat APK tanpa Play Store, biaya Rp0, tanpa tenggat (Bos)
 - [2026-12-23] Urutan fitur: catat manual, dashboard, kunci, scan nota, notifikasi Livin', backup Drive, export, chatbot (Bos)
