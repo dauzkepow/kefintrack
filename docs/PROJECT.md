@@ -9,18 +9,27 @@ Diisi saat awal proyek (Loly menanyakan, Mika melengkapi setelah arsitektur dise
 
 ## Stack
 - Backend: tidak ada
-- Frontend / Mobile: React Native Expo + TypeScript + NativeWind (Android)
-- Database: SQLite lokal di HP + Drizzle ORM
+- Frontend / Mobile: React Native Expo SDK 57 + TypeScript + NativeWind 4.2 + expo-router (Android)
+- Database: SQLite lokal di HP (expo-sqlite) + Drizzle ORM 0.45
+- Layanan luar: Gemini `gemini-3.5-flash-lite` (gratis), Google Drive (scope `drive.file`)
+- Test: Jest, React Native Testing Library, better-sqlite3
+- Detail: `docs/ARCHITECTURE.md`, `docs/API.md`
 
 ## Struktur folder
-<!-- contoh: backend/ (Laravel), frontend/ (React), mobile/ (Flutter) -->
+Proyek Node di root repo (supaya `scripts/cek.sh` mendeteksi). Aturan lapisan di ARCHITECTURE bagian 3.
+- `src/app/` layar, `src/components/`, `src/features/`, `src/services/`, `src/db/`, `src/lib/`, `src/constants/`
+- `__tests__/` test, `drizzle/` migrasi, `modules/livin-listener/` modul Kotlin, `assets/`
+- `android/` dibuat otomatis, tidak di-commit
 
 ## Perintah
-- Install:
-- Jalankan lokal:
-- Test:
-- Lint:
-- Build:
+Berlaku setelah task 0 dan 1 (belum ada kode).
+- Install: `npm install` (menambah paket Expo: `npx expo install <paket>`)
+- Jalankan lokal: `npm run android` (pertama kali, atau setelah menambah modul native), selanjutnya `npm start`
+- Test: `npm test`
+- Lint: `npm run lint`
+- Build: `npm run build` (cek tipe TypeScript, dipakai `cek.sh`)
+- APK harian: `npm run apk`, lalu tanda tangani dengan `apksigner` (langkah di `docs/DEPLOY.md`, dibuat di task 11)
+- Migrasi database: `npx drizzle-kit generate`
 
 > `scripts/cek.sh` mendeteksi otomatis Laravel/CI3 (PHP), Node/React, Flutter, dan Go.
 > Untuk pemeriksaan tambahan, buat `scripts/cek-khusus.sh`.
@@ -31,6 +40,13 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-23] Sapaan memakai nama "Bayu" dan bisa diganti di Pengaturan (Bos); nama ikut backup, batas 20 karakter (usulan, disetujui bila di-merge)
+- [2026-12-23] Expo SDK 57 + NativeWind 4, bukan SDK 58 karena NativeWind 5 masih release candidate (usulan Mika, disetujui bila di-merge)
+- [2026-12-23] APK dibangun di komputer sendiri dengan JDK 17; EAS gratis hanya cadangan (usulan Mika)
+- [2026-12-23] Varian uji `id.kefintrack.app.dev` terpisah dari aplikasi harian `id.kefintrack.app` agar data tidak hilang; keystore disimpan Bos di luar repo (usulan Mika)
+- [2026-12-23] Chatbot: Gemini hanya memahami pertanyaan dan memilih transaksi; angka dan kalimat jawaban dibuat aplikasi (usulan Mika)
+- [2026-12-23] Semua biaya transfer atau admin masuk rincian kategori "Biaya admin" (usulan Mika, mohon dicek Bos)
+- [2026-12-23] Pembaca notifikasi Livin' ditulis sendiri sebagai modul Kotlin kecil dengan penyaringan di sisi native (usulan Mika)
 - [2026-12-23] Arah visual: tenang, rapi, jelas; grafik bulat dan daftar transaksi dari referensi-1, biru, tombol, dan isian lega dari referensi-2; detail di docs/DESIGN.md (Bos)
 - [2026-12-23] Beranda menampilkan Pemasukan dan Pengeluaran sama besar; gradasi hanya sedikit di kartu total (Bos)
 - [2026-12-23] Menu bawah: Beranda, Transaksi, tombol + (pilihan "Ketik" atau "Scan nota"), Tanya, Pengaturan (Bos)
@@ -54,6 +70,13 @@ Contoh:
 - docs/API.md (kontrak API)
 - .claude/, .githooks/, scripts/
 -->
+
+- `scripts/`, `.claude/`, `.githooks/`
+- `docs/PRD.md`, `docs/DESIGN.md`, `docs/API.md`: berubah hanya lewat PR yang disetujui Bos
+- Migrasi di `drizzle/` yang sudah di-merge: buat migrasi baru, jangan diedit
+- applicationId dan keystore setelah APK harian terpasang (mengubahnya memaksa uninstall, data hilang)
+- Keystore, API key, dan token tidak pernah masuk repo
+- Biaya Rp0: jangan memakai layanan berbayar
 
 ## Target deploy
 <!-- server / hosting / Play Store / TestFlight, diisi Kiki -->

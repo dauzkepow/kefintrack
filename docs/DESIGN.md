@@ -9,7 +9,7 @@ Wujud visual (9 layar utama dan design system, hanya bisa dibuka Bos): https://c
 | No | Asumsi |
 |---|---|
 | D-1 | Sapaan "Selamat pagi, <nama> 👋" dan avatar kartun **hanya** di kepala Beranda. Semua teks lain tanpa sapaan dan tanpa emoji. |
-| D-2 | `<nama>` adalah nama panggilan Bos yang ditanam di aplikasi (PRD tidak punya isian nama). Bos memberi nama panggilannya sebelum Beranda dibuat. |
+| D-2 | `<nama>` adalah nama panggilan, awalnya "Bayu", bisa diubah di Pengaturan (PRD F-02.6 sampai F-02.8). Maksimal 20 karakter. |
 | D-3 | Di kartu total, Pemasukan dan Pengeluaran ditumpuk (atas dan bawah) dengan ukuran sama, karena angka panjang tidak muat bila berjajar. |
 | D-4 | Grafik bulat menampilkan Pengeluaran dulu; ada tombol untuk pindah ke Pemasukan. |
 | D-5 | "Antrean menunggu dicek" dibuka lewat spanduk di Beranda dan Transaksi. Export dibuka lewat tombol "Export" di halaman Transaksi (atau lewat chatbot). |
@@ -219,7 +219,7 @@ Logo, "Masukkan PIN", 6 titik, **tombol angka** (tombol sidik jari di kiri bawah
 ### L-04 Beranda
 | Urutan | Isi |
 |---|---|
-| 1 | Avatar + "Selamat pagi, <nama> 👋" (`title`, boleh 2 baris) |
+| 1 | Avatar + "Selamat pagi, <nama> 👋" (`title`, boleh 2 baris). `<nama>` dari Pengaturan, awal "Bayu" |
 | 2 | Spanduk peringatan bila ada: antrean, atau "Baca notifikasi tidak aktif" |
 | 3 | Pilihan periode: Harian, Mingguan, Bulanan (awal), Tahunan |
 | 4 | Baris geser: tombol `‹`, "Desember 2026", tombol `›`. Konten juga bisa diusap ke samping |
@@ -282,6 +282,7 @@ Daftar berkelompok, baris minimal 56.
 
 | Kelompok | Isi |
 |---|---|
+| Profil | Isian "Nama panggilan" (maksimal 20 karakter), "Simpan" |
 | Keamanan | Ganti PIN; saklar "Sidik jari atau wajah" |
 | Scan dan chatbot | Isian "API key Gemini" (tersembunyi, ada tombol lihat), "Simpan", **"Tes API key"** |
 | Baca notifikasi | Status Aktif / Tidak aktif, "Buka pengaturan HP", "Panduan" |
@@ -353,6 +354,7 @@ Gaya: pendek, langsung, tanpa sapaan (kecuali Beranda). Bila terpaksa menyebut o
 | Tanggal di masa depan | "Tanggal tidak boleh lebih dari waktu sekarang" |
 | Kategori kosong | "Nama kategori wajib diisi" |
 | Kategori sama | "Nama ini sudah dipakai" |
+| Nama panggilan kosong | "Nama panggilan wajib diisi" |
 
 **Konfirmasi (judul, isi, tombol)**
 | Aksi | Teks |
@@ -363,10 +365,10 @@ Gaya: pendek, langsung, tanpa sapaan (kecuali Beranda). Bila terpaksa menyebut o
 | Tolak antrean | "Tolak item ini?" / "Item dihapus dan tidak dicatat." / "Tolak", "Batal" |
 | Hapus data (1) | "Hapus semua data?" / "Semua transaksi dan foto di HP akan hilang." / "Lanjut", "Batal" |
 | Hapus data (2) | "Yakin hapus semua?" / "Ini tidak bisa dibatalkan." / "Hapus data", "Batal" |
-| Pulihkan | "Ganti data di HP?" / "Transaksi, kategori, dan antrean diganti isi backup <tanggal>." / "Pulihkan", "Batal" |
+| Pulihkan | "Ganti data di HP?" / "Transaksi, kategori, antrean, dan nama panggilan diganti isi backup <tanggal>." / "Pulihkan", "Batal" |
 
 **Berhasil (toast)**
-"Transaksi disimpan", "Perubahan disimpan", "Transaksi dihapus", "Kategori disimpan", "Item disetujui", "Item ditolak", "PIN disimpan", "API key disimpan", "Backup selesai", "Data dipulihkan". Tes key: "API key berhasil dan bisa digunakan".
+"Transaksi disimpan", "Perubahan disimpan", "Transaksi dihapus", "Kategori disimpan", "Item disetujui", "Item ditolak", "PIN disimpan", "Nama disimpan", "API key disimpan", "Backup selesai", "Data dipulihkan". Tes key: "API key berhasil dan bisa digunakan".
 
 **Gagal: scan, tes API key, chatbot** (`<aksi>` = "Scan nota", "Tes", atau "Tanya")
 | Penyebab | Teks | Tombol |

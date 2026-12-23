@@ -86,12 +86,16 @@ Semua fitur masuk versi pertama dan dikerjakan bertahap sesuai urutan F-01 sampa
 - F-02.3 Jika periode punya transaksi, saat dashboard tampil, maka ada grafik dan rincian total per kategori, dan jumlah rincian sama dengan total.
 - F-02.4 (kosong) Jika periode tidak punya transaksi, saat dipilih, maka total tampil `Rp0` dan ada tulisan "Belum ada transaksi".
 - F-02.5 (gagal) Jika data gagal dibaca, saat dashboard dibuka, maka tampil pesan kesalahan dan tombol "Coba lagi", bukan angka `Rp0`.
+- F-02.6 Jika nama panggilan belum pernah diubah, saat Beranda dibuka, maka sapaan memakai nama "Bayu".
+- F-02.7 Jika Bos mengubah nama panggilan di Pengaturan lalu menekan "Simpan", saat Beranda dibuka, maka sapaan memakai nama baru, juga setelah aplikasi ditutup.
+- F-02.8 (gagal) Jika nama panggilan kosong atau hanya spasi, saat menekan "Simpan", maka ditolak dengan pesan "Nama panggilan wajib diisi" dan nama lama tetap dipakai.
 
 **Aturan bisnis**
 
 - Harian: 00.00 sampai 23.59. Mingguan: Senin sampai Minggu. Bulanan: tanggal 1 sampai akhir bulan. Tahunan: 1 Januari sampai 31 Desember.
 - Periode yang terbuka pertama kali: Bulanan, bulan berjalan.
 - Pindah uang tidak dihitung, kecuali biayanya.
+- Nama panggilan: 1 sampai 20 karakter (spasi di awal dan akhir dibuang), nama awal "Bayu".
 
 ### F-03 Kunci keamanan
 
@@ -176,13 +180,13 @@ Semua fitur masuk versi pertama dan dikerjakan bertahap sesuai urutan F-01 sampa
 - F-06.1 Jika akun Google sudah dihubungkan, saat menekan "Backup sekarang", maka file backup tersimpan di Drive dan waktu backup terakhir tampil.
 - F-06.2 Jika backup otomatis aktif dan backup terakhir sudah 24 jam atau lebih, saat jadwal latar belakang berjalan atau aplikasi dibuka, maka backup dibuat tanpa menekan apa pun.
 - F-06.3 (gagal) Jika tidak ada internet, login Google berakhir, atau Drive penuh, saat backup, maka data di HP tetap utuh, tampil penyebabnya, dan waktu backup terakhir tidak berubah.
-- F-06.4 Jika ada file backup, saat memilih "Pulihkan", memilih file, dan mengonfirmasi, maka semua transaksi, kategori, dan antrean di HP diganti isi file itu.
+- F-06.4 Jika ada file backup, saat memilih "Pulihkan", memilih file, dan mengonfirmasi, maka semua transaksi, kategori, antrean, dan nama panggilan di HP diganti isi file itu.
 - F-06.5 (gagal) Jika file rusak atau unduhan putus, saat memulihkan, maka data di HP tidak berubah dan tampil pesan.
 - F-06.6 (kosong) Jika belum ada file backup, saat membuka "Pulihkan", maka tampil "Belum ada backup".
 
 **Aturan bisnis**
 
-- Isi backup: transaksi, kategori, antrean. Tidak termasuk foto nota, PIN, dan API key.
+- Isi backup: transaksi, kategori, antrean, nama panggilan. Tidak termasuk foto nota, PIN, dan API key.
 - Disimpan 7 file terbaru; yang lebih lama dihapus aplikasi.
 - Login Google hanya untuk backup.
 - Jika backup terakhir lebih dari 3 hari, menu Pengaturan menampilkan peringatan.
@@ -267,7 +271,7 @@ Semua fitur masuk versi pertama dan dikerjakan bertahap sesuai urutan F-01 sampa
 | Kategori | nama*, jenis* (pemasukan atau pengeluaran), bawaan atau buatan* | - |
 | Item antrean | waktu terima*, teks asli*, jenis, nominal, biaya, keterangan | Menjadi 1 transaksi bila disetujui. |
 | Foto nota | file* | Milik 1 transaksi. |
-| Pengaturan | PIN*, biometrik aktif, backup otomatis, waktu backup terakhir, akun Google, API key Gemini | Satu per aplikasi. |
+| Pengaturan | PIN*, nama panggilan* (awal "Bayu"), biometrik aktif, backup otomatis, waktu backup terakhir, akun Google, API key Gemini | Satu per aplikasi. |
 
 **Data sensitif:** seluruh transaksi, foto nota, PIN, API key, akun Google.
 
@@ -350,6 +354,8 @@ Semua fitur masuk versi pertama dan dikerjakan bertahap sesuai urutan F-01 sampa
 | B-15 | Riwayat chat tidak disimpan; tanpa periode, chatbot memakai bulan berjalan | F-08 |
 | B-16 | Target waktu layar, scan, dan chatbot di bagian 7; aplikasi hanya posisi tegak | Semua |
 | B-17 | Tambahan kecil: ganti PIN, peringatan bila baca notifikasi mati, panduan penghemat baterai, peringatan bila backup lebih dari 3 hari | F-03, F-05, F-06 |
+| B-18 | Nama panggilan maksimal 20 karakter, tidak boleh kosong | F-02 |
+| B-19 | Nama panggilan ikut backup dan dipulihkan | F-02, F-06 |
 
 ## 10. Pertanyaan terbuka
 
