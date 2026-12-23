@@ -2,6 +2,8 @@
 
 Tanggal: 2026-12-23. Penyusun: Mity. Status: menunggu persetujuan Bos lewat Pull Request.
 
+Wujud visual (9 layar utama dan design system, hanya bisa dibuka Bos): https://claude.ai/artifact/KXRqowRdMyrLJrESuMaMDS. Data di layar adalah contoh karangan. Jika berbeda dengan dokumen ini, dokumen ini yang berlaku.
+
 ## 0. Mohon dicek Bos (merge berarti setuju)
 
 | No | Asumsi |
