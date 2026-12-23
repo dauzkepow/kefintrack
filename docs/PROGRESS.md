@@ -19,4 +19,4 @@ Tahap 1 (PRD) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: tahap 2 d
 - Keputusan: lihat "Keputusan penting" di docs/PROJECT.md.
 - Hasil uji: dokumen saja; `cek.sh` aman (pemindai rahasia), belum ada kode untuk diuji.
 - Belum selesai: Bos cek asumsi B-1 sampai B-17 (PRD bagian 9b); kirim screenshot notifikasi Livin' asli sebelum F-05.
-- PR: belum dibuat (tugas koordinator)
+- PR: https://github.com/dauzkepow/kefintrack/pull/1
