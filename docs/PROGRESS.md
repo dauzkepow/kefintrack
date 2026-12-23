@@ -19,7 +19,7 @@ Tahap 3 (arsitektur) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: ta
 - Keputusan: lihat "Keputusan penting" di docs/PROJECT.md.
 - Hasil uji: dokumen saja, belum ada kode; versi paket dicek di npm dan web, build belum dicoba (ARCHITECTURE bagian 11).
 - Belum selesai: Bos pasang JDK 17 dan siapkan HP (TASK "Persiapan Bos"); screenshot notifikasi Livin' sebelum fase 5.
-- PR: belum dibuat
+- PR: https://github.com/dauzkepow/kefintrack/pull/3
 
 ### [2026-12-23] Tahap 2 — Desain (Mity)
 - Dikerjakan: menulis arah visual, token warna dan huruf, 17 layar, teks antarmuka, konsep logo dan avatar.
