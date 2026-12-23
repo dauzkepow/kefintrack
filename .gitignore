@@ -1,0 +1,32 @@
+# Rahasia — jangan pernah di-commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
+
+# Dependensi dan hasil build
+node_modules/
+vendor/
+dist/
+build/
+coverage/
+.dart_tool/
+.gradle/
+android/local.properties
+
+# Log dan cache
+*.log
+storage/logs/*
+application/logs/*
+!application/logs/index.html
+.phpunit.result.cache
+
+# Editor dan sistem
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json

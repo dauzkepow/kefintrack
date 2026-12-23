@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Mencegah commit langsung di main/master dan mencegah file .env ikut ter-commit.
+# Diaktifkan oleh: git config core.hooksPath .githooks (dilakukan scripts/mulai-repo.sh)
+# Darurat saja: git commit --no-verify
+
+cabang=$(git symbolic-ref --short HEAD 2>/dev/null || echo "")
+
+# Commit pertama di repo kosong diperbolehkan; sesudahnya main tidak boleh dikomit langsung.
+if git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+  if [ "$cabang" = "main" ] || [ "$cabang" = "master" ]; then
+    echo "✘ Commit langsung ke '$cabang' diblokir."
+    echo "  Buat branch dulu: bash scripts/branch-baru.sh <nomor> <nama>"
+    exit 1
+  fi
+fi
+
+# File rahasia tidak boleh ikut di-commit (kecuali .env.example).
+if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)' | grep -qvE '\.example$'; then
+  echo "✘ File .env ikut ter-commit. Keluarkan dengan: git restore --staged <file>"
+  exit 1
+fi
+
+exit 0

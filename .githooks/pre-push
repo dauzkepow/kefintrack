@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Mencegah push langsung ke main/master. Perubahan harus lewat branch dan Pull Request.
+# Diaktifkan oleh: git config core.hooksPath .githooks (dilakukan scripts/mulai-repo.sh)
+# Darurat saja: git push --no-verify
+
+while read -r lokal_ref lokal_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main|refs/heads/master)
+      echo "✘ Push langsung ke '${remote_ref#refs/heads/}' diblokir."
+      echo "  Push branch task-nya, lalu merge lewat Pull Request di GitHub."
+      exit 1
+      ;;
+  esac
+done
+
+exit 0
