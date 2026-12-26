@@ -54,7 +54,7 @@ Aturan untuk semua task:
   - Selesai bila: pindah menu jalan, label dan ikon Phosphor tampil
   - Belajar: kelas NativeWind | ubah warna dan jarak satu teks
 
-- [ ] 3. [mobile] Format uang dan validasi transaksi (F-01.3, F-01.4) — cek: `npm test`
+- [x] 3. [mobile] Format uang dan validasi transaksi (F-01.3, F-01.4) — cek: `npm test`
   - File: `src/lib/money.ts`, `src/lib/validate-transaction.ts`, `src/lib/errors.ts`
   - Langkah: fungsi murni dan test batas (0, 999.999.999.999, masa depan, teks 200/100)
   - Selesai bila: test lulus untuk kasus benar dan salah
@@ -125,6 +125,12 @@ Aturan untuk semua task:
   - Langkah: pecah `onPress` tab dan JSX `BottomSheet`; docblock fungsi dalam; nama `showSubscription`, `hideSubscription`, `middleIndex`; test syarat arah usap; selidiki tombol kembali sesaat setelah + (pernah sekali keluar aplikasi)
   - Selesai bila: tidak ada test yang dilonggarkan
   - Belajar: refaktor | jalankan test sebelum dan sesudah
+
+- [ ] 55. [refaktor] Rapikan fungsi uang dan validasi (saran Miku dan Owik, task 3) — cek: `npm test`
+  - File: `src/lib/`, `__tests__/lib/`
+  - Langkah: pindahkan `TransactionType`, `Source`, `TransactionInput` ke `src/lib/transaction-types.ts`; docblock `constructor` `AppError`; konstanta `ONE_DAY_MS` di test; `validateTransaction` tidak melempar `TypeError` untuk `store`/`note` bukan teks, menolak `type`/`source` tak dikenal, dan `amount` kosong → `AMOUNT_REQUIRED`
+  - Selesai bila: dikerjakan sebelum task 5. Untuk task 6: isian toko/keterangan diberi `maxLength` dari konstanta, biaya kosong dikirim `undefined` atau 0 dan dibatasi
+  - Belajar: data dari luar tidak selalu sesuai tipe | tambah satu test `type` tak dikenal
 
 ## Fase 2: Dashboard (F-02)
 

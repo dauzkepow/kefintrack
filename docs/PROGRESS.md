@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 2 (token desain, font, menu bawah) selesai dikerjakan, menunggu tinjauan, lalu Bos cek dan merge. "Kefintrack Dev" di HP sudah versi task 2. Berikutnya: task 3 (format uang dan validasi transaksi).
+Task 3 (format uang dan validasi transaksi) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 55 (rapikan fungsi task 3) atau task 4 (database dan kategori bawaan).
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,14 @@ Task 2 (token desain, font, menu bawah) selesai dikerjakan, menunggu tinjauan, l
 - Belum selesai:
 - PR:
 -->
+### [2026-12-27] Task 3 — Format uang dan validasi transaksi (Mbot)
+- Dikerjakan: `formatRupiah`, `formatSignedRupiah`, `validateTransaction`, `AppError`, `toErrorCode`.
+- File diubah: src/lib/, __tests__/lib/, docs/TASK.md, docs/PROGRESS.md, docs/QA.md
+- Keputusan: hanya error pertama yang dikembalikan (nominal, biaya, tanggal, teks); kasus tanpa kode di API.md memakai `UNKNOWN`; panjang teks diukur setelah spasi tepi dipangkas.
+- Hasil uji: `bash scripts/cek.sh` hijau (80 test).
+- Tinjauan (Miku, Owik): tidak ada temuan Wajib; Saran menjadi task 55.
+- Belum selesai: teks pesan error dan penolakan simpan baru teruji di task 5 dan 6.
+
 ### [2026-12-27] Task 2 — Token desain, font, dan menu bawah (Mbot)
 - Dikerjakan: NativeWind 4 dengan token DESIGN 2, font Plus Jakarta Sans dibundel, empat layar menu (judul saja), menu bawah dengan tombol + dan sheet "Scan nota" / "Ketik" (belum berfungsi), ikon status bar gelap.
 - File diubah: src/app/, src/components/, src/features/, src/constants/, src/global.css, assets/fonts/, tailwind.config.js, babel.config.js, metro.config.js, nativewind-env.d.ts, app.config.ts, tsconfig.json, package.json, package-lock.json, __tests__/, docs/TASK.md, docs/PROGRESS.md
