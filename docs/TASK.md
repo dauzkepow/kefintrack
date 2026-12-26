@@ -42,7 +42,7 @@ Aturan untuk semua task:
   - Selesai bila: `cek.sh` menjalankan ketiga script dan hijau; dibuktikan sekali bahwa lint **gagal** untuk impor `@/services` di `src/components/` dan `fetch` di `src/app/` (file percobaan dihapus lagi, hasilnya dicatat di PROGRESS). Belum perlu HP
   - Belajar: isi `package.json` dan npm script | tambah script `halo` yang mencetak teks, jalankan
 
-- [ ] 1. [devops] Development build pertama di HP (F-01.11) — cek: aplikasi "Kefintrack Dev" terbuka di HP
+- [x] 1. [devops] Development build pertama di HP (F-01.11) — cek: aplikasi "Kefintrack Dev" terbuka di HP
   - File: `app.config.ts`, `package.json`
   - Langkah: applicationId per varian (ARCHITECTURE 8); `allowBackup: false`; hanya potret; pasang `expo-dev-client`; `npm run android`
   - Selesai bila: aplikasi terpasang dan teks yang diubah di komputer langsung berubah di HP
@@ -104,7 +104,7 @@ Aturan untuk semua task:
 
 - [ ] 11. [devops] Security fase 1 dan APK harian pertama (F-01.11) — cek: APK produksi terpasang di samping versi dev
   - File: `package.json` (script `apk`), `docs/DEPLOY.md`
-  - Langkah: periksa izin di APK, `allowBackup`, tidak ada log data; buat keystore **di luar repo**, build release, tanda tangani dengan `apksigner`
+  - Langkah: periksa izin di APK, `allowBackup`, tidak ada log data; buang izin `SYSTEM_ALERT_WINDOW`, `READ_EXTERNAL_STORAGE`, dan `WRITE_EXTERNAL_STORAGE` dari build release (mis. `android.blockedPermissions` hanya untuk varian production, karena menu dev butuh `SYSTEM_ALERT_WINDOW`) lalu verifikasi manifest APK; periksa apakah transfer antar-HP (Android 12+) perlu ditutup lewat `dataExtractionRules`; buat keystore **di luar repo**, build release, tanda tangani dengan `apksigner`
   - Selesai bila: "Kefintrack" berjalan tanpa komputer; Bos sudah mencadangkan keystore dan passwordnya
   - Belajar: tanda tangan APK | jalankan `apksigner verify --print-certs` pada APK
 

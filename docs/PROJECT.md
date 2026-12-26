@@ -81,4 +81,4 @@ Contoh:
 - Biaya Rp0: jangan memakai layanan berbayar
 
 ## Target deploy
-<!-- server / hosting / Play Store / TestFlight, diisi Kiki -->
+APK dipasang langsung ke HP Bos, tanpa server dan tanpa Play Store. Cara build: `docs/DEPLOY.md`.

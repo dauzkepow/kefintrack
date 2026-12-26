@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 0 (kerangka Expo, linter, formatter) selesai dikerjakan, menunggu tinjauan, lalu Bos cek dan merge. Berikutnya: task 1 (development build pertama di HP; butuh "Persiapan Bos" di TASK.md).
+Task 1 (development build di HP) selesai dikerjakan, menunggu tinjauan, lalu Bos cek dan merge. "Kefintrack Dev" sudah terpasang di HP. Berikutnya: task 2 (token desain, font, menu bawah).
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,15 @@ Task 0 (kerangka Expo, linter, formatter) selesai dikerjakan, menunggu tinjauan,
 - Belum selesai:
 - PR:
 -->
+### [2026-12-27] Task 1 — Development build pertama di HP (Kiki)
+- Dikerjakan: applicationId dan nama per varian (`APP_VARIANT`), `allowBackup: false`, `expo-dev-client`, `npm run android` menjadi `expo run:android`; build dan pasang ke HP.
+- File diubah: app.config.ts, package.json, package-lock.json, __tests__/app-config.test.ts, docs/DEPLOY.md, docs/PROJECT.md, docs/TASK.md, docs/PROGRESS.md
+- Keputusan: hanya `APP_VARIANT=production` yang memakai identitas aplikasi harian; nilai lain jatuh ke varian uji.
+- Hasil uji: `bash scripts/cek.sh` hijau (11 test); `expo-doctor` 21/21; `BUILD SUCCESSFUL in 21m 44s`; `id.kefintrack.app.dev` terpasang dan terbuka di HP; hot reload dicek dengan mengubah teks (lalu dikembalikan).
+- Perbaikan QA: Q1, Q2, Q5, Q6 di DEPLOY.md; Q3 skema tautan per varian (`kefintrack` / `kefintrack-dev`, `exp+kefintrack` hanya di varian uji) + 2 test, build ulang dan pasang (`BUILD SUCCESSFUL in 4m 46s`); Q4 dan Q7 masuk langkah task 11.
+- Belum selesai: ikon bilah status putih di latar terang (dirapikan bersama tema di task 2); ikon aplikasi masih bawaan; langkah rollback di DEPLOY.md belum diuji; izin berlebih (Q4) dan transfer antar-HP (Q7) menunggu task 11.
+- PR: (diisi koordinator)
+
 ### [2026-12-27] Task 0 — Kerangka Expo, linter, formatter (Mbot)
 - Dikerjakan: kerangka Expo SDK 57 (hanya Android) dengan satu layar berisi nama aplikasi; contoh bawaan template dibuang; ESLint + Prettier + aturan lapisan; Jest + satu test.
 - File diubah: package.json, package-lock.json, app.config.ts, tsconfig.json, eslint.config.js, .prettierrc, .prettierignore, .gitignore, src/app/, src/constants/app.ts, __tests__/app/index.test.tsx, docs/TASK.md, docs/PROGRESS.md
