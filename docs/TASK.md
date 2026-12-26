@@ -48,7 +48,7 @@ Aturan untuk semua task:
   - Selesai bila: aplikasi terpasang dan teks yang diubah di komputer langsung berubah di HP
   - Belajar: Expo Go vs development build | ganti teks layar awal, lihat hot reload
 
-- [ ] 2. [mobile] Token desain, font, dan menu bawah (DESIGN 2, 3) — cek: 4 menu + tombol + tampil dengan font dan warna benar
+- [x] 2. [mobile] Token desain, font, dan menu bawah (DESIGN 2, 3) — cek: 4 menu + tombol + tampil dengan font dan warna benar
   - File: `tailwind.config.js`, `assets/fonts/`, `src/app/(tabs)/`, `src/components/`
   - Langkah: pasang NativeWind 4; token warna dan huruf; layar kosong tiap menu; tombol + membuka sheet "Ketik" / "Scan nota" (belum aktif)
   - Selesai bila: pindah menu jalan, label dan ikon Phosphor tampil
@@ -113,6 +113,18 @@ Aturan untuk semua task:
   - Langkah: (a) larang `..` penuh dengan regex `(^|/)\.\.(/|$)`; (b) larang `globalThis.fetch` dengan `no-restricted-properties`; (c) `components/` dilarang mengimpor `@/app`; (d) pertimbangkan `linterOptions.noInlineConfig`
   - Selesai bila: (a) sampai (c) terbukti ditolak lalu file percobaan dihapus; keputusan untuk (d) dicatat di PROGRESS
   - Belajar: aturan ESLint | coba satu impor terlarang, baca pesannya, hapus lagi
+
+- [ ] 53. [mobile] Kunci mode terang dan rapikan tampilan menu (DESIGN 5, 8; QA task 2) — cek: HP mode gelap dan huruf diperbesar, tampilan tetap terbaca
+  - File: `app.config.ts`, `src/components/`
+  - Langkah: `userInterfaceStyle: 'light'` + `expo-system-ui` lalu build ulang; label "Pengaturan" tidak mengecil di layar 360 dp; "Scan nota" berubah warna saat ditekan; gerak tekan 100 ms; garis fokus tombol; token latar gelap sheet (lewat PR dokumen DESIGN)
+  - Selesai bila: dikerjakan sebelum task 6
+  - Belajar: mode terang/gelap | ubah mode HP, buka aplikasi
+
+- [ ] 54. [refaktor] Rapikan komponen task 2 (saran Miku dan Owik) — cek: `bash scripts/cek.sh` hijau, perilaku tidak berubah
+  - File: `src/components/`, `src/features/navigation/`, `babel.config.js`, `__tests__/components/`
+  - Langkah: pecah `onPress` tab dan JSX `BottomSheet`; docblock fungsi dalam; nama `showSubscription`, `hideSubscription`, `middleIndex`; test syarat arah usap; selidiki tombol kembali sesaat setelah + (pernah sekali keluar aplikasi)
+  - Selesai bila: tidak ada test yang dilonggarkan
+  - Belajar: refaktor | jalankan test sebelum dan sesudah
 
 ## Fase 2: Dashboard (F-02)
 
