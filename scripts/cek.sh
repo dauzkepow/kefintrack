@@ -71,7 +71,7 @@ pindai_rahasia() {
     echo "$temuan"
     return 1
   fi
-  temuan=$(git grep -nIE --untracked '(-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,})' -- . ':!scripts/cek.sh' 2>/dev/null || true)
+  temuan=$(git grep -nIE --untracked '(-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{35}|A[QT]\.[A-Za-z0-9_-]{30,})' -- . ':!scripts/cek.sh' 2>/dev/null || true)
   if [ -n "$temuan" ]; then
     echo "Ada pola kunci/rahasia di kode:"
     echo "$temuan"

@@ -18,6 +18,7 @@ Tahap 4 (standar koding) selesai ditulis, menunggu Bos cek dan merge. Berikutnya
 - File diubah: docs/CODING-STANDARD.md, docs/TASK.md, docs/PROGRESS.md, docs/PROJECT.md
 - Keputusan: lihat "Keputusan penting" di docs/PROJECT.md.
 - Hasil uji: dokumen saja; konfigurasi lint belum pernah dijalankan (dibuktikan di task 0).
+- Tambahan atas izin Bos: scripts/cek.sh mendeteksi API key Gemini; diuji dengan 3 key palsu, semuanya tertangkap.
 - Belum selesai: task 0.
 - PR: https://github.com/dauzkepow/kefintrack/pull/4
 
