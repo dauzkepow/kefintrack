@@ -20,7 +20,7 @@ Task 1 (development build di HP) selesai dikerjakan, menunggu tinjauan, lalu Bos
 - Hasil uji: `bash scripts/cek.sh` hijau (11 test); `expo-doctor` 21/21; `BUILD SUCCESSFUL in 21m 44s`; `id.kefintrack.app.dev` terpasang dan terbuka di HP; hot reload dicek dengan mengubah teks (lalu dikembalikan).
 - Perbaikan QA: Q1, Q2, Q5, Q6 di DEPLOY.md; Q3 skema tautan per varian (`kefintrack` / `kefintrack-dev`, `exp+kefintrack` hanya di varian uji) + 2 test, build ulang dan pasang (`BUILD SUCCESSFUL in 4m 46s`); Q4 dan Q7 masuk langkah task 11.
 - Belum selesai: ikon bilah status putih di latar terang (dirapikan bersama tema di task 2); ikon aplikasi masih bawaan; langkah rollback di DEPLOY.md belum diuji; izin berlebih (Q4) dan transfer antar-HP (Q7) menunggu task 11.
-- PR: (diisi koordinator)
+- PR: https://github.com/dauzkepow/kefintrack/pull/6
 
 ### [2026-12-27] Task 0 — Kerangka Expo, linter, formatter (Mbot)
 - Dikerjakan: kerangka Expo SDK 57 (hanya Android) dengan satu layar berisi nama aplikasi; contoh bawaan template dibuang; ESLint + Prettier + aturan lapisan; Jest + satu test.
