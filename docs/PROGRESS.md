@@ -21,7 +21,7 @@ Task 0 (kerangka Expo, linter, formatter) selesai dikerjakan, menunggu tinjauan,
 - Bukti lint: file percobaan (lalu dihapus) ditolak untuk `@/services` di src/components/, `fetch` di src/app/ dan src/lib/, `drizzle-orm`, `../`, `react` di services, `any`, `console.log`, dan warna hex; src/constants/colors.js lolos.
 - Tinjauan standar (Miku): 3 temuan Wajib diperbaiki (`drizzle-orm/expo-sqlite` di components/; layar dan features hanya boleh `useLiveQuery`; subpath `expo-sqlite/` dilarang); dibuktikan ditolak dengan file percobaan yang lalu dihapus. Saran dicatat sebagai task 52.
 - Belum selesai: `npm audit` 11 kerentanan (8 high, 3 moderate) dari paket bawaan Expo/Jest; perbaikannya memaksa ganti SDK, jadi tidak dijalankan.
-- PR: -
+- PR: https://github.com/dauzkepow/kefintrack/pull/5
 
 ### [2026-12-26] Tahap 4 — Standar koding (Miku)
 - Dikerjakan: menulis standar koding; melengkapi task 0 dengan paket lint/format, script, dan aturan yang dikunci mesin.
