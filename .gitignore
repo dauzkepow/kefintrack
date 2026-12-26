@@ -30,3 +30,15 @@ application/logs/*
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# Expo / React Native (folder native dibuat otomatis oleh prebuild)
+/android/
+/ios/
+.expo/
+web-build/
+expo-env.d.ts
+.kotlin/
+.metro-health-check*
+*.tsbuildinfo
+*.p8
+*.p12
