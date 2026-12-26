@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Tahap 4 (standar koding) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: task 0 (`task/0-setup-linter`).
+Task 0 (kerangka Expo, linter, formatter) selesai dikerjakan, menunggu tinjauan, lalu Bos cek dan merge. Berikutnya: task 1 (development build pertama di HP; butuh "Persiapan Bos" di TASK.md).
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,16 @@ Tahap 4 (standar koding) selesai ditulis, menunggu Bos cek dan merge. Berikutnya
 - Belum selesai:
 - PR:
 -->
+### [2026-12-27] Task 0 — Kerangka Expo, linter, formatter (Mbot)
+- Dikerjakan: kerangka Expo SDK 57 (hanya Android) dengan satu layar berisi nama aplikasi; contoh bawaan template dibuang; ESLint + Prettier + aturan lapisan; Jest + satu test.
+- File diubah: package.json, package-lock.json, app.config.ts, tsconfig.json, eslint.config.js, .prettierrc, .prettierignore, .gitignore, src/app/, src/constants/app.ts, __tests__/app/index.test.tsx, docs/TASK.md, docs/PROGRESS.md
+- Keputusan: `test-renderer` ~1.2.0 (wajib untuk @testing-library/react-native 14; versi 1.3 butuh React 19.3). Ikon dan splash bawaan Expo tidak disalin, menunggu logo.
+- Hasil uji: `bash scripts/cek.sh` hijau (1 test lulus); `npm ci`, `expo-doctor` 21/21, dan `expo export --platform android` berhasil di Node 26.13.1. Belum dicoba di HP.
+- Bukti lint: file percobaan (lalu dihapus) ditolak untuk `@/services` di src/components/, `fetch` di src/app/ dan src/lib/, `drizzle-orm`, `../`, `react` di services, `any`, `console.log`, dan warna hex; src/constants/colors.js lolos.
+- Tinjauan standar (Miku): 3 temuan Wajib diperbaiki (`drizzle-orm/expo-sqlite` di components/; layar dan features hanya boleh `useLiveQuery`; subpath `expo-sqlite/` dilarang); dibuktikan ditolak dengan file percobaan yang lalu dihapus. Saran dicatat sebagai task 52.
+- Belum selesai: `npm audit` 11 kerentanan (8 high, 3 moderate) dari paket bawaan Expo/Jest; perbaikannya memaksa ganti SDK, jadi tidak dijalankan.
+- PR: -
+
 ### [2026-12-26] Tahap 4 — Standar koding (Miku)
 - Dikerjakan: menulis standar koding; melengkapi task 0 dengan paket lint/format, script, dan aturan yang dikunci mesin.
 - File diubah: docs/CODING-STANDARD.md, docs/TASK.md, docs/PROGRESS.md, docs/PROJECT.md

@@ -25,7 +25,7 @@ Aturan untuk semua task:
 
 ## Fase 1: Catat manual (F-01)
 
-- [ ] 0. [mobile] Kerangka proyek Expo + linter dan formatter (dasar semua F) — cek: `bash scripts/cek.sh` menjalankan `npm run lint`, `npm test`, `npm run build`, semuanya hijau
+- [x] 0. [mobile] Kerangka proyek Expo + linter dan formatter (dasar semua F) — cek: `bash scripts/cek.sh` menjalankan `npm run lint`, `npm test`, `npm run build`, semuanya hijau
   - File: root (`package.json`, `package-lock.json`, `app.config.ts`, `tsconfig.json`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, `src/`, `__tests__/`, `.gitignore`), `docs/CODING-STANDARD.md` sebagai acuan
   - Langkah:
     1. `npx create-expo-app@latest --template default@sdk-57` (pindahkan isinya ke root tanpa menimpa file repo); buang contoh bawaan; `/android/` dan `.expo/` masuk `.gitignore`; pastikan `strict: true` dan alias `@/*` → `src/*` di `tsconfig.json`
@@ -107,6 +107,12 @@ Aturan untuk semua task:
   - Langkah: periksa izin di APK, `allowBackup`, tidak ada log data; buat keystore **di luar repo**, build release, tanda tangani dengan `apksigner`
   - Selesai bila: "Kefintrack" berjalan tanpa komputer; Bos sudah mencadangkan keystore dan passwordnya
   - Belajar: tanda tangan APK | jalankan `apksigner verify --print-certs` pada APK
+
+- [ ] 52. [refaktor] Memperketat aturan lint lapisan (saran tinjauan task 0) — cek: `bash scripts/cek.sh` hijau dan file percobaan ditolak lint
+  - File: `eslint.config.js`
+  - Langkah: (a) larang `..` penuh dengan regex `(^|/)\.\.(/|$)`; (b) larang `globalThis.fetch` dengan `no-restricted-properties`; (c) `components/` dilarang mengimpor `@/app`; (d) pertimbangkan `linterOptions.noInlineConfig`
+  - Selesai bila: (a) sampai (c) terbukti ditolak lalu file percobaan dihapus; keputusan untuk (d) dicatat di PROGRESS
+  - Belajar: aturan ESLint | coba satu impor terlarang, baca pesannya, hapus lagi
 
 ## Fase 2: Dashboard (F-02)
 

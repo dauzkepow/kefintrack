@@ -1,0 +1,13 @@
+docs/
+*.md
+scripts/
+.claude/
+.githooks/
+.github/
+referensi_modern_uiux/
+drizzle/
+android/
+.expo/
+dist/
+coverage/
+expo-env.d.ts
