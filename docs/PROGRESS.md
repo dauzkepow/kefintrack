@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Tahap 3 (arsitektur) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: tahap 4 standar koding (Miku), lalu task 0.
+Tahap 4 (standar koding) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: task 0 (`task/0-setup-linter`).
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,14 @@ Tahap 3 (arsitektur) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: ta
 - Belum selesai:
 - PR:
 -->
+### [2026-12-26] Tahap 4 — Standar koding (Miku)
+- Dikerjakan: menulis standar koding; melengkapi task 0 dengan paket lint/format, script, dan aturan yang dikunci mesin.
+- File diubah: docs/CODING-STANDARD.md, docs/TASK.md, docs/PROGRESS.md, docs/PROJECT.md
+- Keputusan: lihat "Keputusan penting" di docs/PROJECT.md.
+- Hasil uji: dokumen saja; konfigurasi lint belum pernah dijalankan (dibuktikan di task 0).
+- Belum selesai: task 0.
+- PR: (diisi koordinator)
+
 ### [2026-12-23] Tahap 3 — Arsitektur (Mika)
 - Dikerjakan: stack, struktur, skema, kontrak internal, task 0-51 dalam 8 fase; nama panggilan "Bayu" yang bisa diganti ditambahkan ke PRD dan DESIGN.
 - File diubah: docs/ARCHITECTURE.md, docs/API.md, docs/TASK.md, docs/PROJECT.md, docs/PRD.md, docs/DESIGN.md, docs/PROGRESS.md

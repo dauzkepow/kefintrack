@@ -25,10 +25,21 @@ Aturan untuk semua task:
 
 ## Fase 1: Catat manual (F-01)
 
-- [ ] 0. [mobile] Kerangka proyek Expo + linter dan formatter (dasar semua F) — cek: `npm run lint`, `npm test`, `npm run build` hijau
-  - File: root (`package.json`, `app.config.ts`, `src/`, `__tests__/`, `.gitignore`), `docs/CODING-STANDARD.md` sebagai acuan
-  - Langkah: `npx create-expo-app@latest --template default@sdk-57` (pindahkan isinya ke root tanpa menimpa file repo); buang contoh bawaan; pasang Jest; tambah script `lint`, `test`, `build` (`tsc --noEmit`); `/android/` masuk `.gitignore`; aturan linter dari Miku
-  - Selesai bila: `cek.sh` menjalankan ketiga script dan hijau. Belum perlu HP
+- [ ] 0. [mobile] Kerangka proyek Expo + linter dan formatter (dasar semua F) — cek: `bash scripts/cek.sh` menjalankan `npm run lint`, `npm test`, `npm run build`, semuanya hijau
+  - File: root (`package.json`, `package-lock.json`, `app.config.ts`, `tsconfig.json`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, `src/`, `__tests__/`, `.gitignore`), `docs/CODING-STANDARD.md` sebagai acuan
+  - Langkah:
+    1. `npx create-expo-app@latest --template default@sdk-57` (pindahkan isinya ke root tanpa menimpa file repo); buang contoh bawaan; `/android/` dan `.expo/` masuk `.gitignore`; pastikan `strict: true` dan alias `@/*` → `src/*` di `tsconfig.json`
+    2. Test: `npx expo install jest-expo jest @types/jest @testing-library/react-native -- --save-dev`; minimal satu test nyata
+    3. Lint dan format: `npx expo install eslint eslint-config-expo prettier eslint-config-prettier -- --save-dev`; `eslint.config.js` (flat config) memakai `eslint-config-expo/flat`, lalu aturan proyek, lalu `eslint-config-prettier/flat` paling akhir
+    4. Script: `"lint": "eslint . --max-warnings 0 && prettier --check ."`, `"format": "prettier --write ."`, `"test": "jest"`, `"build": "tsc --noEmit"`
+    5. `.prettierrc`: `singleQuote: true`, `semi: false`, `printWidth: 100`, `endOfLine: "auto"` (Git di Windows memakai CRLF)
+    6. `.prettierignore` (dan ignore ESLint untuk folder hasil): `docs/`, `*.md`, `scripts/`, `.claude/`, `.githooks/`, `.github/`, `referensi_modern_uiux/`, `drizzle/`, `android/`, `.expo/`, `dist/`
+  - Aturan yang dikunci (semuanya `error`):
+    - `no-console` (kecuali `warn`, `error`), `no-empty`, `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-unused-vars`, `react-hooks/rules-of-hooks`, `react-hooks/exhaustive-deps`
+    - Lapisan (CODING-STANDARD bagian 2): `no-restricted-imports` per folder sesuai tabel, `no-restricted-globals` untuk `fetch` di `app`, `features`, `components`, `lib`, `constants`; `../*` dilarang di `src/`
+    - `no-restricted-syntax` untuk teks kode warna hex di `src/`, kecuali `src/constants/colors.js`
+    - Perhatian: di flat config, aturan yang sama pada blok berikutnya **mengganti**, bukan menambah; tiap folder harus memuat daftar lengkapnya. Di `app`/`features`, larang `drizzle-orm` lewat `paths` (nama persis) agar `drizzle-orm/expo-sqlite` tetap boleh
+  - Selesai bila: `cek.sh` menjalankan ketiga script dan hijau; dibuktikan sekali bahwa lint **gagal** untuk impor `@/services` di `src/components/` dan `fetch` di `src/app/` (file percobaan dihapus lagi, hasilnya dicatat di PROGRESS). Belum perlu HP
   - Belajar: isi `package.json` dan npm script | tambah script `halo` yang mencetak teks, jalankan
 
 - [ ] 1. [devops] Development build pertama di HP (F-01.11) — cek: aplikasi "Kefintrack Dev" terbuka di HP
