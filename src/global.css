@@ -1,0 +1,4 @@
+/* Titik masuk gaya Tailwind untuk NativeWind. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

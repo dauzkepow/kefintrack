@@ -7,6 +7,10 @@ import type { ExpoConfig } from 'expo/config'
 const PRODUCTION_VARIANT = 'production'
 const APPLICATION_ID = 'id.kefintrack.app'
 const APP_DISPLAY_NAME = 'Kefintrack'
+// Font dibundel ke APK supaya jalan offline; nama file menjadi nama font di Android.
+const FONT_FILES = ['500Medium', '600SemiBold', '700Bold', '800ExtraBold'].map(
+  (weight) => `./assets/fonts/PlusJakartaSans_${weight}.ttf`,
+)
 
 /**
  * Menyusun konfigurasi Expo untuk satu varian.
@@ -37,6 +41,7 @@ export function createConfig(variant: string | undefined): ExpoConfig {
     },
     plugins: [
       'expo-router',
+      ['expo-font', { fonts: FONT_FILES }],
       // Skema bawaan `exp+kefintrack` sama di kedua varian, jadi hanya varian uji yang memakainya.
       ['expo-dev-client', { addGeneratedScheme: !isProduction }],
     ],

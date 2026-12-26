@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 1 (development build di HP) selesai dikerjakan, menunggu tinjauan, lalu Bos cek dan merge. "Kefintrack Dev" sudah terpasang di HP. Berikutnya: task 2 (token desain, font, menu bawah).
+Task 2 (token desain, font, menu bawah) selesai dikerjakan, menunggu tinjauan, lalu Bos cek dan merge. "Kefintrack Dev" di HP sudah versi task 2. Berikutnya: task 3 (format uang dan validasi transaksi).
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,16 @@ Task 1 (development build di HP) selesai dikerjakan, menunggu tinjauan, lalu Bos
 - Belum selesai:
 - PR:
 -->
+### [2026-12-27] Task 2 — Token desain, font, dan menu bawah (Mbot)
+- Dikerjakan: NativeWind 4 dengan token DESIGN 2, font Plus Jakarta Sans dibundel, empat layar menu (judul saja), menu bawah dengan tombol + dan sheet "Scan nota" / "Ketik" (belum berfungsi), ikon status bar gelap.
+- File diubah: src/app/, src/components/, src/features/, src/constants/, src/global.css, assets/fonts/, tailwind.config.js, babel.config.js, metro.config.js, nativewind-env.d.ts, app.config.ts, tsconfig.json, package.json, package-lock.json, __tests__/, docs/TASK.md, docs/PROGRESS.md
+- Keputusan: warna dan ukuran huruf mengganti bawaan Tailwind; 1rem = 16; ikon Phosphor diimpor per ikon; ikon menu House, ListBullets, ChatCircle, GearSix (DESIGN tidak menyebutnya).
+- Hasil uji: `bash scripts/cek.sh` hijau (37 test); `expo-doctor` 21/21; build `assembleDebug` berhasil; di HP: empat menu, sheet, dan tutup lewat kembali, ketuk luar, serta usap ke bawah berjalan.
+- Belum diverifikasi di HP: menu tersembunyi saat keyboard terbuka (belum ada isian), huruf diperbesar, "Kurangi animasi", mode gelap HP, layar selebar 360 dp.
+- Belum selesai: latar gelap sheet memakai `text` 40% (DESIGN tidak punya token); gerak tekan 100 ms dan garis fokus tombol belum dibuat.
+- Tinjauan (Miku, Owik): temuan Wajib diperbaiki (docblock tipe, dua nama fungsi test, `snapBack` mengikuti "Kurangi animasi", test usap dan tombol kembali). Perbaikan ini belum dicek ulang di HP. Saran menjadi task 53 dan 54.
+- PR: https://github.com/dauzkepow/kefintrack/pull/7
+
 ### [2026-12-27] Task 1 — Development build pertama di HP (Kiki)
 - Dikerjakan: applicationId dan nama per varian (`APP_VARIANT`), `allowBackup: false`, `expo-dev-client`, `npm run android` menjadi `expo run:android`; build dan pasang ke HP.
 - File diubah: app.config.ts, package.json, package-lock.json, __tests__/app-config.test.ts, docs/DEPLOY.md, docs/PROJECT.md, docs/TASK.md, docs/PROGRESS.md

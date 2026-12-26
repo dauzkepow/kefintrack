@@ -1,0 +1,19 @@
+/** Angka tata letak dan gerak yang dipakai lintas komponen (DESIGN bagian 2 dan 8). */
+
+/** Batas pembesaran huruf mengikuti pengaturan HP. */
+export const MAX_FONT_SCALE = 1.3
+
+/** Ukuran ikon Phosphor dalam dp. */
+export const ICON_SIZE = { button: 24, add: 32 } as const
+
+/** Lama gerak sheet dalam milidetik. */
+export const SHEET_DURATION = { open: 220, close: 160 } as const
+
+/** Jarak usap ke bawah (dp) yang dianggap permintaan menutup sheet. */
+export const SHEET_SWIPE_DISTANCE = 64
+
+/** Kecepatan usap ke bawah yang menutup sheet walau jaraknya pendek. */
+export const SHEET_SWIPE_VELOCITY = 0.5
+
+/** Bayangan tombol + dan sheet; kartu lain tanpa bayangan. */
+export const ELEVATION = 6

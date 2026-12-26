@@ -75,3 +75,79 @@ Tidak ada temuan kritis.
 | Q5 | Selesai |
 | Q6 | Selesai |
 | Q7 | Dipindah ke task 11 (tercatat di TASK.md), masih terbuka |
+
+## Task 2 — Token desain, font, menu bawah, sheet tombol + (2026-12-27, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh`: `Test Suites: 7 passed, 7 total`, `Tests: 30 passed, 30 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- `npx expo export --platform android` (keluaran di folder sementara): bundel berhasil.
+- Lebar label menu dihitung dari `PlusJakartaSans_500Medium.ttf`.
+- HP Infinix X6855 lewat adb: 393 dp, huruf 1,0, mode gelap mati, animasi normal, navigasi 3 tombol. Tidak ada pengaturan yang diubah.
+- Tidak dijalankan: buka dingin, build ulang, expo-doctor, keyboard, huruf diperbesar, layar 360 dp, mode gelap, "Kurangi animasi", TalkBack.
+- Catatan uji: satu ketukan otomatis mendarat di launcher dan membuka Kamera HP (lihat T7). Tidak ada foto yang diambil (file terbaru di DCIM tertanggal 26 Des).
+- Batas uji HP: bundel dimuat 02:06, sedangkan 7 file di `src/` bertanggal ubah 02:15 (isi perubahannya tidak diketahui) dan Metro tidak terlihat berjalan. Hasil "Lulus (HP)" berlaku untuk bundel di HP; ulangi cek singkat setelah bundel dimuat ulang.
+
+### Kriteria
+Task 2 tidak merujuk ID kriteria PRD (F-xx), hanya DESIGN 2 dan 3.
+
+| Kriteria | Hasil |
+|---|---|
+| Pindah 4 menu, menu aktif berikon `fill` dan berwarna `primary` | Lulus (HP) |
+| Label dan ikon Phosphor tampil, font Plus Jakarta Sans, latar terang, status bar gelap | Lulus (HP, visual) |
+| Tombol + membuka sheet, "Ketik" di bawah "Scan nota", keduanya belum aktif | Lulus (HP) |
+| Sheet tutup lewat kembali, ketuk luar, usap ke bawah; usap pendek dan usap ke atas tidak menutup | Lulus (HP) |
+| Ketuk + tiga kali cepat, dua kali kembali cepat, ketuk menu bergantian cepat | Lulus (HP) |
+| Kembali dari menu lain menuju Beranda | Lulus (HP) |
+| Menu tersembunyi saat keyboard terbuka | Belum diverifikasi di HP (belum ada isian); hanya test dengan tiruan |
+| Huruf maksimal 1,3 kali | Belum diverifikasi di HP; kode membatasi di `AppText` |
+| "Kurangi animasi" mematikan semua animasi | Tidak diuji; dari kode tidak penuh (T2) |
+| Font gagal dimuat tidak membuat layar macet | Dari kode: tidak ada penantian font atau splash (font dibundel native) |
+
+### Temuan
+
+**T1 (Wajib perbaiki, sedang): logika sheet baru tanpa test**
+- Ulangi: baca `__tests__/components/bottom-sheet.test.tsx`; cari test untuk usap, tombol kembali, dan "Kurangi animasi".
+- Diharapkan: test untuk ambang usap (jarak 64, kecepatan 0,5, kembali ke posisi), `onRequestClose`, dan `useReduceMotion` (aturan "kode baru wajib punya test").
+- Terjadi: hanya tiga test (tertutup, ketuk latar, hilang setelah ditutup).
+
+**T2 (Wajib perbaiki, ringan; dari kode): sheet tetap beranimasi saat "Kurangi animasi" aktif**
+- Ulangi: aktifkan "Kurangi animasi", buka sheet, usap ke bawah pendek lalu lepas.
+- Diharapkan: sheet langsung kembali tanpa gerak (DESIGN bagian 8).
+- Terjadi (perkiraan): `snapBack` di `src/components/bottom-sheet.tsx` selalu 160 ms; hanya gerak buka/tutup yang memeriksa pengaturan.
+
+**T3 (Saran, ringan): "Pengaturan" di bawah 14 pada layar 360 dp**
+- Ulangi: jalankan di layar 360 dp, huruf 1,0.
+- Diharapkan: tidak ada teks di bawah 14 (DESIGN 2.2).
+- Terjadi (hitungan): slot menu 74 dp, label 77,8 dp, jadi mengecil ke sekitar 13,3. Pada 393 dp huruf 1,15 dan 1,3 label juga dikecilkan (89,4 dan 101 dp ke slot 82 dp), sehingga lebih kecil daripada label lain. Apakah `adjustsFontSizeToFit` mengecil mulus atau memotong di Android belum diuji.
+
+**T4 (Saran, sedang; wajib sebelum task 6): mode gelap HP belum dikunci**
+- Ulangi: aktifkan mode gelap HP, buka aplikasi.
+- Diharapkan: seluruh aplikasi tetap terang (mode gelap tidak dirancang).
+- Terjadi (dari kode, tidak diuji): `userInterfaceStyle` kosong dan tema native `Theme.AppCompat.DayNight`; React Native membuat ikon bilah navigasi terang mengikuti HP. Dialog, pemilih tanggal, dan isian di task berikutnya berisiko ikut gelap. Perbaikan di Android memerlukan `userInterfaceStyle: 'light'` beserta `expo-system-ui` dan build ulang.
+
+**T5 (Saran, ringan): state tombol DESIGN bagian 5 dan 8 belum lengkap**
+- Ulangi: tekan "Scan nota".
+- Diharapkan: warna berubah saat ditekan, gerak 100 ms, garis fokus.
+- Terjadi (dari kode): tombol kedua hanya mengecil; 100 ms dan garis fokus belum ada (dua yang terakhir sudah dicatat di PROGRESS).
+
+**T6 (Saran, ringan): `snapBack` tanpa docblock**
+- Ulangi: baca `createSwipeResponder` di `bottom-sheet.tsx`.
+- Diharapkan: setiap fungsi berkomentar. Terjadi: fungsi dalam `snapBack` tidak.
+
+**T7 (Saran, pengamatan): sekali, kembali sesaat setelah + mengeluarkan aplikasi**
+- Ulangi: ketuk + lalu langsung tombol kembali (`adb shell "input tap 540 2237; input keyevent 4"`).
+- Diharapkan: sheet tertutup, tetap di aplikasi.
+- Terjadi: sekali aplikasi pindah ke belakang (disimpulkan dari log: launcher tampil sesudahnya). Tidak terulang pada 20 percobaan berjeda 0 sampai 0,3 detik. Dugaan: kembali tiba sebelum Modal tampil. Kecil kemungkinannya terjadi dengan jari.
+
+Kode debug (`console.`, `debugger`, `TODO`) tidak ditemukan di `src`, `__tests__`, `app.config.ts`.
+
+### Verifikasi ulang Task 2 (2026-12-27, kode dan jest saja, HP tidak disentuh)
+- `bash scripts/cek.sh`: `Tests: 37 passed, 37 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- `npx jest bottom-sheet --verbose --coverage`: 10 test lulus; `bottom-sheet.tsx` 92,85% baris, `use-reduce-motion.ts` 100%.
+
+| Temuan | Status |
+|---|---|
+| T1 (test usap, kembali, "Kurangi animasi") | Tertutup. Sisa saran ringan: syarat arah usap dan `onPanResponderMove` (baris 55-56) belum ditest |
+| T2 (`snapBack` mengabaikan "Kurangi animasi") | Tertutup di kode dan test; belum diuji di HP |
+| T6 (`snapBack` tanpa docblock) | Tertutup |
+| T3, T4, T5, T7 | Tidak diperiksa ulang, masih terbuka |
