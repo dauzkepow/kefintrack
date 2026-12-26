@@ -19,7 +19,7 @@ Tahap 4 (standar koding) selesai ditulis, menunggu Bos cek dan merge. Berikutnya
 - Keputusan: lihat "Keputusan penting" di docs/PROJECT.md.
 - Hasil uji: dokumen saja; konfigurasi lint belum pernah dijalankan (dibuktikan di task 0).
 - Belum selesai: task 0.
-- PR: (diisi koordinator)
+- PR: https://github.com/dauzkepow/kefintrack/pull/4
 
 ### [2026-12-23] Tahap 3 — Arsitektur (Mika)
 - Dikerjakan: stack, struktur, skema, kontrak internal, task 0-51 dalam 8 fase; nama panggilan "Bayu" yang bisa diganti ditambahkan ke PRD dan DESIGN.
