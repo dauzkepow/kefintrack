@@ -1,24 +1,50 @@
 /**
- * Konfigurasi aplikasi Expo: nama, orientasi, skema tautan, dan plugin.
- * Varian applicationId (ARCHITECTURE bagian 8) ditambahkan di task 1.
+ * Konfigurasi aplikasi Expo: identitas per varian, orientasi, skema tautan,
+ * dan plugin. Varian dipilih lewat env `APP_VARIANT` (ARCHITECTURE bagian 8).
  */
 import type { ExpoConfig } from 'expo/config'
 
-const config: ExpoConfig = {
-  name: 'Kefintrack',
-  slug: 'kefintrack',
-  version: '1.0.0',
-  orientation: 'portrait',
-  scheme: 'kefintrack',
-  platforms: ['android'],
-  android: {
-    predictiveBackGestureEnabled: false,
-  },
-  plugins: ['expo-router'],
-  experiments: {
-    typedRoutes: true,
-    reactCompiler: true,
-  },
+const PRODUCTION_VARIANT = 'production'
+const APPLICATION_ID = 'id.kefintrack.app'
+const APP_DISPLAY_NAME = 'Kefintrack'
+
+/**
+ * Menyusun konfigurasi Expo untuk satu varian.
+ *
+ * Hanya nilai persis `production` yang memakai identitas aplikasi harian.
+ * Nilai lain (kosong atau salah ketik) jatuh ke varian uji, supaya build uji
+ * tidak pernah menimpa aplikasi harian beserta datanya.
+ *
+ * @param variant isi env `APP_VARIANT`.
+ * @returns konfigurasi Expo lengkap.
+ */
+export function createConfig(variant: string | undefined): ExpoConfig {
+  const isProduction = variant === PRODUCTION_VARIANT
+
+  return {
+    name: isProduction ? APP_DISPLAY_NAME : `${APP_DISPLAY_NAME} Dev`,
+    slug: 'kefintrack',
+    version: '1.0.0',
+    orientation: 'portrait',
+    // Skema dibedakan agar tautan tidak masuk ke aplikasi yang salah bila keduanya terpasang.
+    scheme: isProduction ? 'kefintrack' : 'kefintrack-dev',
+    platforms: ['android'],
+    android: {
+      package: isProduction ? APPLICATION_ID : `${APPLICATION_ID}.dev`,
+      // Data keuangan tidak boleh tersalin otomatis ke cadangan Google (ARCHITECTURE bagian 5).
+      allowBackup: false,
+      predictiveBackGestureEnabled: false,
+    },
+    plugins: [
+      'expo-router',
+      // Skema bawaan `exp+kefintrack` sama di kedua varian, jadi hanya varian uji yang memakainya.
+      ['expo-dev-client', { addGeneratedScheme: !isProduction }],
+    ],
+    experiments: {
+      typedRoutes: true,
+      reactCompiler: true,
+    },
+  }
 }
 
-export default config
+export default createConfig(process.env.APP_VARIANT)
