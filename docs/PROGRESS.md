@@ -21,7 +21,7 @@ Task 2 (token desain, font, menu bawah) selesai dikerjakan, menunggu tinjauan, l
 - Belum diverifikasi di HP: menu tersembunyi saat keyboard terbuka (belum ada isian), huruf diperbesar, "Kurangi animasi", mode gelap HP, layar selebar 360 dp.
 - Belum selesai: latar gelap sheet memakai `text` 40% (DESIGN tidak punya token); gerak tekan 100 ms dan garis fokus tombol belum dibuat.
 - Tinjauan (Miku, Owik): temuan Wajib diperbaiki (docblock tipe, dua nama fungsi test, `snapBack` mengikuti "Kurangi animasi", test usap dan tombol kembali). Perbaikan ini belum dicek ulang di HP. Saran menjadi task 53 dan 54.
-- PR: (diisi koordinator)
+- PR: https://github.com/dauzkepow/kefintrack/pull/7
 
 ### [2026-12-27] Task 1 — Development build pertama di HP (Kiki)
 - Dikerjakan: applicationId dan nama per varian (`APP_VARIANT`), `allowBackup: false`, `expo-dev-client`, `npm run android` menjadi `expo run:android`; build dan pasang ke HP.
