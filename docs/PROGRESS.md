@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Tahap 2 (desain) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: tahap 3 arsitektur (Mika).
+Tahap 3 (arsitektur) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: tahap 4 standar koding (Miku), lalu task 0.
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,14 @@ Tahap 2 (desain) selesai ditulis, menunggu Bos cek dan merge. Berikutnya: tahap 
 - Belum selesai:
 - PR:
 -->
+### [2026-12-23] Tahap 3 — Arsitektur (Mika)
+- Dikerjakan: stack, struktur, skema, kontrak internal, task 0-51 dalam 8 fase; nama panggilan "Bayu" yang bisa diganti ditambahkan ke PRD dan DESIGN.
+- File diubah: docs/ARCHITECTURE.md, docs/API.md, docs/TASK.md, docs/PROJECT.md, docs/PRD.md, docs/DESIGN.md, docs/PROGRESS.md
+- Keputusan: lihat "Keputusan penting" di docs/PROJECT.md.
+- Hasil uji: dokumen saja, belum ada kode; versi paket dicek di npm dan web, build belum dicoba (ARCHITECTURE bagian 11).
+- Belum selesai: Bos pasang JDK 17 dan siapkan HP (TASK "Persiapan Bos"); screenshot notifikasi Livin' sebelum fase 5.
+- PR: https://github.com/dauzkepow/kefintrack/pull/3
+
 ### [2026-12-23] Tahap 2 — Desain (Mity)
 - Dikerjakan: menulis arah visual, token warna dan huruf, 17 layar, teks antarmuka, konsep logo dan avatar.
 - File diubah: docs/DESIGN.md, docs/PROJECT.md, docs/PROGRESS.md

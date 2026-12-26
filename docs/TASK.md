@@ -1,21 +1,354 @@
 # Daftar Task
 
-Dibuat oleh Mika setelah arsitektur disetujui. Satu task = satu branch = satu PR.
+Disusun Mika. Satu task = satu branch = satu PR.
 
 Legenda: `[ ]` belum, `[x]` selesai (resmi saat PR di-merge).
 
 Format:
 ```
-- [ ] <nomor>. [area] <judul> — cek: <cara mengecek dalam 5-10 menit>
-  - File: <file atau folder yang disentuh>
-  - Langkah: <1-3 langkah singkat>
-  - Selesai bila: <hasil yang bisa diamati>
+- [ ] <nomor>. [area] <judul> (ID kriteria) — cek: <cara mengecek dalam 5-10 menit>
+  - File / Langkah / Selesai bila
+  - Belajar: <konsep> | latihan 5-10 menit
 ```
 
-Nomor task berlanjut antar fase (fase 2 tidak mulai dari 1 lagi). Task 0 disisipkan Miku untuk setup linter.
+Aturan untuk semua task:
+- Cek dasar: `bash scripts/cek.sh` hijau. Task layar dicek di HP lewat `npm run android`.
+- Kode baru wajib punya test.
+- Latihan dikerjakan Bos sendiri dan **tidak** ikut di-commit.
+- Nomor task berlanjut antar fase.
 
-## Fase 1: (nama fase, misalnya Login dan akun)
-- [ ] 1. [backend] contoh task — cek: contoh cara cek
-  - File: contoh/path
-  - Langkah: contoh langkah
-  - Selesai bila: contoh hasil
+## Persiapan Bos (sekali, sebelum task 0)
+- [ ] Pasang **JDK 17** (Microsoft OpenJDK atau Temurin), set `JAVA_HOME`.
+- [ ] Set `ANDROID_HOME` = `%LOCALAPPDATA%\Android\Sdk`, tambahkan `%JAVA_HOME%\bin` ke PATH.
+- [ ] Aktifkan path panjang Windows (PowerShell admin): `Set-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem LongPathsEnabled 1`, lalu restart.
+- [ ] HP: aktifkan Opsi pengembang dan USB debugging; `adb devices` menampilkan HP.
+
+## Fase 1: Catat manual (F-01)
+
+- [ ] 0. [mobile] Kerangka proyek Expo + linter dan formatter (dasar semua F) — cek: `npm run lint`, `npm test`, `npm run build` hijau
+  - File: root (`package.json`, `app.config.ts`, `src/`, `__tests__/`, `.gitignore`), `docs/CODING-STANDARD.md` sebagai acuan
+  - Langkah: `npx create-expo-app@latest --template default@sdk-57` (pindahkan isinya ke root tanpa menimpa file repo); buang contoh bawaan; pasang Jest; tambah script `lint`, `test`, `build` (`tsc --noEmit`); `/android/` masuk `.gitignore`; aturan linter dari Miku
+  - Selesai bila: `cek.sh` menjalankan ketiga script dan hijau. Belum perlu HP
+  - Belajar: isi `package.json` dan npm script | tambah script `halo` yang mencetak teks, jalankan
+
+- [ ] 1. [devops] Development build pertama di HP (F-01.11) — cek: aplikasi "Kefintrack Dev" terbuka di HP
+  - File: `app.config.ts`, `package.json`
+  - Langkah: applicationId per varian (ARCHITECTURE 8); `allowBackup: false`; hanya potret; pasang `expo-dev-client`; `npm run android`
+  - Selesai bila: aplikasi terpasang dan teks yang diubah di komputer langsung berubah di HP
+  - Belajar: Expo Go vs development build | ganti teks layar awal, lihat hot reload
+
+- [ ] 2. [mobile] Token desain, font, dan menu bawah (DESIGN 2, 3) — cek: 4 menu + tombol + tampil dengan font dan warna benar
+  - File: `tailwind.config.js`, `assets/fonts/`, `src/app/(tabs)/`, `src/components/`
+  - Langkah: pasang NativeWind 4; token warna dan huruf; layar kosong tiap menu; tombol + membuka sheet "Ketik" / "Scan nota" (belum aktif)
+  - Selesai bila: pindah menu jalan, label dan ikon Phosphor tampil
+  - Belajar: kelas NativeWind | ubah warna dan jarak satu teks
+
+- [ ] 3. [mobile] Format uang dan validasi transaksi (F-01.3, F-01.4) — cek: `npm test`
+  - File: `src/lib/money.ts`, `src/lib/validate-transaction.ts`, `src/lib/errors.ts`
+  - Langkah: fungsi murni dan test batas (0, 999.999.999.999, masa depan, teks 200/100)
+  - Selesai bila: test lulus untuk kasus benar dan salah
+  - Belajar: fungsi murni dan unit test | tambah satu test format `Rp1.000`
+
+- [ ] 4. [mobile] Database, migrasi, kategori bawaan (F-01.9) — cek: `npm test`; aplikasi tetap terbuka di HP
+  - File: `src/db/`, `drizzle/`, `drizzle.config.ts`
+  - Langkah: skema `categories`, `transactions`, `settings`; migrasi saat mulai + layar gagal; isi kategori bawaan sekali
+  - Selesai bila: test memastikan kategori bawaan lengkap dan tidak dobel
+  - Belajar: tabel, kolom, migrasi | tulis di kertas kolom tabel `transactions`, bandingkan dengan `schema.ts`
+
+- [ ] 5. [mobile] Service transaksi (F-01.1, F-01.5, F-01.6, F-01.7, F-01.11) — cek: `npm test`
+  - File: `src/services/transactions.ts`
+  - Langkah: tambah, ubah, hapus, daftar, detail; aturan kategori dan biaya
+  - Selesai bila: test CRUD di SQLite memori lulus
+  - Belajar: query Drizzle | tambah test simpan satu pemasukan
+
+- [ ] 6. [mobile] Form tambah transaksi (F-01.1, F-01.2, F-01.3, F-01.4, F-01.5, F-01.6, M-2) — cek: simpan pengeluaran di bawah 10 detik
+  - File: `src/app/transaksi-form.tsx`, `src/features/transaksi/`, `src/components/`
+  - Langkah: L-07 lengkap dengan pesan error dan "Buang isian?"
+  - Selesai bila: nilai awal sesuai F-01.2, nominal 0 ditolak, tersimpan memunculkan toast
+  - Belajar: state dan TextInput | ubah teks tombol Simpan lalu kembalikan
+
+- [ ] 7. [mobile] Daftar transaksi (F-01.1, F-01.8) — cek: transaksi task 6 tampil terkelompok per hari
+  - File: `src/app/(tabs)/transaksi.tsx`, `src/features/transaksi/`
+  - Langkah: L-05 dengan `useLiveQuery`; keadaan kosong, memuat, gagal
+  - Selesai bila: kosong menampilkan "Belum ada transaksi" + "Tambah"
+  - Belajar: FlatList/SectionList | ubah teks keadaan kosong
+
+- [ ] 8. [mobile] Detail, ubah, hapus (F-01.7) — cek: ubah dan hapus, daftar langsung mengikuti
+  - File: `src/app/transaksi/[id].tsx`
+  - Langkah: L-08; konfirmasi hapus
+  - Selesai bila: hapus butuh konfirmasi; "Batal" tidak mengubah apa pun
+  - Belajar: parameter rute | tampilkan `id` sementara di layar
+
+- [ ] 9. [mobile] Kelola kategori (F-01.9, F-01.10) — cek: tambah, ganti nama, hapus kategori yang dipakai
+  - File: `src/services/categories.ts`, `src/app/kategori.tsx`
+  - Langkah: L-09; pindahkan ke "Lainnya" dalam satu transaksi database; lindungi kategori sistem
+  - Selesai bila: nama kembar (beda huruf besar) ditolak; transaksi pindah ke "Lainnya"
+  - Belajar: transaksi database | tambah test nama kosong
+
+- [ ] 10. [mobile] Test kasus tidak normal fase 1 (F-01.3, F-01.4, F-01.10, F-01.11) — cek: `npm test`, mode pesawat
+  - File: `__tests__/`
+  - Langkah: test komponen form; uji manual tanpa internet
+  - Selesai bila: semua kriteria F-01 punya test atau langkah manual tercatat
+  - Belajar: test komponen | baca satu test dan jelaskan tiga barisnya
+
+- [ ] 11. [devops] Security fase 1 dan APK harian pertama (F-01.11) — cek: APK produksi terpasang di samping versi dev
+  - File: `package.json` (script `apk`), `docs/DEPLOY.md`
+  - Langkah: periksa izin di APK, `allowBackup`, tidak ada log data; buat keystore **di luar repo**, build release, tanda tangani dengan `apksigner`
+  - Selesai bila: "Kefintrack" berjalan tanpa komputer; Bos sudah mencadangkan keystore dan passwordnya
+  - Belajar: tanda tangan APK | jalankan `apksigner verify --print-certs` pada APK
+
+## Fase 2: Dashboard (F-02)
+
+- [ ] 12. [mobile] Perhitungan periode dan total (F-02.1, F-02.3, F-01.5, F-01.6) — cek: `npm test`
+  - File: `src/lib/period.ts`, `src/services/summary.ts`
+  - Langkah: rentang hari/minggu Senin/bulan/tahun; total dan rincian kategori
+  - Selesai bila: test batas tengah malam dan akhir bulan lulus; rincian = total
+  - Belajar: `Date` dan epoch | hitung di kertas minggu yang memuat hari ini
+
+- [ ] 13. [mobile] Beranda: periode dan kartu total (F-02.1, F-02.2, F-02.4, F-02.5) — cek: ganti periode dan geser, angka cocok dengan daftar
+  - File: `src/app/(tabs)/index.tsx`, `src/features/beranda/`
+  - Langkah: L-04 urutan 3-5; kosong dan gagal
+  - Selesai bila: mulai di Bulanan; gagal baca menampilkan "Coba lagi", bukan `Rp0`
+  - Belajar: `useState` untuk pilihan | ubah periode awal ke Harian lalu kembalikan
+
+- [ ] 14. [mobile] Sapaan dan nama panggilan (F-02.6, F-02.7, F-02.8) — cek: ubah nama di Pengaturan, Beranda ikut berubah
+  - File: `src/services/settings.ts`, `src/app/(tabs)/pengaturan.tsx`, `src/features/beranda/`
+  - Langkah: avatar + sapaan sesuai jam; isian "Nama panggilan" (awal "Bayu", maks 20)
+  - Selesai bila: nama kosong ditolak; nama bertahan setelah aplikasi ditutup
+  - Belajar: simpan pengaturan di tabel key-value | tambah test sapaan jam 11.00
+
+- [ ] 15. [mobile] Grafik bulat dan rincian kategori (F-02.3) — cek: jumlah rincian sama dengan total
+  - File: `src/features/beranda/`
+  - Langkah: donat `react-native-svg`, pilihan Pengeluaran/Pemasukan, "Kategori lain" bila lebih dari 6
+  - Selesai bila: periode kosong menampilkan lingkaran abu dan "Belum ada transaksi"
+  - Belajar: SVG dasar | ubah ketebalan cincin
+
+- [ ] 16. [mobile] Test, security, dan performa fase 2 (F-02.1 sampai F-02.8) — cek: isi 10.000 transaksi di varian dev, Beranda dan daftar maksimal 1 detik
+  - File: `src/db/seed-dev.ts`, `__tests__/`
+  - Langkah: skrip data uji (tidak bisa jalan di varian produksi); test tidak normal; cek tidak ada data di log
+  - Selesai bila: target waktu tercapai atau temuan dicatat sebagai task
+  - Belajar: indeks database | baca indeks `occurred_at` di skema
+
+## Fase 3: Kunci keamanan (F-03)
+
+- [ ] 17. [mobile] Service PIN (F-03.1, F-03.4, F-03.8) — cek: `npm test`
+  - File: `src/services/auth.ts`
+  - Langkah: hash + salt di SecureStore; 5 kali salah tahan 30 detik
+  - Selesai bila: hitungan bertahan setelah mulai ulang (test)
+  - Belajar: hash vs teks asli | ubah PIN di test, lihat hash berubah
+
+- [ ] 18. [mobile] Layar buat PIN dan layar kunci (F-03.1, F-03.2, F-03.4) — cek: tutup aplikasi, buka lagi; tinggal 1 menit
+  - File: `src/app/_layout.tsx`, `src/features/kunci/`
+  - Langkah: L-01, L-02; gerbang kunci dan pewaktu latar belakang
+  - Selesai bila: tanpa data sebelum PIN benar; isian form tidak hilang setelah buka kunci; tampil maksimal 2 detik
+  - Belajar: AppState | ubah batas jadi 10 detik untuk uji, kembalikan
+
+- [ ] 19. [mobile] Sidik jari/wajah (F-03.3, F-03.5) — cek: aktifkan di Pengaturan, buka dengan sidik jari
+  - File: `src/services/auth.ts`, pengaturan, layar kunci
+  - Langkah: saklar dengan alasan bila tidak bisa; jendela biometrik otomatis
+  - Selesai bila: gagal biometrik tetap bisa PIN
+  - Belajar: izin dan kemampuan HP | cek teks alasan di test
+
+- [ ] 20. [mobile] Ganti PIN dan lupa PIN (F-03.6, F-03.7, F-03.8) — cek: di varian dev, jalankan ketiga alur
+  - File: `src/app/lupa-pin.tsx`, `src/services/auth.ts`
+  - Langkah: L-03; konfirmasi 2 kali; `eraseAllData` (database, foto, SecureStore)
+  - Selesai bila: setelah hapus, aplikasi seperti baru; lewat biometrik data tetap ada
+  - Belajar: urutan operasi berbahaya | tulis apa saja yang terhapus, cocokkan dengan kode
+
+- [ ] 21. [mobile] Test dan security fase 3 (F-03.1 sampai F-03.8) — cek: `npm test` + checklist Memeng
+  - File: `__tests__/`
+  - Langkah: coba lewati kunci (deeplink, tombol kembali, notifikasi); periksa log dan penyimpanan
+  - Selesai bila: tidak ada jalan masuk tanpa PIN/biometrik
+  - Belajar: berpikir seperti penyerang | usulkan satu cara menembus, lalu coba
+
+## Fase 4: Scan nota (F-04)
+
+- [ ] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
+  - File: pengaturan, `src/services/settings.ts`
+  - Langkah: isian tersembunyi + tombol lihat, simpan di SecureStore
+  - Selesai bila: key tidak muncul di log atau repo
+  - Belajar: SecureStore | buat API key gratis di AI Studio
+
+- [ ] 23. [mobile] Klien Gemini dan "Tes API key" (F-04.6, F-04.8, F-04.9) — cek: tes dengan key benar, salah, dan mode pesawat
+  - File: `src/services/gemini.ts`
+  - Langkah: `fetch` + timeout 30 detik + peta error
+  - Selesai bila: tiap penyebab punya pesan sendiri (test dengan `fetch` tiruan)
+  - Belajar: status HTTP | tambah test untuk 429
+
+- [ ] 24. [mobile] Kamera dan pengecilan foto (F-04.1, F-04.6) — cek: potret, pratinjau tampil; tolak izin
+  - File: `src/app/kamera.tsx`, `src/services/photos.ts`
+  - Langkah: L-10; izin saat dibutuhkan; 1280 px JPEG 70%
+  - Selesai bila: ditolak menampilkan tombol "Buka pengaturan HP"
+  - Belajar: izin Android | cabut izin kamera lalu coba lagi
+
+- [ ] 25. [mobile] Nota menjadi isi form (F-04.1, F-04.2, F-04.4, F-04.5, F-04.6) — cek: scan 1 nota asli
+  - File: `src/services/scan.ts`, `src/features/scan/`
+  - Langkah: prompt dan skema JSON; validasi; isi form; "Catat manual" / "Foto ulang"
+  - Selesai bila: tidak ada yang tersimpan sebelum "Simpan"; bukan nota → total kosong
+  - Belajar: JSON berskema | ubah contoh keterangan di prompt, bandingkan
+
+- [ ] 26. [mobile] Simpan foto, lihat foto, peringatan ganda (F-04.2, F-04.3, F-04.7) — cek: simpan hasil scan dua kali
+  - File: `src/services/photos.ts`, form, detail
+  - Langkah: foto permanen saat Simpan, dihapus bersama transaksi; dialog "Mungkin sudah tercatat"
+  - Selesai bila: foto bisa diperbesar; "Batal" tidak menyimpan
+  - Belajar: file di ruang aplikasi | pastikan foto hilang setelah transaksi dihapus
+
+- [ ] 27. [mobile] Test dan security fase 4 (F-04.1 sampai F-04.9) — cek: `npm test`, scan selesai maksimal 10 detik
+  - File: `__tests__/`
+  - Langkah: jawaban Gemini rusak/aneh; key tidak di URL atau log; foto sementara terhapus
+  - Selesai bila: semua pesan gagal DESIGN teruji; kuota gratis dicatat
+  - Belajar: jangan percaya data luar | buat satu jawaban palsu di test
+
+## Fase 5: Notifikasi Livin' (F-05)
+
+**Prasyarat wajib, task 28-35 tidak boleh dimulai sebelum ada:** screenshot notifikasi Livin' **asli** dari bilah atas HP untuk uang masuk, transfer keluar, dan bayar QRIS (nama, nomor rekening, referensi ditutup). Sertakan teks lengkap saat notifikasi dibuka penuh. Bila belum ada, kerjakan fase 6 dulu.
+
+- [ ] 28. [mobile] Parser teks Livin' (F-05.1, F-05.5, F-05.7) — cek: `npm test`
+  - File: `src/lib/livin-parser.ts`
+  - Langkah: contoh dari screenshot sebagai data uji; sensor nomor rekening/referensi
+  - Selesai bila: tiga jenis terbaca; promo dan OTP ditolak
+  - Belajar: regex dasar | tambah satu contoh promo di test
+
+- [ ] 29. [mobile] Modul native pembaca notifikasi (F-05.1, F-05.7, F-05.9) — cek: notifikasi asli atau tiruan masuk kotak masuk saat aplikasi ditutup
+  - File: `modules/livin-listener/`
+  - Langkah: `NotificationListenerService`, saring paket dan pola, kotak masuk, ingat kunci, baca ulang saat tersambung
+  - Selesai bila: aplikasi lain dan promo tidak tersimpan; jalan tanpa internet
+  - Belajar: service Android | jelaskan alur 4 langkah ARCHITECTURE 7 dengan kata sendiri
+
+- [ ] 30. [mobile] Notifikasi "menunggu dicek" (F-05.2) — cek: notifikasi muncul tanpa nominal
+  - File: `modules/livin-listener/`
+  - Langkah: channel notifikasi; ketuk membuka aplikasi lewat layar kunci
+  - Selesai bila: teks tepat "Ada transaksi menunggu dicek"
+  - Belajar: channel notifikasi | lihat channel di Info aplikasi
+
+- [ ] 31. [mobile] Antrean dan daftarnya (F-05.1) — cek: item tampil, total Beranda belum berubah
+  - File: `src/db/`, `src/services/queue.ts`, `src/app/antrean.tsx`
+  - Langkah: migrasi `queue_items`; `importInbox`; L-11 dan spanduk
+  - Selesai bila: item tidak dobel setelah buka berulang
+  - Belajar: kunci unik | impor item sama dua kali di test
+
+- [ ] 32. [mobile] Cek, setujui, tolak (F-05.3, F-05.4, F-05.5, F-05.8) — cek: setujui satu, tolak satu
+  - File: `src/app/antrean/[id].tsx`, `src/services/queue.ts`
+  - Langkah: L-12; setujui dalam satu transaksi database; peringatan ganda
+  - Selesai bila: tanpa nominal/jenis ditolak; teks asli hilang setelah diputuskan
+  - Belajar: semua berhasil atau semua batal | baca `approveQueueItem`
+
+- [ ] 33. [mobile] Status akses dan panduan (F-05.6) — cek: matikan akses, buka aplikasi
+  - File: `src/app/panduan-notifikasi.tsx`, spanduk, pengaturan
+  - Langkah: L-15; izin kirim notifikasi; tombol pengaturan
+  - Selesai bila: spanduk "Baca notifikasi tidak aktif" muncul dan hilang sesuai status; nama menu Infinix dicocokkan
+  - Belajar: setelan khusus Android | ikuti panduannya sendiri
+
+- [ ] 34. [mobile] Test dan security fase 5 (F-05.1 sampai F-05.9) — cek: `npm test` + uji HP (aplikasi ditutup, restart HP, baterai)
+  - File: `__tests__/`
+  - Langkah: notifikasi palsu dari aplikasi lain; isi penyimpanan tanpa nomor rekening; modul tidak diekspor ke aplikasi lain
+  - Selesai bila: hasil uji di HP dicatat, termasuk yang terlewat
+  - Belajar: hak minimum | sebutkan data apa yang dilihat aplikasi dan mana yang disimpan
+
+- [ ] 35. [devops] APK harian berisi fase 1-5 (F-05.1, F-05.9) — cek: transaksi Livin' asli masuk antrean di aplikasi harian
+  - File: `docs/DEPLOY.md`
+  - Langkah: build release, pasang menimpa (tanpa uninstall), aktifkan akses notifikasi
+  - Selesai bila: data lama tetap ada
+  - Belajar: update vs pasang baru | cek jumlah transaksi sebelum dan sesudah
+
+## Fase 6: Backup Google Drive (F-06)
+
+- [ ] 36. [devops] Proyek Google Cloud (F-06.1) — cek: layar persetujuan berstatus "In production"
+  - File: `docs/DEPLOY.md`
+  - Langkah: aktifkan Drive API; OAuth client Android untuk dua applicationId (SHA-1 debug dan keystore Bos); scope `drive.file` saja
+  - Selesai bila: dua client terdaftar, biaya Rp0
+  - Belajar: OAuth dan scope | baca izin yang diminta layar persetujuan
+
+- [ ] 37. [mobile] Hubungkan akun Google (F-06.1, F-06.3) — cek: nama akun tampil di Pengaturan
+  - File: `src/services/google-auth.ts`
+  - Langkah: pasang pustaka, ambil token; buktikan jalan sebelum lanjut (cadangan: ARCHITECTURE 10)
+  - Selesai bila: token didapat tanpa di-log; batal login tidak membuat error
+  - Belajar: access token | cabut akses di akun Google, hubungkan lagi
+
+- [ ] 38. [mobile] Isi file backup dan pulihkan di database (F-06.4, F-06.5) — cek: `npm test`
+  - File: `src/services/backup-file.ts`
+  - Langkah: buat JSON; validasi seluruhnya; ganti data dalam satu transaksi
+  - Selesai bila: file rusak/terpotong tidak mengubah data; nama panggilan ikut
+  - Belajar: validasi sebelum menulis | rusak satu karakter file di test
+
+- [ ] 39. [mobile] Backup sekarang (F-06.1, F-06.3) — cek: file muncul di Drive; mode pesawat
+  - File: `src/services/drive.ts`, `src/services/backup.ts`, pengaturan
+  - Langkah: unggah, catat waktu, simpan 7 terbaru, peringatan 3 hari
+  - Selesai bila: gagal menampilkan penyebab dan "Data di HP tetap aman", waktu tidak berubah
+  - Belajar: REST upload | buka file backup di Drive, cari satu transaksi
+
+- [ ] 40. [mobile] Layar pulihkan (F-06.4, F-06.5, F-06.6, F-03.7) — cek: di varian dev, hapus data lalu pulihkan
+  - File: `src/app/pulihkan.tsx`
+  - Langkah: L-16 dengan konfirmasi; uji setelah pasang ulang
+  - Selesai bila: kosong menampilkan "Belum ada backup"; data kembali sama
+  - Belajar: backup baru berguna bila bisa dipulihkan | bandingkan jumlah sebelum dan sesudah
+
+- [ ] 41. [mobile] Backup otomatis (F-06.2) — cek: set waktu backup lama (dev), buka aplikasi
+  - File: `src/services/auto-backup.ts`
+  - Langkah: `expo-background-task` + cek saat dibuka; saklar
+  - Selesai bila: jalan bila sudah 24 jam, tidak jalan bila belum; hasil uji latar belakang dicatat
+  - Belajar: tugas latar belakang tidak tepat waktu | ubah batas jam di test
+
+- [ ] 42. [mobile] Test dan security fase 6 (F-06.1 sampai F-06.6) — cek: `npm test` + checklist Memeng
+  - File: `__tests__/`
+  - Langkah: PIN/API key/token tidak ada di file backup; 401 dan Drive penuh
+  - Selesai bila: semua kriteria F-06 teruji
+  - Belajar: data sensitif | cari "AIza" di file backup
+
+## Fase 7: Export (F-07)
+
+- [ ] 43. [mobile] Data report dan file Excel (F-07.1, F-07.4, F-07.6) — cek: `npm test`, buka hasil di Excel
+  - File: `src/services/export.ts`
+  - Langkah: baris + total dari `getTotals`; angka bertipe angka berformat Rupiah
+  - Selesai bila: total sama dengan Beranda untuk rentang sama; kosong tidak membuat file
+  - Belajar: format sel vs nilai | jumlahkan kolom nominal di Excel
+
+- [ ] 44. [mobile] PDF dan layar export (F-07.2, F-07.3, F-07.4, F-07.5) — cek: buat dan bagikan kedua file
+  - File: `src/services/export.ts`, `src/app/export.tsx`
+  - Langkah: HTML A4 lewat `expo-print` (teks di-escape); L-17; menu bagikan
+  - Selesai bila: tanggal terbalik ditolak; penyimpanan penuh tidak menyisakan file rusak
+  - Belajar: HTML untuk cetak | ubah judul report
+
+- [ ] 45. [mobile] Test dan security fase 7 (F-07.1 sampai F-07.6) — cek: `npm test`, mode pesawat
+  - File: `__tests__/`
+  - Langkah: keterangan berisi `<script>` atau `=1+1` tetap teks; file sementara lama dibersihkan
+  - Selesai bila: semua kriteria F-07 teruji
+  - Belajar: injeksi lewat isi data | coba keterangan `=1+1`
+
+## Fase 8: Chatbot (F-08)
+
+- [ ] 46. [mobile] Periode dan jawaban baku (F-08.1, F-08.2, F-08.3, F-08.5) — cek: `npm test`
+  - File: `src/lib/chat-period.ts`, `src/lib/chat-answer.ts`
+  - Langkah: aturan tahun dan bulan berjalan; susun kalimat dari hasil hitung
+  - Selesai bila: jawaban menyebut tahun; kosong tanpa angka karangan
+  - Belajar: aplikasi yang berhitung, bukan AI | tambah test bulan yang belum lewat
+
+- [ ] 47. [mobile] Niat dan pencarian lewat Gemini (F-08.1, F-08.2, F-08.3, F-08.5, F-08.6, F-08.7) — cek: `npm test` dengan jawaban tiruan
+  - File: `src/services/chat.ts`
+  - Langkah: dua langkah API.md 5; hanya fungsi baca
+  - Selesai bila: minta ubah data tidak mengubah apa pun; niat tak dikenal ditolak
+  - Belajar: prompt injection | tulis satu kalimat jebakan baru
+
+- [ ] 48. [mobile] Layar Tanya (F-08.1, F-08.8) — cek: tanya total bulan ini, cocok dengan Beranda
+  - File: `src/app/(tabs)/tanya.tsx`, `src/features/tanya/`
+  - Langkah: L-13; contoh; "Coba lagi"
+  - Selesai bila: jawaban maksimal 15 detik; riwayat hilang setelah aplikasi ditutup
+  - Belajar: state di memori | tutup aplikasi, lihat riwayat
+
+- [ ] 49. [mobile] Report lewat chatbot (F-08.4) — cek: "buatkan report excel dan pdf transaksi bulan maret"
+  - File: `src/services/chat.ts`, `src/features/tanya/`
+  - Langkah: panggil `exportReport`; kartu file dengan "Bagikan"
+  - Selesai bila: dua file dibuat; bulan kosong tidak membuat file
+  - Belajar: memakai ulang service | bandingkan dengan export fase 7
+
+- [ ] 50. [mobile] Test dan security fase 8 (F-08.1 sampai F-08.8) — cek: 10 pertanyaan jebakan ditolak semua
+  - File: `__tests__/`, `docs/QA.md`
+  - Langkah: jebakan termasuk perintah di keterangan transaksi; cek data yang dikirim hanya periode dan kolom yang diizinkan
+  - Selesai bila: 10/10 ditolak; data terkirim sesuai PRD
+  - Belajar: batas jaminan AI | jalankan 2 jebakan buatan sendiri
+
+- [ ] 51. [devops] Rilis lengkap versi pertama (F-03.2, F-07.6, F-06.1) — cek: APK final menimpa aplikasi harian, data tetap
+  - File: `docs/DEPLOY.md`, `README.md`
+  - Langkah: backup dulu, build release, pasang; tulis cara rollback (pasang APK sebelumnya + pulihkan)
+  - Selesai bila: semua menu jalan di aplikasi harian
+  - Belajar: rencana rollback | simpan APK versi sebelumnya
