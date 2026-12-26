@@ -151,3 +151,38 @@ Kode debug (`console.`, `debugger`, `TODO`) tidak ditemukan di `src`, `__tests__
 | T2 (`snapBack` mengabaikan "Kurangi animasi") | Tertutup di kode dan test; belum diuji di HP |
 | T6 (`snapBack` tanpa docblock) | Tertutup |
 | T3, T4, T5, T7 | Tidak diperiksa ulang, masih terbuka |
+
+## Task 3 — Format uang dan validasi transaksi (2026-12-27, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh`: `Test Suites: 10 passed, 10 total`, `Tests: 80 passed, 80 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Skrip percobaan di folder sementara luar repo (TypeScript ditranspilasi, dijalankan dengan Node, lalu dihapus) untuk `formatRupiah`, `formatSignedRupiah`, `validateTransaction`, `toErrorCode`. File task masih untracked, jadi ditinjau langsung (`git diff main` kosong).
+- Tidak dijalankan: uji di HP (belum ada layar), penyimpanan dan tampilan pesan (belum ada service dan form).
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.3 nominal kosong atau 0 ditolak | Lulus untuk logika (`0`, `NaN`, `null`, negatif menghasilkan `AMOUNT_REQUIRED`). "Data tidak tersimpan" dan teks pesan belum bisa diuji (task 5 dan 6) |
+| F-01.4 tanggal lebih dari sekarang ditolak | Lulus untuk logika (`now` diterima, `now + 1` dan `Infinity` menghasilkan `DATE_IN_FUTURE`). Teks pesan belum bisa diuji |
+| Nominal 1 sampai 999.999.999.999, bulat | Lulus |
+| Biaya 0 sampai 999.999.999.999, diabaikan pada pemasukan | Lulus |
+| Keterangan 200, toko 100 (setelah dipangkas) | Lulus (satu emoji dihitung 2) |
+| Format `Rp1.500.000`, `+`, `−`, pindah uang tanpa tanda | Lulus untuk rupiah bulat 0 ke atas |
+| Kode error sama dengan API.md bagian 2 | Lulus |
+
+Komentar ada di semua fungsi dan kelas (constructor `AppError` dijelaskan di docblock kelas). Tidak ada kode debug.
+
+### Temuan
+Tidak ada temuan Wajib. Semua di bawah adalah Saran; sebagian besar hanya terjadi bila tipe TypeScript dilanggar (data dari luar).
+
+| No | Tingkat | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|
+| S1 | ringan | `validateTransaction` dengan `store: null`, `note: null`, atau `store: 5` | kode error atau dianggap kosong | melempar `TypeError`. Perlu diingat di task 25 (Gemini boleh `null`) dan task 38 (pulihkan) |
+| S2 | ringan | `type: 'abc'` atau `undefined`; `source: 'abc'` | ditolak | lolos (`null`); `formatSignedRupiah(5000, 'abc')` menghasilkan `undefinedRp5.000` |
+| S3 | ringan | `fee: NaN` (mis. `parseInt('')` dari isian biaya kosong) atau `fee: null` | dianggap tanpa biaya | `UNKNOWN`, pengguna hanya melihat "Gagal. Coba lagi." Form task 6 harus mengirim `undefined` atau 0 |
+| S4 | ringan | catatan 101 emoji, atau teks 201 huruf | pesan yang menjelaskan batas | `UNKNOWN`; 101 emoji ditolak walau terlihat 101 karakter. Form wajib membatasi panjang isian; kode khusus perlu perubahan API.md |
+| S5 | ringan | `formatRupiah(-1500)`, `(1234.5678)`, `(NaN)`, `(Infinity)` | ditolak atau tetap terbaca | `Rp-1.500`, `Rp1.234.5.678`, `RpNaN`, `RpInfinity`. Di luar kontrak (rupiah bulat, 0 ke atas) |
+| S6 | ringan | `occurredAt` = `0`, `-1`, `-9e15`, atau epoch dalam detik | ditolak | lolos; PRD tidak menetapkan batas bawah, `-9e15` bukan tanggal yang sah |
+| S7 | ringan | `amount: undefined` | `AMOUNT_REQUIRED` | `UNKNOWN` |
+
+Untuk task 5: `categoryId` (`-1`, `NaN`) tidak diperiksa di sini, jadi harus dijaga service atau database.
