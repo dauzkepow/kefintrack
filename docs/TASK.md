@@ -60,7 +60,7 @@ Aturan untuk semua task:
   - Selesai bila: test lulus untuk kasus benar dan salah
   - Belajar: fungsi murni dan unit test | tambah satu test format `Rp1.000`
 
-- [ ] 4. [mobile] Database, migrasi, kategori bawaan (F-01.9) — cek: `npm test`; aplikasi tetap terbuka di HP
+- [x] 4. [mobile] Database, migrasi, kategori bawaan (F-01.9) — cek: `npm test`; aplikasi tetap terbuka di HP
   - File: `src/db/`, `drizzle/`, `drizzle.config.ts`
   - Langkah: skema `categories`, `transactions`, `settings`; migrasi saat mulai + layar gagal; isi kategori bawaan sekali
   - Selesai bila: test memastikan kategori bawaan lengkap dan tidak dobel
@@ -131,6 +131,12 @@ Aturan untuk semua task:
   - Langkah: pindahkan `TransactionType`, `Source`, `TransactionInput` ke `src/lib/transaction-types.ts`; docblock `constructor` `AppError`; konstanta `ONE_DAY_MS` di test; `validateTransaction` tidak melempar `TypeError` untuk `store`/`note` bukan teks, menolak `type`/`source` tak dikenal, dan `amount` kosong → `AMOUNT_REQUIRED`
   - Selesai bila: dikerjakan sebelum task 5. Untuk task 6: isian toko/keterangan diberi `maxLength` dari konstanta, biaya kosong dikirim `undefined` atau 0 dan dibatasi
   - Belajar: data dari luar tidak selalu sesuai tipe | tambah satu test `type` tak dikenal
+
+- [ ] 56. [refaktor] Rapikan lapisan database (saran Miku dan Owik, task 4) — cek: `npm test`
+  - File: `src/db/`, `src/lib/`, `src/constants/`, `src/features/database/`, `__tests__/`
+  - Langkah: satu konstanta `as const` untuk jenis transaksi/sumber/kategori; kode error diketik `ErrorCode`; `openDatabaseSync` gagal tetap menampilkan "Coba lagi"; test `toNameKey`, seed gagal di tengah, dan `drizzle/migrations.js`; fungsi `toMigrationKey` di test migrasi. Putuskan sebelum task 5: perlu `CHECK` di skema (nominal, panjang note) atau cukup validasi aplikasi
+  - Selesai bila: dikerjakan sebelum task 5. Task 9 menolak nama kosong/terlalu panjang/tampak kembar dan melindungi "Lainnya"; task 38 menolak backup tanpa kategori "Lainnya"
+  - Belajar: satu sumber kebenaran | cari di mana jenis transaksi ditulis dua kali
 
 ## Fase 2: Dashboard (F-02)
 
