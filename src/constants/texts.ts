@@ -15,3 +15,9 @@ export const ADD_TEXT = {
   type: 'Ketik',
   scan: 'Scan nota',
 } as const
+
+/** Teks saat database gagal disiapkan (DESIGN bagian 6). */
+export const DATABASE_TEXT = {
+  readFailed: 'Data tidak bisa dibaca',
+  retry: 'Coba lagi',
+} as const

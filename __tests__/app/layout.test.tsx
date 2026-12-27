@@ -11,6 +11,8 @@ jest.mock('expo-status-bar', () => ({
 // Jest tidak bisa membaca CSS; gaya diproses Metro, bukan test.
 jest.mock('@/global.css', () => ({}))
 jest.mock('expo-router', () => ({ Stack: () => null }))
+// Gerbang database dites terpisah; di sini database asli tidak dibuka.
+jest.mock('@/features/database/database-gate', () => ({ DatabaseGate: () => null }))
 
 it('memasang status bar berikon gelap', async () => {
   await render(<RootLayout />)

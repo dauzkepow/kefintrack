@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 3 (format uang dan validasi transaksi) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 55 (rapikan fungsi task 3) atau task 4 (database dan kategori bawaan).
+Task 4 (database dan kategori bawaan) selesai dikerjakan, menunggu Bos cek dan merge. "Kefintrack Dev" di HP sudah versi task 4. Berikutnya: task 55 dan 56 (rapikan), lalu task 5 (service transaksi).
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,14 @@ Task 3 (format uang dan validasi transaksi) selesai dikerjakan, menunggu Bos cek
 - Belum selesai:
 - PR:
 -->
+### [2026-12-27] Task 4 — Database, migrasi, kategori bawaan (Mbot)
+- Dikerjakan: tabel categories, transactions, settings; migrasi saat aplikasi mulai; layar gagal dengan "Coba lagi"; kategori bawaan (7 pengeluaran, 3 pemasukan).
+- File diubah: src/db/, drizzle/, drizzle.config.ts, src/features/database/, src/components/error-state.tsx, src/constants/, src/lib/category-name.ts, src/app/_layout.tsx, babel.config.js, metro.config.js, tsconfig.json, better-sqlite3-env.d.ts, package.json, package-lock.json, __tests__/, docs/
+- Keputusan: kategori bawaan diisi hanya saat tabel kosong; foreign key dimatikan selama migrasi lalu dinyalakan lagi; teks layar gagal meminjam L-04.
+- Hasil uji: `bash scripts/cek.sh` hijau (94 test); di HP varian dev terbuka ke Beranda, juga setelah ditutup penuh, dan kefintrack.db terbentuk.
+- Belum diverifikasi: isi tabel di HP tidak diperiksa langsung; layar gagal hanya diuji di Jest.
+- Tinjauan (Miku, Owik): Wajib (useCallback) dan QA S1 (urutan foreign key) diperbaiki lalu ditinjau ulang; sisanya menjadi task 56.
+
 ### [2026-12-27] Task 3 — Format uang dan validasi transaksi (Mbot)
 - Dikerjakan: `formatRupiah`, `formatSignedRupiah`, `validateTransaction`, `AppError`, `toErrorCode`.
 - File diubah: src/lib/, __tests__/lib/, docs/TASK.md, docs/PROGRESS.md, docs/QA.md

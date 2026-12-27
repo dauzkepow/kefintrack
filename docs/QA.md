@@ -186,3 +186,47 @@ Tidak ada temuan Wajib. Semua di bawah adalah Saran; sebagian besar hanya terjad
 | S7 | ringan | `amount: undefined` | `AMOUNT_REQUIRED` | `UNKNOWN` |
 
 Untuk task 5: `categoryId` (`-1`, `NaN`) tidak diperiksa di sini, jadi harus dijaga service atau database.
+
+## Task 4 — Database, migrasi, kategori bawaan (2026-12-27, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh`: `Test Suites: 13 passed, 13 total`, `Tests: 93 passed, 93 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Skrip Node di folder scratchpad (luar repo): `client.ts`, `seed.ts`, `schema.ts` asli dan migrator `drizzle-orm/expo-sqlite` asli, dengan `expo-sqlite` ditiru di atas better-sqlite3 (memori).
+- Versi paket di `package-lock.json` dibandingkan dengan `main`: 0 berubah, 0 hilang, 91 baru.
+- Tidak dijalankan: apa pun di HP, adb, Metro, bundel Metro (`inline-import` untuk `.sql`), dan `expo-sqlite` asli. "Aplikasi tetap terbuka di HP" tidak saya uji sendiri; menurut koordinator, varian dev sudah terbuka di HP Bos (08.15, dan sekali lagi setelah ditutup penuh) dan `kefintrack.db` terbentuk.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.9 tambah, ganti nama, hapus kategori; transaksi pindah ke "Lainnya" | **Belum bisa diuji**, belum ada service dan layar (task 9) |
+| Kategori bawaan sama dengan PRD F-01 (7 pengeluaran, 3 pemasukan) | Lulus |
+| Seed diulang, 3 panggilan bersamaan pada database baru | Lulus (10 kategori, 1 baris migrasi) |
+| Seed gagal di tengah lalu coba lagi | Lulus (0 baris saat gagal, 10 sesudah diulang) |
+| Migrasi gagal di tengah lalu coba lagi | Lulus (tabel dibatalkan seluruhnya, hanya `__drizzle_migrations` tersisa) |
+| Nama kembar beda huruf besar dan spasi tepi | Lulus (ditolak indeks unik) |
+| Foreign key: kategori tidak ada, hapus kategori berpakai | Lulus (ditolak) |
+| Layar gagal dan "Coba lagi" (DESIGN bagian 6) | Lulus di jest; belum dilihat di HP |
+
+Komentar ada di semua fungsi dan komponen baru. Tidak ada kode debug (`console.warn` berisi kode saja, disengaja).
+
+### Temuan
+**Wajib:** tidak ada.
+
+**Saran**
+
+| No | Tingkat | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|
+| S1 | sedang | Isi database (kategori + 1 transaksi berkategori), tambahkan migrasi kedua yang menyusun ulang `categories` (pola drizzle-kit: `PRAGMA foreign_keys=OFF`, tabel baru, `DROP TABLE`, ganti nama), panggil `prepareDatabase` | migrasi berhasil | `FOREIGN KEY constraint failed`, juga saat diulang; pengguna tertahan di "Data tidak bisa dibaca". Sebab: `client.ts` menyalakan foreign key **sebelum** `migrate`, dan `PRAGMA foreign_keys=OFF` diabaikan di dalam transaksi. Migrasi yang sama berhasil bila foreign key mati. Belum terjadi pada migrasi sekarang; test memakai database kosong sehingga tidak akan menangkapnya. Usul: nyalakan sesudah `migrate` (ubah juga urutan di `client.test.ts`) |
+| S2 | ringan | Sisipkan langsung: `amount` 0, -5, 1.5, 1e13; `fee` -1; pemasukan ber-`fee`; `note` 201; `store` 101; `type` 'abc'; pengeluaran tanpa kategori atau berkategori pemasukan | ditolak (catatan kolom ARCHITECTURE bagian 4) | semua diterima; skema tidak punya `CHECK`. Task 5, 25, dan 38 wajib lewat validasi. Bila `CHECK` diinginkan, paling murah ditambah sekarang sebelum migrasi ini di-merge |
+| S3 | ringan | Sisipkan kategori: nama kosong, 31 huruf, `type` 'transfer', "Makan  dan minum" (spasi ganda), "Belanja" + karakter lebar nol, "Café" NFC lalu NFD; hapus "Lainnya" pemasukan yang belum dipakai | ditolak atau dianggap kembar | semua diterima. Untuk service kategori (task 9): batas panjang, normalisasi nama, lindungi `system_key` |
+| S4 | ringan | Tabel `categories` berisi 1 baris buatan tanpa "Lainnya", lalu `prepareDatabase` | kategori wajib tersedia | seed dilewati, "Lainnya" tidak ada. Tidak bisa terjadi lewat seed; pulihkan backup (task 38) harus menolak isi tanpa "Lainnya" dan "Biaya admin" |
+| S5 | ringan | Dari kode: `openDatabaseSync` dipanggil saat modul `client.ts` diimpor. Buat ia gagal (penyimpanan bermasalah) | layar gagal + "Coba lagi" | error terlempar di luar `prepareDatabase`, aplikasi berhenti. Tidak diuji di HP |
+| S6 | ringan | Bandingkan `error-state.tsx` dengan DESIGN bagian 5 | ikon, judul, 1 kalimat, 1 tombol | tanpa kalimat (tabel bagian 6 hanya memberi judul dan tombol; DESIGN perlu diselaraskan) |
+| S7 | ringan | Baca `seed.test.ts` dan `client.test.ts` | jalur HP ikut dites | test memakai migrator better-sqlite3 (membaca folder), bukan `drizzle/migrations.js`; belum ada test seed gagal di tengah dan panggilan bersamaan |
+
+**Catatan untuk uji di HP:** `expo-sqlite` modul native baru, jadi development build harus dibuat ulang (`npm run android`); `babel.config.js` dan `metro.config.js` berubah, jadi Metro harus dimulai ulang dengan cache bersih.
+
+### Verifikasi ulang S1 (2026-12-27, kode dan jest saja)
+- **Beres.** `client.ts` mematikan foreign key, memigrasi, lalu menyalakannya sebelum seed. `__tests__/db/client-migration.test.ts` menyusun ulang `categories` pada database berisi data (juga sesudah migrasi gagal), lalu memastikan foreign key menyala lagi.
+- `bash scripts/cek.sh`: `Test Suites: 14 passed, 14 total`, `Tests: 94 passed, 94 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- S2 sampai S7 tidak diperiksa ulang, masih terbuka (S7: `drizzle/migrations.js` kini ikut dipakai test baru).

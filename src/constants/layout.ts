@@ -4,7 +4,7 @@
 export const MAX_FONT_SCALE = 1.3
 
 /** Ukuran ikon Phosphor dalam dp. */
-export const ICON_SIZE = { button: 24, add: 32 } as const
+export const ICON_SIZE = { button: 24, add: 32, state: 48 } as const
 
 /** Lama gerak sheet dalam milidetik. */
 export const SHEET_DURATION = { open: 220, close: 160 } as const
