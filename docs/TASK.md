@@ -126,10 +126,10 @@ Aturan untuk semua task:
   - Selesai bila: tidak ada test yang dilonggarkan
   - Belajar: refaktor | jalankan test sebelum dan sesudah
 
-- [ ] 55. [refaktor] Rapikan fungsi uang dan validasi (saran Miku dan Owik, task 3) — cek: `npm test`
+- [x] 55. [refaktor] Rapikan fungsi uang dan validasi (saran Miku dan Owik, task 3) — cek: `npm test`
   - File: `src/lib/`, `__tests__/lib/`
   - Langkah: pindahkan `TransactionType`, `Source`, `TransactionInput` ke `src/lib/transaction-types.ts`; docblock `constructor` `AppError`; konstanta `ONE_DAY_MS` di test; `validateTransaction` tidak melempar `TypeError` untuk `store`/`note` bukan teks, menolak `type`/`source` tak dikenal, dan `amount` kosong → `AMOUNT_REQUIRED`
-  - Selesai bila: dikerjakan sebelum task 5. Untuk task 6: isian toko/keterangan diberi `maxLength` dari konstanta, biaya kosong dikirim `undefined` atau 0 dan dibatasi
+  - Selesai bila: dikerjakan sebelum task 5. Untuk task 6: isian toko/keterangan diberi `maxLength` dari konstanta, biaya kosong dikirim `undefined` atau 0 dan dibatasi. Untuk task 5: pangkas teks dengan `store?.trim()` (bisa `null`). Untuk task 25 dan 38: pastikan data berupa objek, dan `fee: null` masih ditolak
   - Belajar: data dari luar tidak selalu sesuai tipe | tambah satu test `type` tak dikenal
 
 - [ ] 56. [refaktor] Rapikan lapisan database (saran Miku dan Owik, task 4) — cek: `npm test`

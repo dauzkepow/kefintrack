@@ -230,3 +230,33 @@ Komentar ada di semua fungsi dan komponen baru. Tidak ada kode debug (`console.w
 - **Beres.** `client.ts` mematikan foreign key, memigrasi, lalu menyalakannya sebelum seed. `__tests__/db/client-migration.test.ts` menyusun ulang `categories` pada database berisi data (juga sesudah migrasi gagal), lalu memastikan foreign key menyala lagi.
 - `bash scripts/cek.sh`: `Test Suites: 14 passed, 14 total`, `Tests: 94 passed, 94 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
 - S2 sampai S7 tidak diperiksa ulang, masih terbuka (S7: `drizzle/migrations.js` kini ikut dipakai test baru).
+
+## Task 55 — Rapikan fungsi uang dan validasi (2026-12-28, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh`: `Test Suites: 14 passed, 14 total`, `Tests: 115 passed, 115 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Skrip Node di scratchpad (luar repo) membandingkan `validateTransaction` versi HEAD dan versi baru: 89 kasus satu isian dan 200.000 gabungan acak. Tidak ada input yang dulu mendapat kode error lalu kini diterima, dan tidak ada `THROW` baru. Pengecualian yang disengaja: `store`/`note` `null` dulu `THROW`, kini diterima.
+- Tidak dijalankan: uji di HP, adb, Metro, penyimpanan dan teks pesan (service dan form belum ada).
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.3 nominal kosong atau 0 ditolak | Lulus untuk logika (`undefined`, `null`, `''`, `0`, `NaN`, negatif) |
+| F-01.4 tanggal lebih dari sekarang ditolak | Lulus untuk logika (`now` diterima, `now + 1` ditolak) |
+| Batas nominal, biaya, toko 100, keterangan 200 | Lulus, sama dengan versi lama |
+| Task 55: `store`/`note` bukan teks tidak melempar `TypeError` | Lulus |
+| Task 55: `type`/`source` tak dikenal ditolak | Lulus |
+| Task 55: `amount` kosong menghasilkan `AMOUNT_REQUIRED` | Lulus |
+| Task 55: pindah tipe, docblock `constructor`, `ONE_DAY_MS` | Lulus |
+
+S1 dan S7 task 3 tertutup. S2 tertutup untuk validasi. Komentar tersedia di fungsi baru, tidak ada kode debug baru.
+
+### Temuan
+Wajib: tidak ada. Saran:
+
+| No | Tingkat | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|
+| S1 | ringan | `fee: null` pada pengeluaran | dianggap tanpa biaya, seperti `store`/`note` `null` | `UNKNOWN` (perilaku lama, bagian S3 task 3). Perlu diingat di task 25 dan 38 |
+| S2 | ringan | Baca test: tidak ada kasus gabungan jenis/asal salah dengan error lain | urutan "jenis dan asal paling akhir" dikunci test | belum dites (dicoba manual: `amount: 0` + `type: 'abc'` menghasilkan `AMOUNT_REQUIRED`) |
+| S3 | ringan | `formatSignedRupiah(5000, 'abc' as TransactionType)` (dari kode, `money.ts` hanya berubah impor) | tidak menampilkan `undefined` | `undefinedRp5.000` (sisa S2 task 3); data wajib lewat validasi sebelum disimpan |
+| S4 | ringan | `validateTransaction(null, now)` | kode error | `TypeError` (perilaku lama). Task 25 dan 38 harus memastikan datanya objek |

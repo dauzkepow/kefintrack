@@ -1,5 +1,5 @@
 /** Format uang rupiah untuk tampilan (DESIGN bagian 2.5). */
-import type { TransactionType } from '@/lib/validate-transaction'
+import type { TransactionType } from '@/lib/transaction-types'
 
 // Posisi di antara dua angka yang sisa di kanannya berjumlah kelipatan tiga.
 const THOUSANDS_BOUNDARY = /\B(?=(\d{3})+(?!\d))/g

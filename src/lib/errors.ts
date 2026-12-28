@@ -38,6 +38,11 @@ export class AppError extends Error {
   readonly code: ErrorCode
   readonly field?: string
 
+  /**
+   * Membuat error aplikasi.
+   * Parameter: `code` penyebab gagal, juga dipakai sebagai `message`; `field` nama isian yang salah.
+   * Kembali: instance `AppError`. Tanpa efek samping.
+   */
   constructor(code: ErrorCode, field?: string) {
     super(code)
     this.name = 'AppError'
