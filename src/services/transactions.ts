@@ -4,31 +4,15 @@ import { and, between, desc, eq, getTableColumns } from 'drizzle-orm'
 import { categories, transactions } from '@/db/schema'
 import type { AppDatabase } from '@/db/types'
 import type { CategoryType } from '@/lib/category-types'
-import { AppError, type ErrorCode } from '@/lib/errors'
+import { AppError } from '@/lib/errors'
 import type { Range } from '@/lib/range'
 import type { TransactionInput } from '@/lib/transaction-types'
 import { validateTransaction } from '@/lib/validate-transaction'
+import { runQuery } from '@/services/run-query'
 
 /** Satu transaksi tersimpan beserta nama kategorinya (`null` untuk pindah uang). */
 export type TransactionWithCategory = typeof transactions.$inferSelect & {
   categoryName: string | null
-}
-
-/**
- * Menjalankan operasi database dan menyeragamkan errornya.
- *
- * @param failureCode kode untuk error selain `AppError`.
- * @param operation operasi database sinkron.
- * @returns hasil `operation`.
- * @throws `AppError` dari `operation` apa adanya, atau `AppError(failureCode)`.
- */
-function runQuery<Result>(failureCode: ErrorCode, operation: () => Result): Result {
-  try {
-    return operation()
-  } catch (error) {
-    if (error instanceof AppError) throw error
-    throw new AppError(failureCode)
-  }
 }
 
 /**

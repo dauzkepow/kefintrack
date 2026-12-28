@@ -5,6 +5,7 @@ import { MAX_FONT_SCALE } from '@/constants/layout'
 
 const VARIANT_CLASSES = {
   title: 'font-bold text-title',
+  subtitle: 'font-semibold text-subtitle',
   body: 'font-medium text-body',
   button: 'font-semibold text-body',
   caption: 'font-medium text-caption',
@@ -16,6 +17,8 @@ const TONE_CLASSES = {
   primary: 'text-primary',
   onPrimary: 'text-surface',
   onSoft: 'text-primary-pressed',
+  danger: 'text-danger',
+  success: 'text-success',
 }
 
 /** Prop AppText: prop Text ditambah pilihan gaya token. */

@@ -40,6 +40,7 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-28] Paket `@react-native-community/datetimepicker` untuk pemilih tanggal bawaan Android (task 6, disetujui bila di-merge)
 - [2026-12-28] Id transaksi yang dihapus tidak dipakai ulang (`AUTOINCREMENT`, task 59) (Bos)
 - [2026-12-28] Komentar `eslint-disable` diabaikan (`noInlineConfig`); pengecualian lint hanya lewat `eslint.config.js` (task 52, disetujui bila di-merge)
 - [2026-12-28] Sisa fase 1 (task 6-11, 52, 54, 57, 58) dikerjakan langsung dalam satu branch dan PR, satu commit per task, tinjauan Miku dan Owik per kelompok (Bos)

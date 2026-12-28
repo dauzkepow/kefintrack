@@ -4,7 +4,7 @@
 export const MAX_FONT_SCALE = 1.3
 
 /** Ukuran ikon Phosphor dalam dp. */
-export const ICON_SIZE = { button: 24, add: 32, state: 48 } as const
+export const ICON_SIZE = { inline: 20, button: 24, add: 32, state: 48 } as const
 
 /** Lama gerak sheet dalam milidetik. */
 export const SHEET_DURATION = { open: 220, close: 160 } as const
@@ -23,3 +23,12 @@ export const SHEET_SWIPE_VELOCITY = 0.5
 
 /** Bayangan tombol + dan sheet; kartu lain tanpa bayangan. */
 export const ELEVATION = 6
+
+/** Lama getar halus setelah berhasil menyimpan, dalam milidetik. */
+export const HAPTIC_DURATION = 20
+
+/** Lama toast tampil dalam milidetik. */
+export const TOAST_DURATION = 3000
+
+/** Jarak toast dari tepi bawah area aman, agar berada di atas menu bawah (64 dp + 16 dp). */
+export const TOAST_BOTTOM_OFFSET = 80

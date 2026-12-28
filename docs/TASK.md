@@ -72,7 +72,7 @@ Aturan untuk semua task:
   - Selesai bila: test CRUD di SQLite memori lulus. `getDatabase()` dipanggil di dalam fungsi, bukan di tingkat modul (juga di task 7)
   - Belajar: query Drizzle | tambah test simpan satu pemasukan
 
-- [ ] 6. [mobile] Form tambah transaksi (F-01.1, F-01.2, F-01.3, F-01.4, F-01.5, F-01.6, M-2) — cek: simpan pengeluaran di bawah 10 detik
+- [x] 6. [mobile] Form tambah transaksi (F-01.1, F-01.2, F-01.3, F-01.4, F-01.5, F-01.6, M-2) — cek: simpan pengeluaran di bawah 10 detik
   - File: `src/app/transaksi-form.tsx`, `src/features/transaksi/`, `src/components/`
   - Langkah: L-07 lengkap dengan pesan error dan "Buang isian?"
   - Selesai bila: nilai awal sesuai F-01.2, nominal 0 ditolak, tersimpan memunculkan toast; ketuk "Simpan" dua kali tidak menyimpan dua kali

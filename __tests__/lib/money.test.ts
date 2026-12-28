@@ -1,5 +1,5 @@
 /** Test format rupiah (DESIGN bagian 2.5). */
-import { formatRupiah, formatSignedRupiah } from '@/lib/money'
+import { formatRupiah, formatSignedRupiah, toAmountDigits } from '@/lib/money'
 
 describe('formatRupiah', () => {
   it.each([
@@ -26,4 +26,14 @@ describe('formatSignedRupiah', () => {
   it('tidak memberi tanda pada pindah uang', () => {
     expect(formatSignedRupiah(52_000, 'transfer')).toBe('Rp52.000')
   })
+})
+
+it.each([
+  ['', ''],
+  ['0', '0'],
+  ['007', '7'],
+  ['1.500,a', '1500'],
+  ['9999999999999', '999999999999'],
+])('membersihkan ketikan "%s" menjadi "%s"', (text, expected) => {
+  expect(toAmountDigits(text)).toBe(expected)
 })
