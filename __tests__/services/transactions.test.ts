@@ -198,6 +198,63 @@ it('mengurutkan dari yang terbaru dan menyaring rentang secara inklusif', async 
   expect(ranged.map(({ occurredAt }) => occurredAt)).toEqual([NOW - 2_000, NOW - 3_000])
 })
 
+it('mengurutkan id terbesar dulu bila waktunya persis sama', async () => {
+  const first = await createTransaction(db, expense)
+  const second = await createTransaction(db, expense)
+  const third = await createTransaction(db, expense)
+  // Index `occurred_at` yang dibaca mundur kebetulan sudah mengurutkan id dari besar ke kecil.
+  // Index dibuang agar yang diuji benar-benar urutan di query.
+  sqlite.exec('DROP INDEX transactions_occurred_at_index')
+
+  const listed = await listTransactions(db)
+
+  expect(listed.map(({ id }) => id)).toEqual([third, second, first])
+})
+
+it('melaporkan gagal tulis saat database menolak perubahan, data lama tetap', async () => {
+  const id = await createTransaction(db, expense)
+  const before = await getTransaction(db, id)
+  // Trigger hanya menggagalkan UPDATE, sehingga bacaan sebelum penulisan tetap berjalan.
+  sqlite.exec(
+    "CREATE TRIGGER reject_update BEFORE UPDATE ON transactions BEGIN SELECT RAISE(ABORT, 'x'); END",
+  )
+
+  await expect(updateTransaction(db, id, { ...expense, amount: 1 })).rejects.toMatchObject({
+    code: 'DB_WRITE_FAILED',
+  })
+  expect(await getTransaction(db, id)).toEqual(before)
+})
+
+it.each([['2'], [null], [1.5], [NaN], [true]])(
+  'menolak categoryId %p yang bukan bilangan bulat saat tambah dan ubah',
+  async (value) => {
+    const id = await createTransaction(db, expense)
+    const before = await listTransactions(db)
+    const input = { ...expense, categoryId: value as unknown as number }
+    const rejected = { code: 'UNKNOWN', field: 'categoryId' }
+
+    await expect(createTransaction(db, input)).rejects.toMatchObject(rejected)
+    await expect(updateTransaction(db, id, input)).rejects.toMatchObject(rejected)
+    expect(await listTransactions(db)).toEqual(before)
+  },
+)
+
+it.each([
+  ['terbalik', { from: NOW, to: NOW - 1 }],
+  ['berawal NaN', { from: NaN, to: NOW }],
+  ['berakhir NaN', { from: 0, to: NaN }],
+])('menolak rentang %s', async (_case, range) => {
+  await expect(listTransactions(db, range)).rejects.toMatchObject({ code: 'RANGE_INVALID' })
+})
+
+it('menerima rentang yang awal dan akhirnya sama', async () => {
+  const id = await createTransaction(db, expense)
+
+  const listed = await listTransactions(db, { from: expense.occurredAt, to: expense.occurredAt })
+
+  expect(listed.map((item) => item.id)).toEqual([id])
+})
+
 it('mengubah error database menjadi kode baca atau tulis', async () => {
   sqlite.close()
 

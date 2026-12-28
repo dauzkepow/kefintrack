@@ -47,7 +47,7 @@ type Totals = { income: number; expense: number; transfer: number }
 | `createTransaction(input)` | `id` | `AMOUNT_*`, `DATE_IN_FUTURE`, `DB_WRITE_FAILED` |
 | `updateTransaction(id, input)` | - | sama |
 | `deleteTransaction(id)` (foto ikut) | - | `DB_WRITE_FAILED` |
-| `listTransactions(range?)` terbaru dulu, dengan nama kategori | daftar | `DB_READ_FAILED` |
+| `listTransactions(range?)` terbaru dulu, dengan nama kategori | daftar | `DB_READ_FAILED`, `RANGE_INVALID` |
 | `getTransaction(id)` | satu atau `null` | |
 | `findSameAmountOnDate(type, amount, occurredAt)` | `boolean` | |
 

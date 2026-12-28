@@ -138,7 +138,7 @@ Aturan untuk semua task:
   - Selesai bila: dikerjakan sebelum task 5. Task 9 menolak nama kosong/terlalu panjang/tampak kembar dan melindungi "Lainnya"; task 38 menolak backup tanpa kategori "Lainnya"
   - Belajar: satu sumber kebenaran | cari di mana jenis transaksi ditulis dua kali
 
-- [ ] 57. [refaktor] Kunci perilaku service transaksi (saran Owik, task 5) — cek: `npm test`
+- [x] 57. [refaktor] Kunci perilaku service transaksi (saran Owik, task 5) — cek: `npm test`
   - File: `src/services/transactions.ts`, `__tests__/services/`
   - Langkah: test urutan untuk waktu yang sama dan gagal tulis saat ubah; tolak `categoryId` bukan angka dan rentang terbalik; putuskan apakah id terhapus boleh dipakai ulang (bila tidak, perlu migrasi)
   - Selesai bila: dikerjakan sebelum task 8

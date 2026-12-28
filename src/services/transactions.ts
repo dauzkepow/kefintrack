@@ -38,9 +38,14 @@ function runQuery<Result>(failureCode: ErrorCode, operation: () => Result): Resu
  * @param type jenis kategori, sama dengan jenis transaksi.
  * @param categoryId pilihan pengguna, bila ada.
  * @returns id kategori yang ada dan sejenis.
- * @throws `AppError('UNKNOWN')` bila tidak ada kategori yang cocok.
+ * @throws `AppError('UNKNOWN')` bila pilihan bukan bilangan bulat atau tidak ada yang cocok.
  */
 function resolveCategoryId(db: AppDatabase, type: CategoryType, categoryId?: number): number {
+  // SQLite mengubah teks '2' menjadi angka 2, jadi bentuk data dari luar (Gemini, antrean)
+  // harus diperiksa di sini.
+  if (categoryId !== undefined && !Number.isInteger(categoryId)) {
+    throw new AppError('UNKNOWN', 'categoryId')
+  }
   // Jenis ikut disaring agar pengeluaran tidak tersimpan di kategori pemasukan, yang akan
   // membuat rincian kategori tidak cocok dengan total.
   const wanted =
@@ -157,17 +162,31 @@ function selectWithCategory(db: AppDatabase) {
 }
 
 /**
+ * Menolak rentang terbalik atau tidak berupa angka, agar kesalahan pemanggil tidak terbaca
+ * sebagai "tidak ada transaksi".
+ *
+ * @param range rentang inklusif; `from` sama dengan `to` sah.
+ * @returns tanpa nilai.
+ * @throws `AppError('RANGE_INVALID')`.
+ */
+function assertValidRange({ from, to }: Range): void {
+  // Ditulis sebagai negasi agar `NaN`, yang selalu gagal dibandingkan, ikut tertolak.
+  if (!(from <= to)) throw new AppError('RANGE_INVALID')
+}
+
+/**
  * Mengambil daftar transaksi, terbaru dulu.
  *
  * @param db database aplikasi.
  * @param range rentang waktu inklusif; tanpa ini semua transaksi.
  * @returns daftar transaksi dengan nama kategori.
- * @throws `AppError('DB_READ_FAILED')`.
+ * @throws `AppError('RANGE_INVALID')` atau `AppError('DB_READ_FAILED')`.
  */
 export async function listTransactions(
   db: AppDatabase,
   range?: Range,
 ): Promise<TransactionWithCategory[]> {
+  if (range) assertValidRange(range)
   return runQuery('DB_READ_FAILED', () =>
     selectWithCategory(db)
       .where(range && between(transactions.occurredAt, range.from, range.to))
