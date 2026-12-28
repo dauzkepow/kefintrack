@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 56 (rapikan database) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 5 (service transaksi).
+Task 5 (service transaksi) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 6 (form tambah transaksi); task 53 harus selesai sebelumnya.
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,13 @@ Task 56 (rapikan database) selesai dikerjakan, menunggu Bos cek dan merge. Berik
 - Belum selesai:
 - PR:
 -->
+### [2026-12-28] Task 5 — Service transaksi (Mbot)
+- Dikerjakan: tambah, ubah, hapus, daftar, dan detail transaksi; aturan kategori dan biaya.
+- File diubah: src/services/transactions.ts, src/lib/range.ts, __tests__/services/, better-sqlite3-env.d.ts, docs/
+- Keputusan: kategori salah jenis atau tak ada ditolak `UNKNOWN` (field `categoryId`); ubah mengganti seluruh isi; hapus id yang tak ada bukan error.
+- Hasil uji: `bash scripts/cek.sh` hijau (139 test).
+- Tinjauan (Miku, Owik): temuan Wajib (nama fungsi test) diperbaiki; saran menjadi task 57 dan catatan task 7, 8, 26.
+
 ### [2026-12-28] Task 56 — Rapikan lapisan database (Mbot)
 - Dikerjakan: satu daftar untuk jenis transaksi, sumber, dan kategori; database dibuka saat pertama dipakai (`getDatabase()`), sehingga gagal buka menampilkan "Coba lagi"; test tambahan.
 - File diubah: src/db/, src/lib/category-types.ts, src/constants/default-categories.ts, src/features/database/, __tests__/, docs/

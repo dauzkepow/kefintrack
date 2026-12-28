@@ -11,5 +11,7 @@ declare module 'better-sqlite3' {
     exec(source: string): this
     /** Menjalankan satu perintah PRAGMA. */
     pragma(source: string): unknown
+    /** Menutup koneksi; perintah sesudahnya gagal. */
+    close(): this
   }
 }

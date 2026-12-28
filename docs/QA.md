@@ -292,3 +292,39 @@ Wajib: tidak ada. Saran:
 | S1 | ringan | Panggil `getDatabase()` sebelum `prepareDatabase`, atau di tingkat modul sebuah layar (task 5/7) | tidak bisa, atau tetap tertangkap layar gagal | database terbuka tanpa migrasi; bila gagal buka, error terlempar sinkron di luar gerbang. Belum ada pemakai; hanya dijaga komentar |
 | S2 | ringan | Baca "Selesai bila" task 56, lalu task 9 dan 38 di TASK.md | syarat nama kategori, lindungi "Lainnya", tolak backup tanpa "Lainnya" tercatat di task 9 dan 38 | hanya tercatat di task 56, mudah terlewat sesudah dicentang (task 9 hanya menyebut nama kembar beda huruf besar) |
 | S3 | ringan | Pindahkan test bundel di `client-migration.test.ts` ke bawah test yang memanggil `addMigration` | test tidak bergantung urutan | gagal, karena bundel diubah bersama; hanya dijaga komentar (dari kode) |
+
+## Task 5 — Service transaksi (2026-12-28, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh`: `Test Suites: 17 passed, 17 total`, `Tests: 139 passed, 139 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- `npx jest __tests__/services/transactions --coverage`: 14 lulus; `transactions.ts` 100% baris dan cabang.
+- Test percobaan sementara (sudah dihapus): kasus tidak normal di better-sqlite3, dan CRUD lewat driver drizzle `expo-sqlite` asli dengan `expo-sqlite` ditiru. Keduanya berjalan.
+- Mutasi: penentu urutan `desc(transactions.id)` dibuang sementara lalu dikembalikan; 14 test tetap lulus (lihat S1).
+- Tidak dijalankan: uji di HP, adb, Metro, mode pesawat, `expo-sqlite` asli.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.1 tersimpan dan muncul di daftar | Lulus di lapisan service. Total dashboard belum bisa diuji (service `summary` belum ada) |
+| F-01.5 pindah uang tetap di daftar, tanpa kategori | Lulus. "Tidak masuk total" belum bisa diuji (`summary`) |
+| F-01.6 biaya dihitung sebagai pengeluaran | Lulus hanya penyimpanan `fee` (dipaksa 0 pada pemasukan). Perhitungan belum bisa diuji (`summary`) |
+| F-01.7 ubah dan hapus, daftar mengikuti | Lulus di service. Konfirmasi hapus, layar, dan total belum bisa diuji |
+| F-01.11 tanpa internet | Dari kode: tidak ada pemanggilan jaringan. Belum diuji di HP |
+
+Lulus pada percobaan: ubah/ambil id tak ada (`999`, `-1`, `NaN`, `1.5`), hapus id tak ada (tanpa error), pengeluaran ke pindah uang (kategori lama dibuang) dan sebaliknya ("Lainnya"), pengeluaran ke pemasukan dengan kategori lama (ditolak), `from` = `to`, kutip dan teks SQL tersimpan apa adanya, database hanya-baca atau tertutup menjadi `DB_WRITE_FAILED`.
+
+Komentar ada di semua fungsi dan tipe baru; tidak ada kode debug.
+
+### Temuan
+Wajib: tidak ada. Saran:
+
+| No | Tingkat | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|
+| S1 | ringan | Buang `desc(transactions.id)`, jalankan test; atau sengaja tutup database lalu `updateTransaction` di test | urutan waktu sama dan gagal tulis saat ubah dikunci test | keduanya tidak dites (perilaku sekarang benar: `[3,2,1]`, `DB_WRITE_FAILED`) |
+| S2 | ringan | Buat transaksi, hapus yang terakhir, buat lagi | id baru tidak sama | id dipakai ulang (4 lalu 4). Layar detail/ubah yang basi bisa mengenai transaksi lain; perhatikan juga di task 26 dan antrean |
+| S3 | ringan | `categoryId: null` | dianggap tidak dipilih ("Lainnya"), seperti `store` `null` | `UNKNOWN`. Perlu diingat di task 25 dan antrean |
+| S4 | ringan | `categoryId: '2'` (melanggar tipe) | ditolak | diterima sebagai kategori 2 |
+| S5 | ringan | `updateTransaction` pada transaksi `scan` berkategori dengan input tanpa `categoryId`/`fee`/`store`/`note` dan `source: 'manual'` | (sesuai kontrak "isi baru lengkap") | nilai lama diganti bawaan, asal berubah. Form ubah wajib mengirim semua isian termasuk `source` |
+| S6 | ringan | `listTransactions(db, { from: 2000, to: 0 })` atau `from: NaN` | `RANGE_INVALID` atau dicatat di kontrak | daftar kosong tanpa error. Pemilih rentang (export) harus memeriksa sendiri |
+| S7 | ringan | `store` berisi hanya U+200B; `photoFile: ''` | `null` | tersimpan apa adanya |
+| S8 | ringan | Bandingkan API.md bagian 3 | `findSameAmountOnDate` dan hapus foto ada | belum ada (di luar langkah task 5; tercakup task 26). Pastikan task 26 menyebut fungsi ini |
