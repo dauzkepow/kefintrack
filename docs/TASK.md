@@ -108,7 +108,7 @@ Aturan untuk semua task:
   - Selesai bila: "Kefintrack" berjalan tanpa komputer; Bos sudah mencadangkan keystore dan passwordnya
   - Belajar: tanda tangan APK | jalankan `apksigner verify --print-certs` pada APK
 
-- [ ] 52. [refaktor] Memperketat aturan lint lapisan (saran tinjauan task 0) — cek: `bash scripts/cek.sh` hijau dan file percobaan ditolak lint
+- [x] 52. [refaktor] Memperketat aturan lint lapisan (saran tinjauan task 0) — cek: `bash scripts/cek.sh` hijau dan file percobaan ditolak lint
   - File: `eslint.config.js`
   - Langkah: (a) larang `..` penuh dengan regex `(^|/)\.\.(/|$)`; (b) larang `globalThis.fetch` dengan `no-restricted-properties`; (c) `components/` dilarang mengimpor `@/app`; (d) pertimbangkan `linterOptions.noInlineConfig`
   - Selesai bila: (a) sampai (c) terbukti ditolak lalu file percobaan dihapus; keputusan untuk (d) dicatat di PROGRESS
@@ -149,6 +149,12 @@ Aturan untuk semua task:
   - Langkah: tetapkan warna latar di balik sheet (sekarang `text` 40%), lalu pakai tokennya
   - Selesai bila: tidak ada warna latar sheet di luar token
   - Belajar: token desain | cari di DESIGN nama warna yang dipakai tombol
+
+- [ ] 59. [mobile] Id transaksi tidak dipakai ulang (keputusan Bos) — cek: `npm test`
+  - File: `src/db/schema.ts`, `drizzle/` (migrasi baru), `__tests__/db/`
+  - Langkah: `AUTOINCREMENT` pada `transactions.id`; migrasi baru tanpa mengedit yang lama; uji dengan data berisi
+  - Selesai bila: data lama utuh sesudah migrasi; id yang dihapus tidak muncul lagi
+  - Belajar: migrasi database | baca file SQL migrasi baru, cari langkah menyalin data
 
 ## Fase 2: Dashboard (F-02)
 
