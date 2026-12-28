@@ -40,6 +40,7 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-28] Sisa fase 1 (task 6-11, 52, 54, 57, 58) dikerjakan langsung dalam satu branch dan PR, satu commit per task, tinjauan Miku dan Owik per kelompok (Bos)
 - [2026-12-28] Fase 1 tetap satu task satu PR; mulai fase 2 satu fase dikerjakan dalam satu branch dan PR, CLAUDE.md disesuaikan saat fase 2 dimulai (Bos)
 - [2026-12-28] Paket `expo-system-ui` ditambahkan agar aplikasi selalu mode terang di Android (task 53, disetujui bila di-merge)
 - [2026-12-28] Data transaksi divalidasi di aplikasi saja, tanpa `CHECK` di database; semua penyimpanan lewat service (Bos)
