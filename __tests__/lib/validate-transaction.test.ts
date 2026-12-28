@@ -1,8 +1,10 @@
 /** Test batas validasi transaksi (PRD F-01.3, F-01.4, dan aturan bisnis F-01). */
-import { type TransactionInput, validateTransaction } from '@/lib/validate-transaction'
+import type { TransactionInput } from '@/lib/transaction-types'
+import { validateTransaction } from '@/lib/validate-transaction'
 
 const NOW = new Date(2026, 11, 27, 14, 5).getTime()
 const MAX = 999_999_999_999
+const ONE_DAY_MS = 24 * 60 * 60 * 1000
 
 /** Membuat transaksi sah, lalu menimpa isian yang sedang diuji. */
 function buildInput(overrides: Partial<TransactionInput> = {}): TransactionInput {
@@ -55,7 +57,7 @@ describe('tanggal', () => {
     expect(validate({ occurredAt })).toBeNull()
   })
 
-  it.each([NOW + 1, NOW + 24 * 60 * 60 * 1000])('menolak masa depan %d', (occurredAt) => {
+  it.each([NOW + 1, NOW + ONE_DAY_MS])('menolak masa depan %d', (occurredAt) => {
     expect(validate({ occurredAt })).toBe('DATE_IN_FUTURE')
   })
 
@@ -78,6 +80,46 @@ describe.each([
 
   it('tidak menghitung spasi tepi', () => {
     expect(validate({ [field]: `  ${'a'.repeat(maxLength)}  ` })).toBeNull()
+  })
+})
+
+/** Menjalankan validasi dengan isian yang melanggar tipe, seperti data dari luar aplikasi. */
+function validateRaw(overrides: Record<string, unknown>) {
+  return validate(overrides as Partial<TransactionInput>)
+}
+
+describe('data dari luar', () => {
+  it.each([undefined, null, ''])('menganggap nominal %p belum diisi', (amount) => {
+    expect(validateRaw({ amount })).toBe('AMOUNT_REQUIRED')
+  })
+
+  it.each(['store', 'note'])('menganggap %s null sebagai kosong', (field) => {
+    expect(validateRaw({ [field]: null })).toBeNull()
+  })
+
+  it.each([
+    ['store', 5],
+    ['store', {}],
+    ['note', 5],
+    ['note', ['a']],
+  ])('menolak %s bukan teks: %p', (field, value) => {
+    expect(validateRaw({ [field]: value })).toBe('UNKNOWN')
+  })
+
+  it.each(['abc', '', undefined, null])('menolak jenis %p', (type) => {
+    expect(validateRaw({ type })).toBe('UNKNOWN')
+  })
+
+  it.each(['abc', '', undefined, null])('menolak asal %p', (source) => {
+    expect(validateRaw({ source })).toBe('UNKNOWN')
+  })
+
+  it.each(['transfer', 'income'] as const)('menerima jenis %s', (type) => {
+    expect(validate({ type })).toBeNull()
+  })
+
+  it.each(['scan', 'notification'] as const)('menerima asal %s', (source) => {
+    expect(validate({ source })).toBeNull()
   })
 })
 

@@ -1,5 +1,5 @@
 /** Kategori bawaan (PRD F-01), berurutan seperti di PRD. */
-import type { TransactionType } from '@/lib/validate-transaction'
+import type { TransactionType } from '@/lib/transaction-types'
 
 /** Satu kategori bawaan. `systemKey` terisi berarti tidak bisa dihapus. */
 type DefaultCategory = {

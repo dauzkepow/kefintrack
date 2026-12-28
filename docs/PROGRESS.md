@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 4 (database dan kategori bawaan) selesai dikerjakan, menunggu Bos cek dan merge. "Kefintrack Dev" di HP sudah versi task 4. Berikutnya: task 55 dan 56 (rapikan), lalu task 5 (service transaksi).
+Task 55 (rapikan fungsi uang dan validasi) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 56 (rapikan database), lalu task 5 (service transaksi).
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,13 @@ Task 4 (database dan kategori bawaan) selesai dikerjakan, menunggu Bos cek dan m
 - Belum selesai:
 - PR:
 -->
+### [2026-12-28] Task 55 — Rapikan fungsi uang dan validasi (Mbot)
+- Dikerjakan: tipe transaksi dipindah ke src/lib/transaction-types.ts; validasi menolak jenis/sumber tak dikenal dan teks bukan string tanpa melempar TypeError; nominal kosong menjadi AMOUNT_REQUIRED.
+- File diubah: src/lib/, src/constants/default-categories.ts, __tests__/lib/validate-transaction.test.ts, docs/
+- Keputusan: `store`/`note` `null` dianggap kosong; jenis dan sumber diperiksa paling akhir.
+- Hasil uji: `bash scripts/cek.sh` hijau (115 test).
+- Tinjauan (Miku, Owik): tidak ada temuan Wajib; Saran dicatat di catatan task 55 dan docs/QA.md.
+
 ### [2026-12-27] Task 4 — Database, migrasi, kategori bawaan (Mbot)
 - Dikerjakan: tabel categories, transactions, settings; migrasi saat aplikasi mulai; layar gagal dengan "Coba lagi"; kategori bawaan (7 pengeluaran, 3 pemasukan).
 - File diubah: src/db/, drizzle/, drizzle.config.ts, src/features/database/, src/components/error-state.tsx, src/constants/, src/lib/category-name.ts, src/app/_layout.tsx, babel.config.js, metro.config.js, tsconfig.json, better-sqlite3-env.d.ts, package.json, package-lock.json, __tests__/, docs/
