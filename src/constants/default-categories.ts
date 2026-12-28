@@ -1,11 +1,11 @@
 /** Kategori bawaan (PRD F-01), berurutan seperti di PRD. */
-import type { TransactionType } from '@/lib/transaction-types'
+import type { CategorySystemKey, CategoryType } from '@/lib/category-types'
 
 /** Satu kategori bawaan. `systemKey` terisi berarti tidak bisa dihapus. */
 type DefaultCategory = {
   name: string
-  type: Exclude<TransactionType, 'transfer'>
-  systemKey?: 'other' | 'admin_fee'
+  type: CategoryType
+  systemKey?: CategorySystemKey
 }
 
 export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [

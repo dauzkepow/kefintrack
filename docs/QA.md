@@ -260,3 +260,35 @@ Wajib: tidak ada. Saran:
 | S2 | ringan | Baca test: tidak ada kasus gabungan jenis/asal salah dengan error lain | urutan "jenis dan asal paling akhir" dikunci test | belum dites (dicoba manual: `amount: 0` + `type: 'abc'` menghasilkan `AMOUNT_REQUIRED`) |
 | S3 | ringan | `formatSignedRupiah(5000, 'abc' as TransactionType)` (dari kode, `money.ts` hanya berubah impor) | tidak menampilkan `undefined` | `undefinedRp5.000` (sisa S2 task 3); data wajib lewat validasi sebelum disimpan |
 | S4 | ringan | `validateTransaction(null, now)` | kode error | `TypeError` (perilaku lama). Task 25 dan 38 harus memastikan datanya objek |
+
+## Task 56 — Rapikan lapisan database (2026-12-28, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh`: `Test Suites: 16 passed, 16 total`, `Tests: 125 passed, 125 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Skrip Node di scratchpad (luar repo): `client.ts` asli dengan driver dan migrator drizzle expo-sqlite asli di atas better-sqlite3 (`expo-sqlite` ditiru).
+- SQL/skema: dibaca dari diff. `drizzle/` tidak berubah terhadap main; di `schema.ts` hanya daftar `enum` (tingkat tipe) yang diganti konstanta dengan nilai dan urutan sama.
+- Tidak dijalankan: `drizzle-kit generate` (izin ditolak), uji di HP, adb, Metro.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| Satu konstanta `as const` untuk jenis transaksi, sumber, kategori | Lulus |
+| Kode error diketik `ErrorCode` | Lulus (`tsc`) |
+| Impor modul tidak membuka database | Lulus |
+| Gagal buka menampilkan "Coba lagi" (DESIGN bagian 6), lalu masuk | Lulus di jest; belum di HP |
+| Gagal buka 2 kali lalu berhasil; 3 panggilan bersamaan dengan buka pertama gagal | Lulus (berikutnya membuka lagi) |
+| 5 panggilan bersamaan pada database baru | Lulus (buka 1 kali, 10 kategori, 1 migrasi) |
+| Gagal sekali di migrasi, seed, atau `foreign_keys = ON`, lalu coba lagi | Lulus (koneksi sama, foreign key menyala, 10 kategori) |
+| Test `toNameKey`, seed gagal di tengah, `drizzle/migrations.js`, `toMigrationKey` | Lulus |
+| Keputusan `CHECK` sebelum task 5 | Lulus (Bos, tercatat di PROJECT.md) |
+
+Komentar tersedia di fungsi dan tipe baru, tidak ada kode debug baru. S5 dan S7 task 4 tertutup (S5 belum dilihat di HP).
+
+### Temuan
+Wajib: tidak ada. Saran:
+
+| No | Tingkat | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|
+| S1 | ringan | Panggil `getDatabase()` sebelum `prepareDatabase`, atau di tingkat modul sebuah layar (task 5/7) | tidak bisa, atau tetap tertangkap layar gagal | database terbuka tanpa migrasi; bila gagal buka, error terlempar sinkron di luar gerbang. Belum ada pemakai; hanya dijaga komentar |
+| S2 | ringan | Baca "Selesai bila" task 56, lalu task 9 dan 38 di TASK.md | syarat nama kategori, lindungi "Lainnya", tolak backup tanpa "Lainnya" tercatat di task 9 dan 38 | hanya tercatat di task 56, mudah terlewat sesudah dicentang (task 9 hanya menyebut nama kembar beda huruf besar) |
+| S3 | ringan | Pindahkan test bundel di `client-migration.test.ts` ke bawah test yang memanggil `addMigration` | test tidak bergantung urutan | gagal, karena bundel diubah bersama; hanya dijaga komentar (dari kode) |

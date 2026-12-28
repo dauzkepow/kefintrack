@@ -40,6 +40,7 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-28] Data transaksi divalidasi di aplikasi saja, tanpa `CHECK` di database; semua penyimpanan lewat service (Bos)
 - [2026-12-27] Paket `babel-plugin-inline-import` ditambahkan karena wajib untuk migrasi Drizzle di Expo (Mbot, disetujui bila di-merge)
 - [2026-12-26] Pemindai rahasia scripts/cek.sh mengenali API key Google/Gemini (AIza..., AQ..., AT...); perubahan scripts/ diizinkan Bos untuk hal ini saja (Bos)
 - [2026-12-26] Standar di docs/CODING-STANDARD.md: ESLint + Prettier mengunci aturan lapisan; layar dan `features` boleh mengimpor `@/db/client` dan `useLiveQuery` hanya untuk diteruskan ke service (usulan Miku, disetujui bila di-merge)

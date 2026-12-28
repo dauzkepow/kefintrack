@@ -1,6 +1,9 @@
 /** Skema tabel SQLite (ARCHITECTURE bagian 4). Perubahan hanya lewat migrasi baru. */
 import { index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
+import { CATEGORY_SYSTEM_KEYS, CATEGORY_TYPES } from '@/lib/category-types'
+import { TRANSACTION_SOURCES, TRANSACTION_TYPES } from '@/lib/transaction-types'
+
 /** Kategori pemasukan dan pengeluaran. `systemKey` yang terisi menandai kategori tak terhapus. */
 export const categories = sqliteTable(
   'categories',
@@ -8,8 +11,8 @@ export const categories = sqliteTable(
     id: integer('id').primaryKey(),
     name: text('name').notNull(),
     nameKey: text('name_key').notNull(),
-    type: text('type', { enum: ['income', 'expense'] }).notNull(),
-    systemKey: text('system_key', { enum: ['other', 'admin_fee'] }),
+    type: text('type', { enum: CATEGORY_TYPES }).notNull(),
+    systemKey: text('system_key', { enum: CATEGORY_SYSTEM_KEYS }),
   },
   (table) => [uniqueIndex('categories_type_name_key_unique').on(table.type, table.nameKey)],
 )
@@ -19,7 +22,7 @@ export const transactions = sqliteTable(
   'transactions',
   {
     id: integer('id').primaryKey(),
-    type: text('type', { enum: ['expense', 'income', 'transfer'] }).notNull(),
+    type: text('type', { enum: TRANSACTION_TYPES }).notNull(),
     amount: integer('amount').notNull(),
     fee: integer('fee').notNull().default(0),
     occurredAt: integer('occurred_at').notNull(),
@@ -27,7 +30,7 @@ export const transactions = sqliteTable(
     categoryId: integer('category_id').references(() => categories.id),
     store: text('store'),
     note: text('note'),
-    source: text('source', { enum: ['manual', 'scan', 'notification'] }).notNull(),
+    source: text('source', { enum: TRANSACTION_SOURCES }).notNull(),
     photoFile: text('photo_file'),
     createdAt: integer('created_at').notNull(),
   },

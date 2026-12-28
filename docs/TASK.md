@@ -69,7 +69,7 @@ Aturan untuk semua task:
 - [ ] 5. [mobile] Service transaksi (F-01.1, F-01.5, F-01.6, F-01.7, F-01.11) — cek: `npm test`
   - File: `src/services/transactions.ts`
   - Langkah: tambah, ubah, hapus, daftar, detail; aturan kategori dan biaya
-  - Selesai bila: test CRUD di SQLite memori lulus
+  - Selesai bila: test CRUD di SQLite memori lulus. `getDatabase()` dipanggil di dalam fungsi, bukan di tingkat modul (juga di task 7)
   - Belajar: query Drizzle | tambah test simpan satu pemasukan
 
 - [ ] 6. [mobile] Form tambah transaksi (F-01.1, F-01.2, F-01.3, F-01.4, F-01.5, F-01.6, M-2) — cek: simpan pengeluaran di bawah 10 detik
@@ -93,7 +93,7 @@ Aturan untuk semua task:
 - [ ] 9. [mobile] Kelola kategori (F-01.9, F-01.10) — cek: tambah, ganti nama, hapus kategori yang dipakai
   - File: `src/services/categories.ts`, `src/app/kategori.tsx`
   - Langkah: L-09; pindahkan ke "Lainnya" dalam satu transaksi database; lindungi kategori sistem
-  - Selesai bila: nama kembar (beda huruf besar) ditolak; transaksi pindah ke "Lainnya"
+  - Selesai bila: nama kembar (beda huruf besar), kosong, terlalu panjang, atau tampak kembar ditolak; "Lainnya" tidak bisa dihapus; transaksi pindah ke "Lainnya"
   - Belajar: transaksi database | tambah test nama kosong
 
 - [ ] 10. [mobile] Test kasus tidak normal fase 1 (F-01.3, F-01.4, F-01.10, F-01.11) — cek: `npm test`, mode pesawat
@@ -132,7 +132,7 @@ Aturan untuk semua task:
   - Selesai bila: dikerjakan sebelum task 5. Untuk task 6: isian toko/keterangan diberi `maxLength` dari konstanta, biaya kosong dikirim `undefined` atau 0 dan dibatasi. Untuk task 5: pangkas teks dengan `store?.trim()` (bisa `null`). Untuk task 25 dan 38: pastikan data berupa objek, dan `fee: null` masih ditolak
   - Belajar: data dari luar tidak selalu sesuai tipe | tambah satu test `type` tak dikenal
 
-- [ ] 56. [refaktor] Rapikan lapisan database (saran Miku dan Owik, task 4) — cek: `npm test`
+- [x] 56. [refaktor] Rapikan lapisan database (saran Miku dan Owik, task 4) — cek: `npm test`
   - File: `src/db/`, `src/lib/`, `src/constants/`, `src/features/database/`, `__tests__/`
   - Langkah: satu konstanta `as const` untuk jenis transaksi/sumber/kategori; kode error diketik `ErrorCode`; `openDatabaseSync` gagal tetap menampilkan "Coba lagi"; test `toNameKey`, seed gagal di tengah, dan `drizzle/migrations.js`; fungsi `toMigrationKey` di test migrasi. Putuskan sebelum task 5: perlu `CHECK` di skema (nominal, panjang note) atau cukup validasi aplikasi
   - Selesai bila: dikerjakan sebelum task 5. Task 9 menolak nama kosong/terlalu panjang/tampak kembar dan melindungi "Lainnya"; task 38 menolak backup tanpa kategori "Lainnya"
@@ -309,7 +309,7 @@ Aturan untuk semua task:
 - [ ] 38. [mobile] Isi file backup dan pulihkan di database (F-06.4, F-06.5) — cek: `npm test`
   - File: `src/services/backup-file.ts`
   - Langkah: buat JSON; validasi seluruhnya; ganti data dalam satu transaksi
-  - Selesai bila: file rusak/terpotong tidak mengubah data; nama panggilan ikut
+  - Selesai bila: file rusak/terpotong tidak mengubah data; backup tanpa kategori "Lainnya" ditolak; nama panggilan ikut
   - Belajar: validasi sebelum menulis | rusak satu karakter file di test
 
 - [ ] 39. [mobile] Backup sekarang (F-06.1, F-06.3) — cek: file muncul di Drive; mode pesawat

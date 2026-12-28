@@ -3,6 +3,7 @@
  * `drizzle/migrations.js` asli di atas SQLite di memori.
  */
 import Database from 'better-sqlite3'
+import { readdirSync, readFileSync } from 'node:fs'
 
 import { prepareDatabase } from '@/db/client'
 import migrations from '@drizzle/migrations'
@@ -36,6 +37,14 @@ const bundle = migrations as {
 }
 
 /**
+ * Membuat kunci satu migrasi di `drizzle/migrations.js`, sama dengan yang dicari migrator.
+ *
+ * @param idx nomor urut migrasi di jurnal.
+ * @returns kunci seperti `m0000`.
+ */
+const toMigrationKey = (idx: number) => `m${String(idx).padStart(4, '0')}`
+
+/**
  * Menambahkan satu migrasi tiruan sesudah migrasi terakhir, seperti pembaruan aplikasi.
  *
  * @param sql isi migrasi.
@@ -45,7 +54,7 @@ function addMigration(sql: string) {
   const idx = entries.length
   const when = entries[idx - 1].when + 1
   entries.push({ idx, when, tag: `uji_${idx}`, breakpoints: true })
-  bundle.migrations[`m${String(idx).padStart(4, '0')}`] = sql
+  bundle.migrations[toMigrationKey(idx)] = sql
 }
 
 /** Menyisipkan satu pengeluaran dengan kategori `categoryId`. */
@@ -55,6 +64,18 @@ const insertExpense = (categoryId: number) =>
      VALUES ('expense', 5000, 1, ${categoryId}, 'manual', 1)`,
   )
 
+// Harus di atas test berikutnya, yang menambah migrasi tiruan ke bundel.
+it('membundel setiap migrasi di folder drizzle/ dengan isi yang sama', () => {
+  const sqlFiles = readdirSync('drizzle').filter((file) => file.endsWith('.sql'))
+  const { entries } = bundle.journal
+
+  expect(entries.map(({ tag }) => `${tag}.sql`)).toEqual(sqlFiles.sort())
+  expect(Object.keys(bundle.migrations)).toEqual(entries.map(({ idx }) => toMigrationKey(idx)))
+  for (const { idx, tag } of entries) {
+    expect(bundle.migrations[toMigrationKey(idx)]).toBe(readFileSync(`drizzle/${tag}.sql`, 'utf8'))
+  }
+})
+
 it('menyusun ulang kategori pada database berisi data, juga setelah sempat gagal', async () => {
   await prepareDatabase()
   insertExpense(1)
@@ -63,8 +84,7 @@ it('menyusun ulang kategori pada database berisi data, juga setelah sempat gagal
   await expect(prepareDatabase()).rejects.toThrow()
 
   // Pembaruan yang memperbaiki migrasi rusak, lalu "Coba lagi" di koneksi yang sama.
-  bundle.migrations[`m${String(bundle.journal.entries.length - 1).padStart(4, '0')}`] =
-    REBUILD_CATEGORIES
+  bundle.migrations[toMigrationKey(bundle.journal.entries.length - 1)] = REBUILD_CATEGORIES
   await prepareDatabase()
 
   expect(sqlite.pragma('foreign_keys')).toEqual([{ foreign_keys: 1 }])

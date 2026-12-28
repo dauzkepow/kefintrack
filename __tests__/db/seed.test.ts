@@ -1,6 +1,6 @@
 /** Test migrasi asli dan isi kategori bawaan memakai SQLite di memori. */
 import Database from 'better-sqlite3'
-import { asc, eq } from 'drizzle-orm'
+import { asc, eq, sql } from 'drizzle-orm'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 
@@ -84,6 +84,21 @@ it('tidak menggandakan kategori saat dijalankan ulang', () => {
   const db = createTestDatabase()
 
   seedDefaultCategories(db)
+  seedDefaultCategories(db)
+
+  expect(db.select().from(categories).all()).toHaveLength(10)
+})
+
+it('tidak menyisakan isian sebagian saat gagal di tengah, lalu lengkap saat diulang', () => {
+  const db = createTestDatabase()
+  // RAISE(FAIL) membiarkan baris sebelumnya, jadi hanya transaksi milik seed yang membatalkannya.
+  db.run(sql`CREATE TRIGGER gagal_di_tengah BEFORE INSERT ON categories
+    WHEN NEW.name = 'Gaji' BEGIN SELECT RAISE(FAIL, 'gagal di tengah'); END`)
+
+  expect(() => seedDefaultCategories(db)).toThrow()
+  expect(db.select().from(categories).all()).toHaveLength(0)
+
+  db.run(sql`DROP TRIGGER gagal_di_tengah`)
   seedDefaultCategories(db)
 
   expect(db.select().from(categories).all()).toHaveLength(10)
