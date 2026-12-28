@@ -328,3 +328,37 @@ Wajib: tidak ada. Saran:
 | S6 | ringan | `listTransactions(db, { from: 2000, to: 0 })` atau `from: NaN` | `RANGE_INVALID` atau dicatat di kontrak | daftar kosong tanpa error. Pemilih rentang (export) harus memeriksa sendiri |
 | S7 | ringan | `store` berisi hanya U+200B; `photoFile: ''` | `null` | tersimpan apa adanya |
 | S8 | ringan | Bandingkan API.md bagian 3 | `findSameAmountOnDate` dan hapus foto ada | belum ada (di luar langkah task 5; tercakup task 26). Pastikan task 26 menyebut fungsi ini |
+
+## Task 53 — Mode terang dan tampilan menu (2026-12-28, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh` pertama: `Test Suites: 1 failed, 17 passed, 18 total`, `Tests: 1 failed, 148 passed, 149 total`, `HASIL: ADA YANG GAGAL` (`button.test.tsx`, lihat S1).
+- `npx jest button.test.tsx` 3 kali: 6 lulus. `cek.sh` kedua: `Test Suites: 18 passed`, `Tests: 149 passed, 149 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Test percobaan jest sementara (sudah dihapus), hitungan lebar label dari `PlusJakartaSans_500Medium.ttf`, `npx expo config --type public` (`userInterfaceStyle: 'light'`).
+- Tidak dijalankan: HP, adb, Metro, prebuild/build ulang, mode gelap, huruf diperbesar di HP, TalkBack, keyboard/D-pad fisik, jari digeser keluar tombol (butuh ukuran asli).
+
+### Kriteria (task 53 tidak merujuk ID F-xx; DESIGN 5 dan 8)
+| Kriteria | Hasil |
+|---|---|
+| Mode terang dikunci | Lulus di konfigurasi; belum diuji di HP (perlu prebuild dan build ulang) |
+| "Pengaturan" tidak mengecil di 360 dp | Lulus secara hitungan (huruf 1,0 sampai 1,3 tetap penuh); belum dilihat di HP |
+| "Scan nota" berubah warna saat ditekan | Lulus di jest |
+| Gerak tekan 100 ms; 0 ms bila "Kurangi animasi" | Lulus di jest |
+| Garis fokus 2 `primary` berjarak 2 | Lulus di jest (muncul/hilang); tampilan belum diuji |
+| Token latar gelap sheet | Belum dikerjakan di diff ini (PR dokumen DESIGN) |
+| State nonaktif dan memuat tombol | Belum ada di `Button` (di luar langkah task 53) |
+
+Lulus pada percobaan: tekan lalu direbut (warna dan skala kembali, `onPress` tidak jalan); sheet ditutup saat tombol tertekan dan fokus lalu dibuka lagi (bersih, tanpa `console.error`); unmount saat menunggu lepas; tombol `disabled` tidak bisa ditekan.
+
+Komentar ada di fungsi dan komponen baru; tidak ada kode debug.
+
+### Temuan
+Wajib: tidak ada dari perilaku kode. Saran:
+
+| No | Tingkat | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|
+| S1 | sedang | `bash scripts/cek.sh` saat mesin sibuk/cache dingin | selalu hijau | sekali gagal 1 test di `button.test.tsx` (blok `it.each` warna pressed). Pesan error terpotong; dugaan batas waktu 5 detik, belum dipastikan. Tidak terulang (4 kali) |
+| S2 | ringan | Ketuk tombol dua kali cepat | - | `onPress` jalan 2 kali; belum berdampak, tetapi Simpan (task 6) harus mencegah simpan ganda dan butuh state memuat/nonaktif |
+| S3 | ringan | Fokuskan menu bawah dengan keyboard/D-pad | garis fokus seperti tombol | menu (`tab`) tidak memakai `PressableScale`, tanpa garis buatan |
+| S4 | ringan | Baca test | warna pressed tombol + dan lepas tekan dikunci test | tidak dites (dicoba manual: lepas tekan mengembalikan keadaan) |
+| S5 | ringan | Baca "Langkah" task 53 sebelum dicentang | token latar gelap sheet ada atau dipindah ke task tersendiri | belum ada; mudah terlewat |

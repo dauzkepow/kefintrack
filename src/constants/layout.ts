@@ -9,6 +9,12 @@ export const ICON_SIZE = { button: 24, add: 32, state: 48 } as const
 /** Lama gerak sheet dalam milidetik. */
 export const SHEET_DURATION = { open: 220, close: 160 } as const
 
+/** Lama gerak tekan tombol dalam milidetik. */
+export const PRESS_DURATION = 100
+
+/** Skala tombol selama ditekan. */
+export const PRESSED_SCALE = 0.97
+
 /** Jarak usap ke bawah (dp) yang dianggap permintaan menutup sheet. */
 export const SHEET_SWIPE_DISTANCE = 64
 

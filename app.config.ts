@@ -30,6 +30,9 @@ export function createConfig(variant: string | undefined): ExpoConfig {
     slug: 'kefintrack',
     version: '1.0.0',
     orientation: 'portrait',
+    // Mode gelap belum dirancang (DESIGN 2.1), jadi dialog dan isian bawaan HP juga dipaksa terang.
+    // Di Android baru berlaku bila `expo-system-ui` terpasang dan folder native dibuat ulang.
+    userInterfaceStyle: 'light',
     // Skema dibedakan agar tautan tidak masuk ke aplikasi yang salah bila keduanya terpasang.
     scheme: isProduction ? 'kefintrack' : 'kefintrack-dev',
     platforms: ['android'],
