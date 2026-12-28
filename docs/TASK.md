@@ -150,7 +150,7 @@ Aturan untuk semua task:
   - Selesai bila: tidak ada warna latar sheet di luar token
   - Belajar: token desain | cari di DESIGN nama warna yang dipakai tombol
 
-- [ ] 59. [mobile] Id transaksi tidak dipakai ulang (keputusan Bos) — cek: `npm test`
+- [x] 59. [mobile] Id transaksi tidak dipakai ulang (keputusan Bos) — cek: `npm test`
   - File: `src/db/schema.ts`, `drizzle/` (migrasi baru), `__tests__/db/`
   - Langkah: `AUTOINCREMENT` pada `transactions.id`; migrasi baru tanpa mengedit yang lama; uji dengan data berisi
   - Selesai bila: data lama utuh sesudah migrasi; id yang dihapus tidak muncul lagi

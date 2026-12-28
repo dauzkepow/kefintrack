@@ -21,7 +21,8 @@ export const categories = sqliteTable(
 export const transactions = sqliteTable(
   'transactions',
   {
-    id: integer('id').primaryKey(),
+    // AUTOINCREMENT: id transaksi yang sudah dihapus tidak pernah dipakai lagi.
+    id: integer('id').primaryKey({ autoIncrement: true }),
     type: text('type', { enum: TRANSACTION_TYPES }).notNull(),
     amount: integer('amount').notNull(),
     fee: integer('fee').notNull().default(0),
