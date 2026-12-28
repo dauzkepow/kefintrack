@@ -2,6 +2,10 @@
 import { useEffect, useState } from 'react'
 
 import { prepareDatabase } from '@/db/client'
+import type { ErrorCode } from '@/lib/errors'
+
+// Diketik agar salah tulis kode ketahuan saat build.
+const SETUP_ERROR_CODE: ErrorCode = 'DB_WRITE_FAILED'
 
 /** Tahap penyiapan database. */
 export type DatabaseStatus = 'preparing' | 'ready' | 'failed'
@@ -21,7 +25,7 @@ export function useDatabaseSetup() {
       .then(() => setStatus('ready'))
       .catch(() => {
         // Hanya kode yang dicatat, karena pesan asli SQLite bisa memuat isi data.
-        console.warn('DB_WRITE_FAILED')
+        console.warn(SETUP_ERROR_CODE)
         setStatus('failed')
       })
   }, [attempt])

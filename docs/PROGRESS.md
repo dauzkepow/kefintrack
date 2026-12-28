@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 55 (rapikan fungsi uang dan validasi) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 56 (rapikan database), lalu task 5 (service transaksi).
+Task 56 (rapikan database) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 5 (service transaksi).
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,13 @@ Task 55 (rapikan fungsi uang dan validasi) selesai dikerjakan, menunggu Bos cek 
 - Belum selesai:
 - PR:
 -->
+### [2026-12-28] Task 56 — Rapikan lapisan database (Mbot)
+- Dikerjakan: satu daftar untuk jenis transaksi, sumber, dan kategori; database dibuka saat pertama dipakai (`getDatabase()`), sehingga gagal buka menampilkan "Coba lagi"; test tambahan.
+- File diubah: src/db/, src/lib/category-types.ts, src/constants/default-categories.ts, src/features/database/, __tests__/, docs/
+- Keputusan: tanpa `CHECK` di database, validasi di aplikasi (Bos); koneksi disimpan sekali di variabel modul privat (Miku menyetujui).
+- Hasil uji: `bash scripts/cek.sh` hijau (125 test); `drizzle-kit generate` tanpa perubahan skema; di HP varian dev terbuka ke Beranda. Gagal buka database hanya diuji di Jest.
+- Tinjauan (Miku, Owik): tidak ada temuan Wajib; saran disalin ke task 5, 9, dan 38.
+
 ### [2026-12-28] Task 55 — Rapikan fungsi uang dan validasi (Mbot)
 - Dikerjakan: tipe transaksi dipindah ke src/lib/transaction-types.ts; validasi menolak jenis/sumber tak dikenal dan teks bukan string tanpa melempar TypeError; nominal kosong menjadi AMOUNT_REQUIRED.
 - File diubah: src/lib/, src/constants/default-categories.ts, __tests__/lib/validate-transaction.test.ts, docs/
