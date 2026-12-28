@@ -66,7 +66,7 @@ Aturan untuk semua task:
   - Selesai bila: test memastikan kategori bawaan lengkap dan tidak dobel
   - Belajar: tabel, kolom, migrasi | tulis di kertas kolom tabel `transactions`, bandingkan dengan `schema.ts`
 
-- [ ] 5. [mobile] Service transaksi (F-01.1, F-01.5, F-01.6, F-01.7, F-01.11) — cek: `npm test`
+- [x] 5. [mobile] Service transaksi (F-01.1, F-01.5, F-01.6, F-01.7, F-01.11) — cek: `npm test`
   - File: `src/services/transactions.ts`
   - Langkah: tambah, ubah, hapus, daftar, detail; aturan kategori dan biaya
   - Selesai bila: test CRUD di SQLite memori lulus. `getDatabase()` dipanggil di dalam fungsi, bukan di tingkat modul (juga di task 7)
@@ -81,13 +81,13 @@ Aturan untuk semua task:
 - [ ] 7. [mobile] Daftar transaksi (F-01.1, F-01.8) — cek: transaksi task 6 tampil terkelompok per hari
   - File: `src/app/(tabs)/transaksi.tsx`, `src/features/transaksi/`
   - Langkah: L-05 dengan `useLiveQuery`; keadaan kosong, memuat, gagal
-  - Selesai bila: kosong menampilkan "Belum ada transaksi" + "Tambah"
+  - Selesai bila: kosong menampilkan "Belum ada transaksi" + "Tambah". Ekspor penyusun query dari `src/services/transactions.ts` untuk `useLiveQuery`
   - Belajar: FlatList/SectionList | ubah teks keadaan kosong
 
 - [ ] 8. [mobile] Detail, ubah, hapus (F-01.7) — cek: ubah dan hapus, daftar langsung mengikuti
   - File: `src/app/transaksi/[id].tsx`
   - Langkah: L-08; konfirmasi hapus
-  - Selesai bila: hapus butuh konfirmasi; "Batal" tidak mengubah apa pun
+  - Selesai bila: hapus butuh konfirmasi; "Batal" tidak mengubah apa pun. Form ubah mengirim semua isian termasuk `source` (ubah mengganti seluruh isi)
   - Belajar: parameter rute | tampilkan `id` sementara di layar
 
 - [ ] 9. [mobile] Kelola kategori (F-01.9, F-01.10) — cek: tambah, ganti nama, hapus kategori yang dipakai
@@ -137,6 +137,12 @@ Aturan untuk semua task:
   - Langkah: satu konstanta `as const` untuk jenis transaksi/sumber/kategori; kode error diketik `ErrorCode`; `openDatabaseSync` gagal tetap menampilkan "Coba lagi"; test `toNameKey`, seed gagal di tengah, dan `drizzle/migrations.js`; fungsi `toMigrationKey` di test migrasi. Putuskan sebelum task 5: perlu `CHECK` di skema (nominal, panjang note) atau cukup validasi aplikasi
   - Selesai bila: dikerjakan sebelum task 5. Task 9 menolak nama kosong/terlalu panjang/tampak kembar dan melindungi "Lainnya"; task 38 menolak backup tanpa kategori "Lainnya"
   - Belajar: satu sumber kebenaran | cari di mana jenis transaksi ditulis dua kali
+
+- [ ] 57. [refaktor] Kunci perilaku service transaksi (saran Owik, task 5) — cek: `npm test`
+  - File: `src/services/transactions.ts`, `__tests__/services/`
+  - Langkah: test urutan untuk waktu yang sama dan gagal tulis saat ubah; tolak `categoryId` bukan angka dan rentang terbalik; putuskan apakah id terhapus boleh dipakai ulang (bila tidak, perlu migrasi)
+  - Selesai bila: dikerjakan sebelum task 8
+  - Belajar: test sebagai pengunci perilaku | hapus sementara urutan `id`, lihat test gagal
 
 ## Fase 2: Dashboard (F-02)
 
@@ -231,7 +237,7 @@ Aturan untuk semua task:
 - [ ] 26. [mobile] Simpan foto, lihat foto, peringatan ganda (F-04.2, F-04.3, F-04.7) — cek: simpan hasil scan dua kali
   - File: `src/services/photos.ts`, form, detail
   - Langkah: foto permanen saat Simpan, dihapus bersama transaksi; dialog "Mungkin sudah tercatat"
-  - Selesai bila: foto bisa diperbesar; "Batal" tidak menyimpan
+  - Selesai bila: foto bisa diperbesar; "Batal" tidak menyimpan. Termasuk `findSameAmountOnDate` dan hapus foto di `deleteTransaction` (API.md)
   - Belajar: file di ruang aplikasi | pastikan foto hilang setelah transaksi dihapus
 
 - [ ] 27. [mobile] Test dan security fase 4 (F-04.1 sampai F-04.9) — cek: `npm test`, scan selesai maksimal 10 detik
