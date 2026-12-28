@@ -5,6 +5,7 @@ import { usePreventRemove } from 'expo-router/react-navigation'
 import { useEffect, useRef, useState } from 'react'
 import type { TextInput } from 'react-native'
 
+/** Objek navigasi stack milik form, untuk mendengar transisi dan meneruskan aksi keluar. */
 type StackNavigation = NativeStackNavigationProp<Record<string, undefined>>
 
 /** Aksi navigasi yang ditahan sampai pengguna menjawab "Buang isian?". */

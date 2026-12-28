@@ -12,12 +12,15 @@ import { ReceiptIcon } from 'phosphor-react-native/src/icons/Receipt'
 import { ShoppingBagIcon } from 'phosphor-react-native/src/icons/ShoppingBag'
 import { TagIcon } from 'phosphor-react-native/src/icons/Tag'
 
+import type { DefaultCategoryName } from '@/constants/default-categories'
 import type { Category } from '@/services/categories'
 
 const SYSTEM_ICONS = { other: DotsThreeIcon, admin_fee: PercentIcon }
 
 // Kategori bawaan tanpa penanda sistem hanya bisa dikenali dari namanya.
-const ICONS_BY_NAME: Record<string, Icon> = {
+// `satisfies` menolak nama di luar daftar bawaan; tipe kuncinya tetap `string` karena
+// nama buatan sendiri juga dicari di sini.
+const ICONS_BY_NAME: Partial<Record<string, Icon>> = {
   'Makan dan minum': ForkKnifeIcon,
   Belanja: ShoppingBagIcon,
   Transportasi: CarIcon,
@@ -25,7 +28,7 @@ const ICONS_BY_NAME: Record<string, Icon> = {
   Kesehatan: FirstAidIcon,
   Gaji: MoneyIcon,
   Bonus: GiftIcon,
-}
+} satisfies Partial<Record<DefaultCategoryName, Icon>>
 
 /**
  * Memilih ikon kategori.

@@ -91,6 +91,7 @@ Aturan untuk semua task:
   - Belajar: parameter rute | tampilkan `id` sementara di layar
 
 - [ ] 9. [mobile] Kelola kategori (F-01.9, F-01.10) — cek: tambah, ganti nama, hapus kategori yang dipakai
+  - Catatan QA: daftar transaksi harus ikut berubah saat nama kategori diganti (tabel categories juga dipantau); kategori bawaan yang diganti nama tidak boleh kehilangan ikon (pakai systemKey/penanda, bukan nama); nama "constructor"/"toString" harus jatuh ke ikon Tag (Object.hasOwn)
   - File: `src/services/categories.ts`, `src/app/kategori.tsx`
   - Langkah: L-09; pindahkan ke "Lainnya" dalam satu transaksi database; lindungi kategori sistem
   - Selesai bila: nama kembar (beda huruf besar), kosong, terlalu panjang, atau tampak kembar ditolak; "Lainnya" tidak bisa dihapus; transaksi pindah ke "Lainnya"
@@ -161,6 +162,24 @@ Aturan untuk semua task:
   - Langkah: pasang pendengar `BackHandler` selama sheet terbuka
   - Selesai bila: diuji di HP
   - Belajar: tombol kembali Android | coba tekan kembali di sheet
+
+- [ ] 61. [refaktor] Saran Miku task 6-7 (boleh ditunda)
+  - File: `src/features/transaksi/`, `src/lib/date-time.ts`
+  - Langkah: pecah `TransactionFields` dan `TransactionListContent`; nama `date`/`day` dan `dated` diperjelas; `date-time-field` memakai `useNow`
+  - Selesai bila: `cek.sh` hijau tanpa perubahan perilaku selain label hari yang tidak basi
+  - Belajar: memecah komponen | pindahkan satu bagian ke komponen sendiri
+
+- [ ] 62. [mobile] Temuan QA task 6-7
+  - File: `src/lib/money.ts`, `src/features/transaksi/`, `src/features/tambah/add-options-sheet.tsx`
+  - Langkah: tempel "1.500,50" tidak boleh menjadi 150050; ketuk "Tambah"/"Ketik" dua kali hanya membuka satu form; label "Hari ini" berganti setelah tengah malam; toko berisi karakter lebar nol dianggap kosong; pesan jam masa depan terlihat saat keyboard terbuka
+  - Selesai bila: tiap kasus punya test; pesan jam dicek di HP
+  - Belajar: membersihkan input | tambah satu kasus di test money
+
+- [ ] 63. [refaktor] Daftar transaksi dimuat bertahap (boleh ditunda sampai data banyak)
+  - File: `src/services/transactions.ts`, `docs/API.md`
+  - Langkah: atur paginasi di API.md lewat persetujuan Bos, lalu terapkan
+  - Selesai bila: daftar tidak memuat semua baris sekaligus
+  - Belajar: limit dan offset | coba ubah ukuran halaman
 
 ## Fase 2: Dashboard (F-02)
 

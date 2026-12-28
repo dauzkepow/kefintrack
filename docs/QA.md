@@ -362,3 +362,52 @@ Wajib: tidak ada dari perilaku kode. Saran:
 | S3 | ringan | Fokuskan menu bawah dengan keyboard/D-pad | garis fokus seperti tombol | menu (`tab`) tidak memakai `PressableScale`, tanpa garis buatan |
 | S4 | ringan | Baca test | warna pressed tombol + dan lepas tekan dikunci test | tidak dites (dicoba manual: lepas tekan mengembalikan keadaan) |
 | S5 | ringan | Baca "Langkah" task 53 sebelum dicentang | token latar gelap sheet ada atau dipindah ke task tersendiri | belum ada; mudah terlewat |
+
+## Task 6, 7, 59 — Form tambah, daftar transaksi, migrasi AUTOINCREMENT (2026-12-28, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh`: `Test Suites: 23 passed, 23 total`, `Tests: 207 passed, 207 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Test percobaan sementara (sudah dihapus, `git status` bersih sesudahnya):
+  - migrasi 0000 lalu 0001 lewat `client.ts` dan migrator drizzle expo-sqlite asli di atas better-sqlite3, 10.000 baris berisi unicode, baris baru, nilai batas, dijalankan dua kali;
+  - form dengan navigator asli (`renderRouter`): kembali saat terisi, simpan, tautan langsung;
+  - ketukan ganda, tempel nominal, teks tak terlihat, pergantian hari.
+- Tidak dijalankan: apa pun di HP, adb, Metro, `expo-sqlite` asli, mode pesawat, keyboard, pemilih tanggal asli, huruf 1,3, pengukuran M-2. `babel.config.js`, `eslint.config.js`, dan komponen task 54 tidak diuji khusus di luar `cek.sh`.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.1 Simpan, muncul di daftar, total dashboard berubah | Lulus untuk simpan dan daftar (jest). Total dashboard belum bisa diuji (fase 2) |
+| F-01.2 Nilai awal form | Lulus (jest) |
+| F-01.3 Nominal kosong/0 ditolak | Lulus (jest; juga biaya tanpa nominal) |
+| F-01.4 Tanggal masa depan ditolak | Lulus (jest, pemilih ditiru) |
+| F-01.5 Pindah uang tidak masuk total, tampil di daftar | Lulus untuk tampil di daftar. Total belum bisa diuji |
+| F-01.6 Biaya dihitung pengeluaran | Lulus untuk simpan dan tampilan "termasuk biaya". Total belum bisa diuji |
+| F-01.7 Ubah dan hapus | Belum dikerjakan (task 8) |
+| F-01.8 Keadaan kosong + "Tambah" | Lulus (jest) |
+| F-01.9, F-01.10 Kelola kategori | Belum dikerjakan (task 9) |
+| F-01.11 Tanpa internet | Dari kode: tidak ada `fetch` di `src/`. Belum diuji di HP |
+| M-2 di bawah 10 detik | Belum diuji |
+| Task 6: "Simpan" dua kali tidak menyimpan dua kali; toast; "Buang isian?" | Lulus (jest, termasuk navigator asli) |
+| Task 7: kosong, memuat, gagal, "Coba lagi", ikut berubah | Lulus (jest; pendengar perubahan ditiru) |
+| Task 59: data lama utuh, id terhapus tidak dipakai ulang | Lulus (10.000 baris identik, index ada lagi, foreign key menyala, gagal di tengah dibatalkan) |
+
+DESIGN L-05/L-07: urutan dan teks sesuai. Belum ada dan memang milik task lain: chip "Kelola" (task 9), tombol "Export" (fase 7), spanduk antrean (fase 5). Komentar tersedia di fungsi dan komponen baru; tidak ada kode debug (`console.warn` berisi kode error saja).
+
+### Temuan
+Tidak ada temuan kritis pada kode.
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| W1 | sedang (proses) | sekarang, sebelum uji HP | `android/` (APK debug 14.50), `src/features/transaksi/date-time-field.tsx:2` | Muat bundel baru di development build lama | Aplikasi terbuka | Diperkirakan error modul native: APK dibuat sebelum task 6 (18.35), `autolinking.json` tidak memuat datetimepicker. Jalankan `npm run android` |
+| W2 | ringan (dokumen) | sekarang, sebelum PR | `docs/PROGRESS.md:4` | Baca "Status saat ini" | Task 6, 7, 52, 54, 57, 58, 59 tercatat | Masih "Task 53 ... Berikutnya: task 6" |
+| B1 | ringan | tunda (task 10) | `src/features/transaksi/transaction-list.tsx:60` | Daftar kosong, ketuk "Tambah" dua kali sangat cepat | Satu form | Di jest `router.push` 2 kali, jadi form bisa bertumpuk. Tombol "Ketik" (`add-options-sheet.tsx:26`) hanya dijaga sesudah render ulang. Belum dicoba di HP |
+| B2 | ringan | tunda | `src/features/transaksi/use-now.ts:11` | Biarkan aplikasi di depan melewati 00.00, catat transaksi | "Hari ini" | Judul "Sel, 29 Des 2026", dan hari sebelumnya masih "Hari ini" sampai aplikasi ke belakang lalu depan |
+| B3 | ringan | tunda | `src/lib/money.ts:43` | Tempel `1.500,50` atau `Rp1.500.000,00` ke Nominal | Ditolak atau sen dibuang | Menjadi 150050 dan 150000000 (100 kali lipat) |
+| B4 | ringan | tunda (= S7 task 5) | `src/features/transaksi/describe-transaction.ts:24` | Toko diisi hanya U+200B | Judul memakai keterangan atau kategori | Judul baris kosong |
+| B5 | ringan, dari kode | tunda, cek di HP | `src/features/transaksi/transaction-form.tsx:92` | Pilih jam masa depan, buka keyboard Keterangan, ketuk "Simpan" | Pesan terlihat | Hanya error nominal yang digulir; pesan tanggal ada di bawah isian dan bisa di luar pandangan |
+
+Catatan untuk task 9 (belum berdampak sekarang):
+- Ganti nama kategori tidak memperbarui daftar, karena `useLiveQuery` hanya memantau `transactions` (`use-transaction-list.ts:23`).
+- Kategori bawaan yang diganti nama kehilangan ikonnya, karena ikon dipilih dari nama (`category-icons.ts:20`).
+
+Saran test: simpan test form dengan navigator asli; test sekarang meniru `usePreventRemove` sehingga urutan "tersimpan lalu tutup tanpa dialog" tidak terkunci.

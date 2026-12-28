@@ -8,7 +8,7 @@ type DefaultCategory = {
   systemKey?: CategorySystemKey
 }
 
-export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
+export const DEFAULT_CATEGORIES = [
   { name: 'Makan dan minum', type: 'expense' },
   { name: 'Belanja', type: 'expense' },
   { name: 'Transportasi', type: 'expense' },
@@ -19,4 +19,7 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
   { name: 'Gaji', type: 'income' },
   { name: 'Bonus', type: 'income' },
   { name: 'Lainnya', type: 'income', systemKey: 'other' },
-]
+] as const satisfies readonly DefaultCategory[]
+
+/** Nama salah satu kategori bawaan. */
+export type DefaultCategoryName = (typeof DEFAULT_CATEGORIES)[number]['name']
