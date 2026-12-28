@@ -33,6 +33,9 @@ export const SKELETON_DELAY = 300
 /** Jumlah baris kerangka saat daftar transaksi dimuat. */
 export const SKELETON_ROW_COUNT = 5
 
+/** Jarak tombol bawah layar dari garis gestur. */
+export const FOOTER_GAP = 16
+
 /** Lama toast tampil dalam milidetik. */
 export const TOAST_DURATION = 3000
 

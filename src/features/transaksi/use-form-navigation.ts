@@ -11,8 +11,8 @@ type StackNavigation = NativeStackNavigationProp<Record<string, undefined>>
 /** Aksi navigasi yang ditahan sampai pengguna menjawab "Buang isian?". */
 type PendingAction = Parameters<StackNavigation['dispatch']>[0]
 
-/** Menutup form ke layar asal; tautan langsung tidak punya layar asal, jadi ke Beranda. */
-export function leaveForm(): void {
+/** Menutup layar ke layar asal; tautan langsung tidak punya layar asal, jadi ke Beranda. */
+export function leaveScreen(): void {
   if (router.canGoBack()) router.back()
   else router.replace('/')
 }
@@ -21,20 +21,22 @@ export function leaveForm(): void {
  * Membuka keyboard nominal setelah perpindahan layar selesai. `autoFocus` tidak dipakai
  * karena sheet tombol + yang masih menutup bisa menggagalkan keyboard.
  *
+ * @param isEnabled `false` saat mengubah, agar isian lama terlihat tanpa tertutup keyboard.
  * @returns rujukan untuk isian nominal. Efek samping: memfokuskan isian satu kali.
  */
-export function useAmountFocus() {
+export function useAmountFocus(isEnabled = true) {
   const navigation = useNavigation<StackNavigation>()
   const amountRef = useRef<TextInput>(null)
 
   useEffect(() => {
+    if (!isEnabled) return
     const unsubscribe = navigation.addListener('transitionEnd', ({ data }) => {
       if (data.closing) return
       amountRef.current?.focus()
       unsubscribe()
     })
     return unsubscribe
-  }, [navigation])
+  }, [navigation, isEnabled])
 
   return amountRef
 }
@@ -55,7 +57,7 @@ export function useDiscardGuard(isDirty: boolean, isSaved: boolean) {
 
   // Harus sesudah `usePreventRemove`, agar penahan sudah mati saat form ditutup.
   useEffect(() => {
-    if (isSaved) leaveForm()
+    if (isSaved) leaveScreen()
   }, [isSaved])
 
   /** Meneruskan aksi keluar yang tadi ditahan. */

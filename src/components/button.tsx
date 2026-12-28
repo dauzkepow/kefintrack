@@ -27,11 +27,18 @@ const TEXT_LOOK = {
   iconColor: colors.primary.DEFAULT,
 } as const
 
+const DANGER_TEXT_LOOK = {
+  container: 'bg-transparent',
+  tone: 'danger',
+  iconColor: colors.danger.DEFAULT,
+} as const
+
 const VARIANTS = {
   primary: PRIMARY_LOOK,
   secondary: SECONDARY_LOOK,
   danger: DANGER_LOOK,
   text: TEXT_LOOK,
+  dangerText: DANGER_TEXT_LOOK,
 }
 
 // Semua variasi memakai `primary-pressed` saat ditekan, jadi teks dan ikon ikut putih agar terbaca.

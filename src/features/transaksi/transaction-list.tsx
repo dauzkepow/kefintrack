@@ -12,6 +12,7 @@ import { StateMessage } from '@/components/state-message'
 import colors from '@/constants/colors'
 import { ADD_TEXT, DATABASE_TEXT, TRANSACTION_LIST_TEXT } from '@/constants/texts'
 import { groupByDay } from '@/features/transaksi/group-by-day'
+import { openTransactionDetail } from '@/features/transaksi/open-transaction'
 import { TransactionRow } from '@/features/transaksi/transaction-row'
 import { TransactionSkeleton } from '@/features/transaksi/transaction-skeleton'
 import { useNow } from '@/features/transaksi/use-now'
@@ -30,7 +31,7 @@ type TransactionListContentProps = {
  *
  * @param props `onRetry` dipanggil saat "Coba lagi".
  * @returns kerangka, pesan gagal, pesan kosong, atau daftar. Efek samping: "Tambah"
- *   membuka form transaksi.
+ *   membuka form transaksi; mengetuk baris membuka detailnya.
  */
 function TransactionListContent({ onRetry }: TransactionListContentProps) {
   const { items, isLoaded, isFailed } = useTransactionList()
@@ -83,6 +84,7 @@ function TransactionListContent({ onRetry }: TransactionListContentProps) {
           transaction={item}
           isFirst={index === 0}
           isLast={index === section.data.length - 1}
+          onPress={() => openTransactionDetail(item.id)}
         />
       )}
     />

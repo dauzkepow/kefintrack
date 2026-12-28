@@ -1,6 +1,6 @@
 /** Teks antarmuka (microcopy) dari DESIGN. */
 import type { ErrorCode } from '@/lib/errors'
-import type { TransactionType } from '@/lib/transaction-types'
+import type { Source, TransactionType } from '@/lib/transaction-types'
 
 /** Label menu bawah, dipakai juga sebagai judul layar. */
 export const MENU_TEXT = {
@@ -27,6 +27,7 @@ export const DATABASE_TEXT = {
 /** Teks form transaksi (DESIGN L-07, bagian 7, dan wujud visualnya). */
 export const FORM_TEXT = {
   addTitle: 'Tambah transaksi',
+  editTitle: 'Ubah transaksi',
   back: 'Kembali',
   amount: 'Nominal',
   currencyPrefix: 'Rp',
@@ -41,6 +42,7 @@ export const FORM_TEXT = {
   saving: 'Menyimpan...',
   saveFailed: 'Gagal menyimpan. Coba lagi.',
   saved: 'Transaksi disimpan',
+  updated: 'Perubahan disimpan',
   discardTitle: 'Buang isian?',
   discard: 'Buang',
   keepEditing: 'Lanjut isi',
@@ -52,6 +54,27 @@ export const TRANSACTION_LIST_TEXT = {
   readFailed: 'Transaksi tidak bisa dibaca',
   feeIncluded: 'termasuk biaya',
 } as const
+
+/** Teks detail dan hapus transaksi (DESIGN L-08, bagian 6 dan 7; API.md bagian 2). */
+export const DETAIL_TEXT = {
+  title: 'Detail transaksi',
+  source: 'Sumber',
+  openFailed: 'Transaksi tidak bisa dibuka',
+  edit: 'Ubah',
+  delete: 'Hapus',
+  deleteTitle: 'Hapus transaksi ini?',
+  deletePhotoNotice: 'Foto notanya ikut terhapus.',
+  cancel: 'Batal',
+  deleteFailed: 'Gagal. Coba lagi.',
+  deleted: 'Transaksi dihapus',
+} as const
+
+/** Nama asal transaksi, mengikuti nama cara mencatatnya di DESIGN. */
+export const SOURCE_TEXT: Record<Source, string> = {
+  manual: 'Ketik',
+  scan: 'Scan nota',
+  notification: "Notifikasi Livin'",
+}
 
 /** Nama jenis transaksi. */
 export const TYPE_TEXT: Record<TransactionType, string> = {

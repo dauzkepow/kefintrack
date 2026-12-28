@@ -9,6 +9,7 @@ import { useReduceMotion } from '@/components/use-reduce-motion'
 type ConfirmDialogProps = {
   isVisible: boolean
   title: string
+  message?: string
   dangerLabel: string
   safeLabel: string
   onDanger: () => void
@@ -19,13 +20,14 @@ type ConfirmDialogProps = {
  * Menampilkan pertanyaan dengan tombol bertumpuk; tombol aman di bawah, dekat jempol.
  * Tombol kembali Android sama dengan tombol aman.
  *
- * @param props `isVisible`; `title` pertanyaan; `dangerLabel`, `onDanger` aksi berbahaya;
- *   `safeLabel`, `onSafe` batal.
+ * @param props `isVisible`; `title` pertanyaan; `message` akibatnya, bila perlu;
+ *   `dangerLabel`, `onDanger` aksi berbahaya; `safeLabel`, `onSafe` batal.
  * @returns modal.
  */
 export function ConfirmDialog({
   isVisible,
   title,
+  message,
   dangerLabel,
   safeLabel,
   onDanger,
@@ -47,6 +49,7 @@ export function ConfirmDialog({
           <AppText variant="subtitle" accessibilityRole="header">
             {title}
           </AppText>
+          {message && <AppText tone="muted">{message}</AppText>}
           <Button label={dangerLabel} variant="danger" onPress={onDanger} />
           <Button label={safeLabel} variant="secondary" onPress={onSafe} />
         </View>

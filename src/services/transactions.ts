@@ -198,6 +198,18 @@ export async function listTransactions(
 }
 
 /**
+ * Menyusun query satu transaksi. Diekspor agar layar detail bisa memantaunya lewat
+ * `useLiveQuery`.
+ *
+ * @param db database aplikasi.
+ * @param id transaksi yang dicari.
+ * @returns query yang belum dijalankan.
+ */
+export function selectTransaction(db: AppDatabase, id: number) {
+  return selectWithCategory(db).where(eq(transactions.id, id))
+}
+
+/**
  * Mengambil satu transaksi.
  *
  * @param db database aplikasi.
@@ -209,8 +221,5 @@ export async function getTransaction(
   db: AppDatabase,
   id: number,
 ): Promise<TransactionWithCategory | null> {
-  return runQuery(
-    'DB_READ_FAILED',
-    () => selectWithCategory(db).where(eq(transactions.id, id)).get() ?? null,
-  )
+  return runQuery('DB_READ_FAILED', () => selectTransaction(db, id).get() ?? null)
 }

@@ -1,4 +1,4 @@
-/** Hook state form tambah transaksi: isian, validasi, dan penyimpanan. */
+/** Hook state form tambah dan ubah transaksi: isian, validasi, dan penyimpanan. */
 import { useRef, useState } from 'react'
 import { Vibration } from 'react-native'
 
@@ -8,24 +8,32 @@ import { FORM_TEXT } from '@/constants/texts'
 import { getDatabase } from '@/db/client'
 import {
   createInitialValues,
+  createValuesFrom,
   hasChanges,
   toTransactionInput,
   type FormValues,
 } from '@/features/transaksi/form-values'
 import { toErrorCode, type ErrorCode } from '@/lib/errors'
 import { validateTransaction } from '@/lib/validate-transaction'
-import { createTransaction } from '@/services/transactions'
+import {
+  createTransaction,
+  updateTransaction,
+  type TransactionWithCategory,
+} from '@/services/transactions'
 
 /**
- * Mengelola form tambah transaksi.
+ * Mengelola form tambah atau ubah transaksi.
  *
+ * @param transaction transaksi yang diubah; kosong berarti menambah.
  * @returns `values` isian; `update` mengubah sebagian isian dan menghapus pesan error;
  *   `errorCode` kesalahan terakhir; `isDirty` ada isian yang belum disimpan; `isSaving`
  *   sedang menyimpan; `isSaved` sudah tersimpan; `save` menyimpan sekali. Efek samping
  *   `save`: menulis database, menggetarkan HP, dan menampilkan toast.
  */
-export function useTransactionForm() {
-  const [initialValues] = useState(() => createInitialValues(Date.now()))
+export function useTransactionForm(transaction?: TransactionWithCategory) {
+  const [initialValues] = useState(() =>
+    transaction ? createValuesFrom(transaction) : createInitialValues(Date.now()),
+  )
   const [values, setValues] = useState(initialValues)
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -43,7 +51,7 @@ export function useTransactionForm() {
   /** Memvalidasi lalu menyimpan. Kunci dilepas hanya bila gagal. */
   const save = async () => {
     if (isSaveLocked.current) return
-    const input = toTransactionInput(values)
+    const input = toTransactionInput(values, transaction?.source)
     const invalidCode = validateTransaction(input, Date.now())
     if (invalidCode) {
       setErrorCode(invalidCode)
@@ -52,9 +60,10 @@ export function useTransactionForm() {
     isSaveLocked.current = true
     setIsSaving(true)
     try {
-      await createTransaction(getDatabase(), input)
+      if (transaction) await updateTransaction(getDatabase(), transaction.id, input)
+      else await createTransaction(getDatabase(), input)
       Vibration.vibrate(HAPTIC_DURATION)
-      showToast(FORM_TEXT.saved)
+      showToast(transaction ? FORM_TEXT.updated : FORM_TEXT.saved)
       setIsSaved(true)
     } catch (error) {
       const failureCode = toErrorCode(error)

@@ -84,7 +84,7 @@ Aturan untuk semua task:
   - Selesai bila: kosong menampilkan "Belum ada transaksi" + "Tambah". Ekspor penyusun query dari `src/services/transactions.ts` untuk `useLiveQuery`
   - Belajar: FlatList/SectionList | ubah teks keadaan kosong
 
-- [ ] 8. [mobile] Detail, ubah, hapus (F-01.7) — cek: ubah dan hapus, daftar langsung mengikuti
+- [x] 8. [mobile] Detail, ubah, hapus (F-01.7) — cek: ubah dan hapus, daftar langsung mengikuti
   - File: `src/app/transaksi/[id].tsx`
   - Langkah: L-08; konfirmasi hapus
   - Selesai bila: hapus butuh konfirmasi; "Batal" tidak mengubah apa pun. Form ubah mengirim semua isian termasuk `source` (ubah mengganti seluruh isi)

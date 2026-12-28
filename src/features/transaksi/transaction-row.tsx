@@ -1,31 +1,22 @@
 /** Satu baris daftar transaksi (DESIGN L-05). */
-import { ArrowDownIcon } from 'phosphor-react-native/src/icons/ArrowDown'
 import { ArrowsLeftRightIcon } from 'phosphor-react-native/src/icons/ArrowsLeftRight'
-import { ArrowUpIcon } from 'phosphor-react-native/src/icons/ArrowUp'
 import { createElement } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/app-text'
 import colors from '@/constants/colors'
 import { ICON_SIZE } from '@/constants/layout'
 import { getCategoryIcon } from '@/features/transaksi/category-icons'
 import { describeTransaction } from '@/features/transaksi/describe-transaction'
+import { DIRECTION_LOOKS, TABULAR_NUMBERS } from '@/features/transaksi/direction-looks'
 import type { TransactionWithCategory } from '@/services/transactions'
-
-// Arah uang ditandai tanda, panah, dan warna sekaligus (DESIGN bagian 1).
-const DIRECTION_LOOKS = {
-  income: { tone: 'success', arrow: ArrowDownIcon, color: colors.success.DEFAULT },
-  expense: { tone: 'danger', arrow: ArrowUpIcon, color: colors.danger.DEFAULT },
-  transfer: { tone: 'muted', arrow: null, color: undefined },
-} as const
-
-const TABULAR_NUMBERS = { fontVariant: ['tabular-nums' as const] }
 
 /** Prop TransactionRow: transaksi yang ditampilkan dan posisinya di kartu hari. */
 type TransactionRowProps = {
   transaction: TransactionWithCategory
   isFirst: boolean
   isLast: boolean
+  onPress: () => void
 }
 
 /**
@@ -43,17 +34,19 @@ function getRowIcon({ categoryName, categorySystemKey }: TransactionWithCategory
  * Menampilkan ikon, judul dan rincian, lalu jumlah rata kanan. Baris sehari tersambung
  * menjadi satu kartu, jadi hanya ujungnya yang bersudut.
  *
- * @param props `transaction` isi baris; `isFirst` dan `isLast` posisi di kartu hari.
+ * @param props `transaction` isi baris; `isFirst` dan `isLast` posisi di kartu hari;
+ *   `onPress` saat baris diketuk.
  * @returns baris setinggi minimal 64.
  */
-export function TransactionRow({ transaction, isFirst, isLast }: TransactionRowProps) {
+export function TransactionRow({ transaction, isFirst, isLast, onPress }: TransactionRowProps) {
   const { title, detail, amount } = describeTransaction(transaction)
   const { tone, arrow: Arrow, color } = DIRECTION_LOOKS[transaction.type]
 
   return (
-    <View
-      accessible
-      className={`min-h-16 flex-row items-center gap-3 bg-surface px-4 py-2 ${isFirst ? 'rounded-t-2xl' : ''} ${isLast ? 'rounded-b-2xl' : ''}`}
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      className={`min-h-16 flex-row items-center gap-3 bg-surface px-4 py-2 active:bg-surface-muted ${isFirst ? 'rounded-t-2xl' : ''} ${isLast ? 'rounded-b-2xl' : ''}`}
     >
       <View className="h-10 w-10 items-center justify-center rounded-lg bg-primary-soft">
         {/* `createElement` karena ikonnya dipilih dari data, bukan komponen baru saat render. */}
@@ -84,6 +77,6 @@ export function TransactionRow({ transaction, isFirst, isLast }: TransactionRowP
           {amount}
         </AppText>
       </View>
-    </View>
+    </Pressable>
   )
 }

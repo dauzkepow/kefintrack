@@ -10,7 +10,7 @@ import { seedDefaultCategories } from '@/db/seed'
 import type { AppDatabase } from '@/db/types'
 import { TransactionList } from '@/features/transaksi/transaction-list'
 import type { TransactionInput } from '@/lib/transaction-types'
-import { createTransaction, deleteTransaction } from '@/services/transactions'
+import { createTransaction, deleteTransaction, updateTransaction } from '@/services/transactions'
 
 const mockDatabase: { current?: AppDatabase } = {}
 const mockListeners = new Set<(event: { tableName: string }) => void>()
@@ -23,7 +23,7 @@ jest.mock('expo-sqlite', () => ({
     return { remove: () => mockListeners.delete(listener) }
   },
 }))
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))
+jest.mock('expo-router', () => ({ router: { push: jest.fn(), navigate: jest.fn() } }))
 
 const NOW = new Date(2026, 11, 28, 14, 5).getTime()
 const DAY = 24 * 60 * 60 * 1000
@@ -101,13 +101,26 @@ it('mengelompokkan per hari dan menulis judul, rincian, serta jumlah tiap jenis'
   expect(screen.getByText('+Rp7.500.000')).toBeOnTheScreen()
 })
 
-it('mengikuti tambah dan hapus tanpa dipasang ulang', async () => {
+it('membuka detail saat baris diketuk', async () => {
+  const id = await createTransaction(db, { ...expense, note: 'Bakso' })
+  await render(<TransactionList />)
+
+  await fireEvent.press(await screen.findByText('Bakso'))
+
+  expect(router.navigate).toHaveBeenCalledWith({ pathname: '/transaksi/[id]', params: { id } })
+})
+
+it('mengikuti tambah, ubah, dan hapus tanpa dipasang ulang', async () => {
   await render(<TransactionList />)
   await screen.findByText('Belum ada transaksi')
 
   const id = await createTransaction(db, { ...expense, note: 'Bakso' })
   await notifyChange()
   expect(screen.getByText('Bakso')).toBeOnTheScreen()
+
+  await updateTransaction(db, id, { ...expense, note: 'Soto' })
+  await notifyChange()
+  expect(screen.getByText('Soto')).toBeOnTheScreen()
 
   await deleteTransaction(db, id)
   await notifyChange()

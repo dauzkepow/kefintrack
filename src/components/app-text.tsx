@@ -6,6 +6,7 @@ import { MAX_FONT_SCALE } from '@/constants/layout'
 const VARIANT_CLASSES = {
   title: 'font-bold text-title',
   subtitle: 'font-semibold text-subtitle',
+  amount: 'font-extrabold text-amount',
   body: 'font-medium text-body',
   button: 'font-semibold text-body',
   caption: 'font-medium text-caption',
