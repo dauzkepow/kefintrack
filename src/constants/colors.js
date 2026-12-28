@@ -5,6 +5,8 @@
 module.exports = {
   bg: '#F5F7FC',
   surface: { DEFAULT: '#FFFFFF', muted: '#EBEEF6' },
+  // Warna `text` dengan alpha 40% (66 heksa = 102/255): latar gelap di balik sheet.
+  scrim: '#141A2E66',
   disabled: '#C5CBDA',
   border: '#7A8299',
   text: { DEFAULT: '#141A2E', muted: '#525A70' },

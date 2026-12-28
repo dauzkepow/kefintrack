@@ -120,7 +120,7 @@ Aturan untuk semua task:
   - Selesai bila: dikerjakan sebelum task 6
   - Belajar: mode terang/gelap | ubah mode HP, buka aplikasi
 
-- [ ] 54. [refaktor] Rapikan komponen task 2 (saran Miku dan Owik) — cek: `bash scripts/cek.sh` hijau, perilaku tidak berubah
+- [x] 54. [refaktor] Rapikan komponen task 2 (saran Miku dan Owik) — cek: `bash scripts/cek.sh` hijau, perilaku tidak berubah
   - File: `src/components/`, `src/features/navigation/`, `babel.config.js`, `__tests__/components/`
   - Langkah: pecah `onPress` tab dan JSX `BottomSheet`; docblock fungsi dalam; nama `showSubscription`, `hideSubscription`, `middleIndex`; test syarat arah usap; selidiki tombol kembali sesaat setelah + (pernah sekali keluar aplikasi)
   - Selesai bila: tidak ada test yang dilonggarkan
@@ -144,7 +144,7 @@ Aturan untuk semua task:
   - Selesai bila: dikerjakan sebelum task 8
   - Belajar: test sebagai pengunci perilaku | hapus sementara urutan `id`, lihat test gagal
 
-- [ ] 58. [dokumen] Token latar gelap sheet (DESIGN; sisa task 53) — cek: token ada di DESIGN dan dipakai sheet
+- [x] 58. [dokumen] Token latar gelap sheet (DESIGN; sisa task 53) — cek: token ada di DESIGN dan dipakai sheet
   - File: `docs/DESIGN.md` (PR dokumen, disetujui Bos), `src/constants/colors.js`, `src/components/bottom-sheet.tsx`
   - Langkah: tetapkan warna latar di balik sheet (sekarang `text` 40%), lalu pakai tokennya
   - Selesai bila: tidak ada warna latar sheet di luar token
@@ -155,6 +155,12 @@ Aturan untuk semua task:
   - Langkah: `AUTOINCREMENT` pada `transactions.id`; migrasi baru tanpa mengedit yang lama; uji dengan data berisi
   - Selesai bila: data lama utuh sesudah migrasi; id yang dihapus tidak muncul lagi
   - Belajar: migrasi database | baca file SQL migrasi baru, cari langkah menyalin data
+
+- [ ] 60. [mobile] Tombol kembali sesaat setelah + (temuan task 54) — cek: di HP, tekan + lalu langsung kembali; aplikasi tidak keluar
+  - File: `src/components/bottom-sheet.tsx`, `__tests__/components/`
+  - Langkah: pasang pendengar `BackHandler` selama sheet terbuka
+  - Selesai bila: diuji di HP
+  - Belajar: tombol kembali Android | coba tekan kembali di sheet
 
 ## Fase 2: Dashboard (F-02)
 

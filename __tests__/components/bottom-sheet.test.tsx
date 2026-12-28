@@ -145,6 +145,14 @@ describe('BottomSheet', () => {
     expect(screen.queryByText('Isi sheet')).toBeNull()
   })
 
+  it('mewarnai latar dengan token `scrim`', async () => {
+    await render(buildSheet(true, jest.fn()))
+
+    const backdrop = screen.getByRole('button', { name: 'Tutup' })
+
+    expect(backdrop.props.className.split(' ')).toContain('bg-scrim')
+  })
+
   it('meminta tutup saat latar diketuk', async () => {
     const onClose = jest.fn()
     await render(buildSheet(true, onClose))

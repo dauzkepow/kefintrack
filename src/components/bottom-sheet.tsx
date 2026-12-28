@@ -119,7 +119,7 @@ function SheetBackdrop({ progress, closeLabel, onPress }: SheetBackdropProps) {
         accessibilityRole="button"
         accessibilityLabel={closeLabel}
         onPress={onPress}
-        className="flex-1 bg-text/40"
+        className="flex-1 bg-scrim"
       />
     </Animated.View>
   )
