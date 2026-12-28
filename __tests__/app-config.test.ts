@@ -1,5 +1,6 @@
-/** Test konfigurasi Expo: identitas aplikasi per varian dan pengaman data. */
+/** Test konfigurasi Expo: identitas aplikasi per varian, pengaman data, dan mode terang. */
 import { createConfig } from '../app.config'
+import packageJson from '../package.json'
 
 describe('createConfig', () => {
   it('memakai identitas aplikasi harian hanya untuk varian production', () => {
@@ -33,6 +34,14 @@ describe('createConfig', () => {
       'expo-dev-client',
       { addGeneratedScheme: true },
     ])
+  })
+
+  it.each(['production', 'development'])('mengunci mode terang pada varian %s', (variant) => {
+    expect(createConfig(variant).userInterfaceStyle).toBe('light')
+  })
+
+  it('memasang expo-system-ui agar mode terang berlaku di Android', () => {
+    expect(packageJson.dependencies).toHaveProperty('expo-system-ui')
   })
 
   it.each(['production', 'development'])(

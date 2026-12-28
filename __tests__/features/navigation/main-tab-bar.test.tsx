@@ -66,6 +66,14 @@ describe('MainTabBar', () => {
     expect(navigate).not.toHaveBeenCalled()
   })
 
+  it('melebarkan menu mengikuti panjang label agar "Pengaturan" tidak mengecil', async () => {
+    await renderTabBar()
+
+    for (const tab of screen.getAllByRole('tab')) {
+      expect(tab.props.className).toContain('flex-auto')
+    }
+  })
+
   it('membuka sheet lewat tombol +', async () => {
     await renderTabBar()
     expect(screen.queryByText('Ketik')).toBeNull()

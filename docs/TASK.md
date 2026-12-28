@@ -75,7 +75,7 @@ Aturan untuk semua task:
 - [ ] 6. [mobile] Form tambah transaksi (F-01.1, F-01.2, F-01.3, F-01.4, F-01.5, F-01.6, M-2) — cek: simpan pengeluaran di bawah 10 detik
   - File: `src/app/transaksi-form.tsx`, `src/features/transaksi/`, `src/components/`
   - Langkah: L-07 lengkap dengan pesan error dan "Buang isian?"
-  - Selesai bila: nilai awal sesuai F-01.2, nominal 0 ditolak, tersimpan memunculkan toast
+  - Selesai bila: nilai awal sesuai F-01.2, nominal 0 ditolak, tersimpan memunculkan toast; ketuk "Simpan" dua kali tidak menyimpan dua kali
   - Belajar: state dan TextInput | ubah teks tombol Simpan lalu kembalikan
 
 - [ ] 7. [mobile] Daftar transaksi (F-01.1, F-01.8) — cek: transaksi task 6 tampil terkelompok per hari
@@ -114,7 +114,7 @@ Aturan untuk semua task:
   - Selesai bila: (a) sampai (c) terbukti ditolak lalu file percobaan dihapus; keputusan untuk (d) dicatat di PROGRESS
   - Belajar: aturan ESLint | coba satu impor terlarang, baca pesannya, hapus lagi
 
-- [ ] 53. [mobile] Kunci mode terang dan rapikan tampilan menu (DESIGN 5, 8; QA task 2) — cek: HP mode gelap dan huruf diperbesar, tampilan tetap terbaca
+- [x] 53. [mobile] Kunci mode terang dan rapikan tampilan menu (DESIGN 5, 8; QA task 2) — cek: HP mode gelap dan huruf diperbesar, tampilan tetap terbaca
   - File: `app.config.ts`, `src/components/`
   - Langkah: `userInterfaceStyle: 'light'` + `expo-system-ui` lalu build ulang; label "Pengaturan" tidak mengecil di layar 360 dp; "Scan nota" berubah warna saat ditekan; gerak tekan 100 ms; garis fokus tombol; token latar gelap sheet (lewat PR dokumen DESIGN)
   - Selesai bila: dikerjakan sebelum task 6
@@ -143,6 +143,12 @@ Aturan untuk semua task:
   - Langkah: test urutan untuk waktu yang sama dan gagal tulis saat ubah; tolak `categoryId` bukan angka dan rentang terbalik; putuskan apakah id terhapus boleh dipakai ulang (bila tidak, perlu migrasi)
   - Selesai bila: dikerjakan sebelum task 8
   - Belajar: test sebagai pengunci perilaku | hapus sementara urutan `id`, lihat test gagal
+
+- [ ] 58. [dokumen] Token latar gelap sheet (DESIGN; sisa task 53) — cek: token ada di DESIGN dan dipakai sheet
+  - File: `docs/DESIGN.md` (PR dokumen, disetujui Bos), `src/constants/colors.js`, `src/components/bottom-sheet.tsx`
+  - Langkah: tetapkan warna latar di balik sheet (sekarang `text` 40%), lalu pakai tokennya
+  - Selesai bila: tidak ada warna latar sheet di luar token
+  - Belajar: token desain | cari di DESIGN nama warna yang dipakai tombol
 
 ## Fase 2: Dashboard (F-02)
 

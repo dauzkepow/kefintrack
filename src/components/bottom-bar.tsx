@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AppText } from '@/components/app-text'
+import { PressableScale } from '@/components/pressable-scale'
 import colors from '@/constants/colors'
 import { ELEVATION, ICON_SIZE } from '@/constants/layout'
 
@@ -37,14 +38,14 @@ function MenuButton({ label, icon: MenuIcon, isActive, onPress }: Omit<BottomBar
       accessibilityLabel={label}
       accessibilityState={{ selected: isActive }}
       onPress={onPress}
-      className="min-h-16 flex-1 items-center justify-center gap-1 active:bg-surface-muted"
+      className="min-h-16 flex-auto items-center justify-center gap-1 active:bg-surface-muted"
     >
       <MenuIcon
         size={ICON_SIZE.button}
         weight={isActive ? 'fill' : 'regular'}
         color={isActive ? colors.primary.DEFAULT : colors.border}
       />
-      {/* Label panjang ("Pengaturan") mengecil di layar sempit, tidak dipotong. */}
+      {/* Cadangan bila huruf HP diperbesar di layar sempit: label mengecil, tidak dipotong. */}
       <AppText
         variant="caption"
         tone={isActive ? 'primary' : 'muted'}
@@ -58,7 +59,8 @@ function MenuButton({ label, icon: MenuIcon, isActive, onPress }: Omit<BottomBar
 }
 
 /**
- * Menampilkan menu dalam dua kelompok yang mengapit tombol +.
+ * Menampilkan menu dalam dua kelompok sama lebar yang mengapit tombol +. Di dalam
+ * kelompok, lebar menu mengikuti panjang labelnya agar "Pengaturan" muat di layar 360 dp.
  *
  * @param props `items` menu berurutan; `addLabel` label pembaca layar tombol +;
  *   `onPressAdd` aksi tombol +.
@@ -74,19 +76,21 @@ export function BottomBar({ items, addLabel, onPressAdd }: BottomBarProps) {
       className="flex-row items-center border-t border-surface-muted bg-surface"
       style={{ paddingBottom: insets.bottom }}
     >
-      {items.slice(0, middle).map(renderItem)}
+      <View className="flex-1 flex-row">{items.slice(0, middle).map(renderItem)}</View>
       <View className="w-16 items-center">
-        <Pressable
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel={addLabel}
           onPress={onPressAdd}
-          className="h-14 w-14 items-center justify-center rounded-full bg-primary active:scale-pressed active:bg-primary-pressed"
+          getClassName={(isPressed) =>
+            `h-14 w-14 items-center justify-center rounded-full ${isPressed ? 'bg-primary-pressed' : 'bg-primary'}`
+          }
           style={{ elevation: ELEVATION }}
         >
-          <PlusIcon size={ICON_SIZE.add} color={colors.surface.DEFAULT} />
-        </Pressable>
+          {() => <PlusIcon size={ICON_SIZE.add} color={colors.surface.DEFAULT} />}
+        </PressableScale>
       </View>
-      {items.slice(middle).map(renderItem)}
+      <View className="flex-1 flex-row">{items.slice(middle).map(renderItem)}</View>
     </View>
   )
 }

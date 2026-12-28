@@ -1,23 +1,27 @@
 /** Tombol bulat lebar dengan ikon (DESIGN bagian 5). */
 import type { Icon } from 'phosphor-react-native'
-import { Pressable } from 'react-native'
 
 import { AppText } from '@/components/app-text'
+import { PressableScale } from '@/components/pressable-scale'
 import colors from '@/constants/colors'
 import { ICON_SIZE } from '@/constants/layout'
 
-const VARIANTS = {
-  primary: {
-    container: 'bg-primary active:bg-primary-pressed',
-    tone: 'onPrimary',
-    iconColor: colors.surface.DEFAULT,
-  },
-  secondary: {
-    container: 'bg-primary-soft',
-    tone: 'onSoft',
-    iconColor: colors.primary.pressed,
-  },
+const PRIMARY_LOOK = {
+  container: 'bg-primary',
+  tone: 'onPrimary',
+  iconColor: colors.surface.DEFAULT,
 } as const
+
+const SECONDARY_LOOK = {
+  container: 'bg-primary-soft',
+  tone: 'onSoft',
+  iconColor: colors.primary.pressed,
+} as const
+
+const VARIANTS = { primary: PRIMARY_LOOK, secondary: SECONDARY_LOOK }
+
+// Semua variasi memakai `primary-pressed` saat ditekan, jadi teks dan ikon ikut putih agar terbaca.
+const PRESSED_LOOK = { ...PRIMARY_LOOK, container: 'bg-primary-pressed' } as const
 
 const SIZE_CLASSES = { default: 'min-h-button', large: 'min-h-button-large' }
 
@@ -31,7 +35,7 @@ type ButtonProps = {
 }
 
 /**
- * Menampilkan tombol utama atau kedua; mengecil sedikit saat ditekan.
+ * Menampilkan tombol utama atau kedua; berubah warna dan mengecil sedikit saat ditekan.
  *
  * @param props `label` teks, `icon` ikon Phosphor, `variant` warna, `size` tinggi
  *   (52 atau 72), `onPress` aksi (boleh kosong bila fiturnya belum ada).
@@ -44,18 +48,25 @@ export function Button({
   size = 'default',
   onPress,
 }: ButtonProps) {
-  const { container, tone, iconColor } = VARIANTS[variant]
+  /** Memilih warna tombol menurut status tekan. */
+  const getLook = (isPressed: boolean) => (isPressed ? PRESSED_LOOK : VARIANTS[variant])
 
   return (
-    <Pressable
+    <PressableScale
       accessibilityRole="button"
       onPress={onPress}
-      className={`flex-row items-center justify-center gap-2 rounded-full px-4 active:scale-pressed ${SIZE_CLASSES[size]} ${container}`}
+      getClassName={(isPressed) =>
+        `flex-row items-center justify-center gap-2 rounded-full px-4 ${SIZE_CLASSES[size]} ${getLook(isPressed).container}`
+      }
     >
-      <ButtonIcon size={ICON_SIZE.button} color={iconColor} />
-      <AppText variant="button" tone={tone}>
-        {label}
-      </AppText>
-    </Pressable>
+      {(isPressed) => (
+        <>
+          <ButtonIcon size={ICON_SIZE.button} color={getLook(isPressed).iconColor} />
+          <AppText variant="button" tone={getLook(isPressed).tone}>
+            {label}
+          </AppText>
+        </>
+      )}
+    </PressableScale>
   )
 }

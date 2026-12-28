@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 5 (service transaksi) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 6 (form tambah transaksi); task 53 harus selesai sebelumnya.
+Task 53 (tampilan menu) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 6 (form tambah transaksi). Sisa fase 1 satu task satu PR; mulai fase 2 per fase.
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -13,6 +13,14 @@ Task 5 (service transaksi) selesai dikerjakan, menunggu Bos cek dan merge. Berik
 - Belum selesai:
 - PR:
 -->
+### [2026-12-28] Task 53 — Mode terang dan tampilan menu (Mbot)
+- Dikerjakan: aplikasi selalu mode terang; lebar menu mengikuti label; gerak tekan 100 ms dan garis fokus tombol; "Scan nota" berubah warna saat ditekan.
+- File diubah: app.config.ts, package.json, package-lock.json, src/components/, src/constants/layout.ts, tailwind.config.js, __tests__/, docs/
+- Keputusan: `expo-system-ui` ditambahkan; "Scan nota" ditekan memakai `primary-pressed` dan teks putih (DESIGN tidak menyebut warna tombol kedua).
+- Hasil uji: `bash scripts/cek.sh` hijau (149 test, dua kali); build `assembleDebug` berhasil; di HP: tetap terang saat mode gelap, label utuh pada huruf 1,3, warna tekan "Scan nota" tampil.
+- Belum diverifikasi di HP: lebar 360 dp, garis fokus, "Kurangi animasi". Satu test button sempat gagal sekali saat komputer sibuk (QA S1).
+- Tinjauan (Miku, Owik): tidak ada temuan Wajib; latar gelap sheet menjadi task 58.
+
 ### [2026-12-28] Task 5 — Service transaksi (Mbot)
 - Dikerjakan: tambah, ubah, hapus, daftar, dan detail transaksi; aturan kategori dan biaya.
 - File diubah: src/services/transactions.ts, src/lib/range.ts, __tests__/services/, better-sqlite3-env.d.ts, docs/

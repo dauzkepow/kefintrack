@@ -29,7 +29,6 @@ module.exports = {
     },
     extend: {
       minHeight: { button: '52px', 'button-large': '72px' },
-      scale: { pressed: '0.97' },
     },
   },
 }
