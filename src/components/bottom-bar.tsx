@@ -68,7 +68,8 @@ function MenuButton({ label, icon: MenuIcon, isActive, onPress }: Omit<BottomBar
  */
 export function BottomBar({ items, addLabel, onPressAdd }: BottomBarProps) {
   const insets = useSafeAreaInsets()
-  const middle = Math.ceil(items.length / 2)
+  const middleIndex = Math.ceil(items.length / 2)
+  /** Membuat satu `MenuButton`; `key` dipisah karena bukan prop komponen. */
   const renderItem = ({ key, ...item }: BottomBarItem) => <MenuButton key={key} {...item} />
 
   return (
@@ -76,7 +77,7 @@ export function BottomBar({ items, addLabel, onPressAdd }: BottomBarProps) {
       className="flex-row items-center border-t border-surface-muted bg-surface"
       style={{ paddingBottom: insets.bottom }}
     >
-      <View className="flex-1 flex-row">{items.slice(0, middle).map(renderItem)}</View>
+      <View className="flex-1 flex-row">{items.slice(0, middleIndex).map(renderItem)}</View>
       <View className="w-16 items-center">
         <PressableScale
           accessibilityRole="button"
@@ -90,7 +91,7 @@ export function BottomBar({ items, addLabel, onPressAdd }: BottomBarProps) {
           {() => <PlusIcon size={ICON_SIZE.add} color={colors.surface.DEFAULT} />}
         </PressableScale>
       </View>
-      <View className="flex-1 flex-row">{items.slice(middle).map(renderItem)}</View>
+      <View className="flex-1 flex-row">{items.slice(middleIndex).map(renderItem)}</View>
     </View>
   )
 }

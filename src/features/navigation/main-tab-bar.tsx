@@ -23,33 +23,39 @@ const MENU_ITEMS = [
 ]
 
 /**
+ * Menangani ketukan satu menu: memberi tahu pendengar `tabPress`, lalu pindah rute.
+ * Efek samping: tidak pindah bila menu sudah aktif atau event dibatalkan.
+ *
+ * @param name nama rute menu yang diketuk.
+ * @param tabBar `state` dan `navigation` dari navigator tab.
+ */
+function pressTab(name: string, { state, navigation }: MainTabBarProps): void {
+  const route = state.routes.find((candidate) => candidate.name === name)
+  if (!route) return
+  const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true })
+  if (name !== state.routes[state.index]?.name && !event.defaultPrevented) navigation.navigate(name)
+}
+
+/**
  * Menampilkan menu bawah untuk navigator tab dan membuka sheet tombol +.
  * Efek samping: berpindah rute saat menu diketuk. Menu disembunyikan saat keyboard terbuka.
  *
  * @param props `state` dan `navigation` dari navigator tab.
  * @returns menu bawah beserta sheet, atau hanya sheet saat keyboard terbuka.
  */
-export function MainTabBar({ state, navigation }: MainTabBarProps) {
+export function MainTabBar(props: MainTabBarProps) {
   const [isAddOpen, setIsAddOpen] = useState(false)
+  /** Menutup sheet; identitasnya tetap agar penanggap usap tidak dibuat ulang. */
   const closeAdd = useCallback(() => setIsAddOpen(false), [])
   const isKeyboardVisible = useKeyboardVisible()
-  const activeName = state.routes[state.index]?.name
+  const activeName = props.state.routes[props.state.index]?.name
 
   const items = MENU_ITEMS.map(({ name, label, icon }) => ({
     key: name,
     label,
     icon,
     isActive: name === activeName,
-    onPress: () => {
-      const route = state.routes.find((candidate) => candidate.name === name)
-      if (!route) return
-      const event = navigation.emit({
-        type: 'tabPress',
-        target: route.key,
-        canPreventDefault: true,
-      })
-      if (name !== activeName && !event.defaultPrevented) navigation.navigate(name)
-    },
+    onPress: () => pressTab(name, props),
   }))
 
   return (
