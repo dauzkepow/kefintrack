@@ -78,7 +78,7 @@ Aturan untuk semua task:
   - Selesai bila: nilai awal sesuai F-01.2, nominal 0 ditolak, tersimpan memunculkan toast; ketuk "Simpan" dua kali tidak menyimpan dua kali
   - Belajar: state dan TextInput | ubah teks tombol Simpan lalu kembalikan
 
-- [ ] 7. [mobile] Daftar transaksi (F-01.1, F-01.8) — cek: transaksi task 6 tampil terkelompok per hari
+- [x] 7. [mobile] Daftar transaksi (F-01.1, F-01.8) — cek: transaksi task 6 tampil terkelompok per hari
   - File: `src/app/(tabs)/transaksi.tsx`, `src/features/transaksi/`
   - Langkah: L-05 dengan `useLiveQuery`; keadaan kosong, memuat, gagal
   - Selesai bila: kosong menampilkan "Belum ada transaksi" + "Tambah". Ekspor penyusun query dari `src/services/transactions.ts` untuk `useLiveQuery`

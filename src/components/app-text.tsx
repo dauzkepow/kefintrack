@@ -9,6 +9,8 @@ const VARIANT_CLASSES = {
   body: 'font-medium text-body',
   button: 'font-semibold text-body',
   caption: 'font-medium text-caption',
+  // Uang di baris daftar selalu tebal (DESIGN bagian 1).
+  money: 'font-bold text-body',
 }
 
 const TONE_CLASSES = {

@@ -30,10 +30,10 @@ const ICONS_BY_NAME: Record<string, Icon> = {
 /**
  * Memilih ikon kategori.
  *
- * @param category kategori tersimpan.
+ * @param category nama dan penanda sistem kategori.
  * @returns ikon kategori; kategori buatan sendiri memakai `Tag`.
  */
-export function getCategoryIcon({ name, systemKey }: Category): Icon {
+export function getCategoryIcon({ name, systemKey }: Pick<Category, 'name' | 'systemKey'>): Icon {
   if (systemKey) return SYSTEM_ICONS[systemKey]
   return ICONS_BY_NAME[name] ?? TagIcon
 }

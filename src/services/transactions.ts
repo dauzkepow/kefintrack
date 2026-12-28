@@ -3,16 +3,17 @@ import { and, between, desc, eq, getTableColumns } from 'drizzle-orm'
 
 import { categories, transactions } from '@/db/schema'
 import type { AppDatabase } from '@/db/types'
-import type { CategoryType } from '@/lib/category-types'
+import type { CategorySystemKey, CategoryType } from '@/lib/category-types'
 import { AppError } from '@/lib/errors'
 import type { Range } from '@/lib/range'
 import type { TransactionInput } from '@/lib/transaction-types'
 import { validateTransaction } from '@/lib/validate-transaction'
 import { runQuery } from '@/services/run-query'
 
-/** Satu transaksi tersimpan beserta nama kategorinya (`null` untuk pindah uang). */
+/** Satu transaksi tersimpan beserta nama dan penanda kategorinya (`null` untuk pindah uang). */
 export type TransactionWithCategory = typeof transactions.$inferSelect & {
   categoryName: string | null
+  categorySystemKey: CategorySystemKey | null
 }
 
 /**
@@ -138,7 +139,11 @@ export async function deleteTransaction(db: AppDatabase, id: number): Promise<vo
 function selectWithCategory(db: AppDatabase) {
   return (
     db
-      .select({ ...getTableColumns(transactions), categoryName: categories.name })
+      .select({
+        ...getTableColumns(transactions),
+        categoryName: categories.name,
+        categorySystemKey: categories.systemKey,
+      })
       .from(transactions)
       // Left join karena pindah uang tidak punya kategori tetapi tetap harus tampil.
       .leftJoin(categories, eq(transactions.categoryId, categories.id))
@@ -159,6 +164,25 @@ function assertValidRange({ from, to }: Range): void {
 }
 
 /**
+ * Menyusun query daftar transaksi, terbaru dulu. Diekspor agar layar bisa memantaunya
+ * lewat `useLiveQuery`.
+ *
+ * @param db database aplikasi.
+ * @param range rentang waktu inklusif; tanpa ini semua transaksi.
+ * @returns query yang belum dijalankan.
+ * @throws `AppError('RANGE_INVALID')`.
+ */
+export function selectTransactionList(db: AppDatabase, range?: Range) {
+  if (range) assertValidRange(range)
+  return (
+    selectWithCategory(db)
+      .where(range && between(transactions.occurredAt, range.from, range.to))
+      // `id` sebagai penentu urutan bila waktunya persis sama.
+      .orderBy(desc(transactions.occurredAt), desc(transactions.id))
+  )
+}
+
+/**
  * Mengambil daftar transaksi, terbaru dulu.
  *
  * @param db database aplikasi.
@@ -170,14 +194,7 @@ export async function listTransactions(
   db: AppDatabase,
   range?: Range,
 ): Promise<TransactionWithCategory[]> {
-  if (range) assertValidRange(range)
-  return runQuery('DB_READ_FAILED', () =>
-    selectWithCategory(db)
-      .where(range && between(transactions.occurredAt, range.from, range.to))
-      // `id` sebagai penentu urutan bila waktunya persis sama.
-      .orderBy(desc(transactions.occurredAt), desc(transactions.id))
-      .all(),
-  )
+  return runQuery('DB_READ_FAILED', () => selectTransactionList(db, range).all())
 }
 
 /**

@@ -27,6 +27,12 @@ export const ELEVATION = 6
 /** Lama getar halus setelah berhasil menyimpan, dalam milidetik. */
 export const HAPTIC_DURATION = 20
 
+/** Kerangka memuat baru tampil bila memuat lebih lama dari ini, dalam milidetik (DESIGN 6). */
+export const SKELETON_DELAY = 300
+
+/** Jumlah baris kerangka saat daftar transaksi dimuat. */
+export const SKELETON_ROW_COUNT = 5
+
 /** Lama toast tampil dalam milidetik. */
 export const TOAST_DURATION = 3000
 

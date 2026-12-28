@@ -46,6 +46,13 @@ export const FORM_TEXT = {
   keepEditing: 'Lanjut isi',
 } as const
 
+/** Teks daftar transaksi (DESIGN L-05 dan bagian 6). */
+export const TRANSACTION_LIST_TEXT = {
+  empty: 'Belum ada transaksi',
+  readFailed: 'Transaksi tidak bisa dibaca',
+  feeIncluded: 'termasuk biaya',
+} as const
+
 /** Nama jenis transaksi. */
 export const TYPE_TEXT: Record<TransactionType, string> = {
   expense: 'Pengeluaran',
