@@ -153,3 +153,11 @@ Fase 2 selesai di branch `task/12-fase2-dashboard`, menunggu Bos merge. Sisa: da
 - Hasil uji: dokumen saja; `cek.sh` aman (pemindai rahasia), belum ada kode untuk diuji.
 - Belum selesai: Bos cek asumsi B-1 sampai B-17 (PRD bagian 9b); kirim screenshot notifikasi Livin' asli sebelum F-05.
 - PR: https://github.com/dauzkepow/kefintrack/pull/1
+
+## Fase 3 (sementara) — task 17-19
+
+Branch `task/17-fase3-kunci`, belum di-push.
+
+- Task 17 (service PIN), 18 (layar buat PIN dan layar kunci), 19 (sidik jari/wajah): selesai dan di-commit. `bash scripts/cek.sh` terakhir: 663 test lulus, SEMUA AMAN.
+- Task 20 (ganti/lupa PIN): belum dikerjakan. Menunggu Bos: izin membaca kode (sempat ditolak), teks layar Lupa PIN, dan letak layarnya.
+- Belum: task 21, tinjauan Miku dan QA task 17-19, pembaruan API/ARCHITECTURE/DESIGN, cek di HP (Kefintrack Dev perlu build ulang karena ada modul native baru).
