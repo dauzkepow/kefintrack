@@ -29,6 +29,9 @@ const buildSheet = (isVisible: boolean, onClose: () => void) => (
   </SafeAreaProvider>
 )
 
+/** Mengambil konfigurasi PanResponder yang terakhir dibuat sheet. */
+const getSwipeConfig = (createSpy: jest.SpyInstance) => createSpy.mock.calls.at(-1)?.[0]
+
 /**
  * Melepas usapan lewat konfigurasi PanResponder yang terakhir dibuat sheet.
  * Callback dipanggil langsung karena test tidak bisa membuat riwayat sentuhan asli.
@@ -40,7 +43,7 @@ async function releaseSwipe(
   createSpy: jest.SpyInstance,
   gesture: { dy: number; vy: number },
 ): Promise<void> {
-  const [config] = createSpy.mock.calls.at(-1)
+  const config = getSwipeConfig(createSpy)
   await act(async () => config.onPanResponderRelease({}, { dx: 0, ...gesture }))
 }
 
@@ -72,6 +75,38 @@ describe('BottomSheet', () => {
 
     expect(onClose).not.toHaveBeenCalled()
   })
+
+  it.each([
+    ['ke bawah', { dx: 0, dy: 20 }, true],
+    ['ke bawah agak miring', { dx: -10, dy: 20 }, true],
+    ['yang terlalu pendek', { dx: 0, dy: 8 }, false],
+    ['yang lebih mendatar', { dx: 30, dy: 20 }, false],
+    ['ke atas', { dx: 0, dy: -20 }, false],
+  ])('mengambil alih usapan %s dengan benar', async (_label, gesture, isTaken) => {
+    const createSpy = jest.spyOn(PanResponder, 'create')
+    await render(buildSheet(true, jest.fn()))
+    const config = getSwipeConfig(createSpy)
+
+    expect(config.onMoveShouldSetPanResponderCapture({}, gesture)).toBe(isTaken)
+  })
+
+  it.each([
+    ['ke bawah', 30, 30],
+    ['ke atas', -30, 0],
+  ])(
+    'saat jari bergerak %s, geser sheet tidak naik di atas posisi buka',
+    async (_l, dy, offset) => {
+      const createSpy = jest.spyOn(PanResponder, 'create')
+      const setValueSpy = jest.spyOn(Animated.Value.prototype, 'setValue')
+      await render(buildSheet(true, jest.fn()))
+      const config = getSwipeConfig(createSpy)
+      setValueSpy.mockClear()
+
+      await act(async () => config.onPanResponderMove({}, { dx: 0, dy }))
+
+      expect(setValueSpy).toHaveBeenCalledWith(offset)
+    },
+  )
 
   it('menutup lewat tombol kembali Android', async () => {
     const onClose = jest.fn()
@@ -108,6 +143,14 @@ describe('BottomSheet', () => {
     await render(buildSheet(false, jest.fn()))
 
     expect(screen.queryByText('Isi sheet')).toBeNull()
+  })
+
+  it('mewarnai latar dengan token `scrim`', async () => {
+    await render(buildSheet(true, jest.fn()))
+
+    const backdrop = screen.getByRole('button', { name: 'Tutup' })
+
+    expect(backdrop.props.className.split(' ')).toContain('bg-scrim')
   })
 
   it('meminta tutup saat latar diketuk', async () => {

@@ -1,4 +1,6 @@
 /** Teks antarmuka (microcopy) dari DESIGN. */
+import type { ErrorCode } from '@/lib/errors'
+import type { Source, TransactionType } from '@/lib/transaction-types'
 
 /** Label menu bawah, dipakai juga sebagai judul layar. */
 export const MENU_TEXT = {
@@ -20,4 +22,96 @@ export const ADD_TEXT = {
 export const DATABASE_TEXT = {
   readFailed: 'Data tidak bisa dibaca',
   retry: 'Coba lagi',
+} as const
+
+/** Teks form transaksi (DESIGN L-07, bagian 7, dan wujud visualnya). */
+export const FORM_TEXT = {
+  addTitle: 'Tambah transaksi',
+  editTitle: 'Ubah transaksi',
+  back: 'Kembali',
+  amount: 'Nominal',
+  currencyPrefix: 'Rp',
+  category: 'Kategori',
+  note: 'Keterangan',
+  store: 'Toko',
+  dateTime: 'Tanggal dan jam',
+  addFee: 'Tambah biaya',
+  fee: 'Biaya',
+  save: 'Simpan',
+  saving: 'Menyimpan...',
+  saveFailed: 'Gagal menyimpan. Coba lagi.',
+  saved: 'Transaksi disimpan',
+  updated: 'Perubahan disimpan',
+  discardTitle: 'Buang isian?',
+  discard: 'Buang',
+  keepEditing: 'Lanjut isi',
+} as const
+
+/** Teks daftar transaksi (DESIGN L-05 dan bagian 6). */
+export const TRANSACTION_LIST_TEXT = {
+  empty: 'Belum ada transaksi',
+  readFailed: 'Transaksi tidak bisa dibaca',
+  feeIncluded: 'termasuk biaya',
+} as const
+
+/** Teks detail dan hapus transaksi (DESIGN L-08, bagian 6 dan 7; API.md bagian 2). */
+export const DETAIL_TEXT = {
+  title: 'Detail transaksi',
+  source: 'Sumber',
+  openFailed: 'Transaksi tidak bisa dibuka',
+  edit: 'Ubah',
+  delete: 'Hapus',
+  deleteTitle: 'Hapus transaksi ini?',
+  deletePhotoNotice: 'Foto notanya ikut terhapus.',
+  cancel: 'Batal',
+  deleteFailed: 'Gagal. Coba lagi.',
+  deleted: 'Transaksi dihapus',
+} as const
+
+/** Teks kelola kategori (DESIGN L-09, bagian 6 dan 7). */
+export const CATEGORY_TEXT = {
+  settingsGroup: 'Catatan',
+  title: 'Kelola kategori',
+  manage: 'Kelola',
+  add: 'Tambah kategori',
+  editTitle: 'Ubah kategori',
+  nameLabel: 'Nama kategori',
+  edit: 'Ubah',
+  delete: 'Hapus',
+  deleteTitle: (name: string) => `Hapus kategori ${name}?`,
+  deleteMessage: 'Transaksinya pindah ke Lainnya.',
+  cancel: 'Batal',
+  deleteFailed: 'Gagal. Coba lagi.',
+  saved: 'Kategori disimpan',
+  readFailed: 'Kategori tidak bisa dibaca',
+} as const
+
+/** Nama asal transaksi, mengikuti nama cara mencatatnya di DESIGN. */
+export const SOURCE_TEXT: Record<Source, string> = {
+  manual: 'Ketik',
+  scan: 'Scan nota',
+  notification: "Notifikasi Livin'",
+}
+
+/** Nama jenis transaksi. */
+export const TYPE_TEXT: Record<TransactionType, string> = {
+  expense: 'Pengeluaran',
+  income: 'Pemasukan',
+  transfer: 'Pindah uang',
+}
+
+/** Teks kesalahan isian menurut kode error (API.md bagian 2). */
+export const FIELD_ERROR_TEXT: Partial<Record<ErrorCode, string>> = {
+  AMOUNT_REQUIRED: 'Nominal wajib diisi',
+  DATE_IN_FUTURE: 'Tanggal tidak boleh lebih dari waktu sekarang',
+  CATEGORY_NAME_REQUIRED: 'Nama kategori wajib diisi',
+  CATEGORY_NAME_TAKEN: 'Nama ini sudah dipakai',
+}
+
+/** Kata dan singkatan untuk menulis tanggal (DESIGN bagian 2.5). */
+export const DATE_TEXT = {
+  today: 'Hari ini',
+  yesterday: 'Kemarin',
+  weekdays: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
+  months: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
 } as const

@@ -17,6 +17,12 @@ describe('token desain', () => {
     expect(colors.text).toEqual({ DEFAULT: '#141A2E', muted: '#525A70' })
   })
 
+  it('memakai warna `text` 40% untuk latar sheet', () => {
+    const alpha = Math.round(0.4 * 255).toString(16)
+
+    expect(colors.scrim).toBe(`${colors.text.DEFAULT}${alpha}`)
+  })
+
   it('tidak menyisakan warna bawaan Tailwind', () => {
     expect(tailwindConfig.theme?.colors).toEqual({ transparent: 'transparent', ...colors })
   })

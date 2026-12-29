@@ -4,6 +4,7 @@ import '@/global.css'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 
+import { ToastProvider } from '@/components/toast'
 import colors from '@/constants/colors'
 import { DatabaseGate } from '@/features/database/database-gate'
 
@@ -18,9 +19,12 @@ export default function RootLayout() {
     <>
       <StatusBar style="dark" />
       <DatabaseGate>
-        <Stack
-          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
-        />
+        {/* Di luar navigator agar toast tetap tampil setelah layar form ditutup. */}
+        <ToastProvider>
+          <Stack
+            screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}
+          />
+        </ToastProvider>
       </DatabaseGate>
     </>
   )

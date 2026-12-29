@@ -76,3 +76,15 @@ describe('Button', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 })
+
+it('menolak ketukan dan menampilkan teks kerja selama memuat', async () => {
+  const onPress = jest.fn()
+  await render(<Button label="Menyimpan..." isLoading onPress={onPress} />)
+  const button = screen.getByRole('button', { name: 'Menyimpan...' })
+
+  await fireEvent.press(button)
+
+  expect(onPress).not.toHaveBeenCalled()
+  expect(button).toBeDisabled()
+  expect(button).toBeBusy()
+})

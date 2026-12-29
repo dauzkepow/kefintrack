@@ -362,3 +362,164 @@ Wajib: tidak ada dari perilaku kode. Saran:
 | S3 | ringan | Fokuskan menu bawah dengan keyboard/D-pad | garis fokus seperti tombol | menu (`tab`) tidak memakai `PressableScale`, tanpa garis buatan |
 | S4 | ringan | Baca test | warna pressed tombol + dan lepas tekan dikunci test | tidak dites (dicoba manual: lepas tekan mengembalikan keadaan) |
 | S5 | ringan | Baca "Langkah" task 53 sebelum dicentang | token latar gelap sheet ada atau dipindah ke task tersendiri | belum ada; mudah terlewat |
+
+## Task 6, 7, 59 — Form tambah, daftar transaksi, migrasi AUTOINCREMENT (2026-12-28, Owik)
+
+### Yang dijalankan
+- `bash scripts/cek.sh`: `Test Suites: 23 passed, 23 total`, `Tests: 207 passed, 207 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Test percobaan sementara (sudah dihapus, `git status` bersih sesudahnya):
+  - migrasi 0000 lalu 0001 lewat `client.ts` dan migrator drizzle expo-sqlite asli di atas better-sqlite3, 10.000 baris berisi unicode, baris baru, nilai batas, dijalankan dua kali;
+  - form dengan navigator asli (`renderRouter`): kembali saat terisi, simpan, tautan langsung;
+  - ketukan ganda, tempel nominal, teks tak terlihat, pergantian hari.
+- Tidak dijalankan: apa pun di HP, adb, Metro, `expo-sqlite` asli, mode pesawat, keyboard, pemilih tanggal asli, huruf 1,3, pengukuran M-2. `babel.config.js`, `eslint.config.js`, dan komponen task 54 tidak diuji khusus di luar `cek.sh`.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.1 Simpan, muncul di daftar, total dashboard berubah | Lulus untuk simpan dan daftar (jest). Total dashboard belum bisa diuji (fase 2) |
+| F-01.2 Nilai awal form | Lulus (jest) |
+| F-01.3 Nominal kosong/0 ditolak | Lulus (jest; juga biaya tanpa nominal) |
+| F-01.4 Tanggal masa depan ditolak | Lulus (jest, pemilih ditiru) |
+| F-01.5 Pindah uang tidak masuk total, tampil di daftar | Lulus untuk tampil di daftar. Total belum bisa diuji |
+| F-01.6 Biaya dihitung pengeluaran | Lulus untuk simpan dan tampilan "termasuk biaya". Total belum bisa diuji |
+| F-01.7 Ubah dan hapus | Belum dikerjakan (task 8) |
+| F-01.8 Keadaan kosong + "Tambah" | Lulus (jest) |
+| F-01.9, F-01.10 Kelola kategori | Belum dikerjakan (task 9) |
+| F-01.11 Tanpa internet | Dari kode: tidak ada `fetch` di `src/`. Belum diuji di HP |
+| M-2 di bawah 10 detik | Belum diuji |
+| Task 6: "Simpan" dua kali tidak menyimpan dua kali; toast; "Buang isian?" | Lulus (jest, termasuk navigator asli) |
+| Task 7: kosong, memuat, gagal, "Coba lagi", ikut berubah | Lulus (jest; pendengar perubahan ditiru) |
+| Task 59: data lama utuh, id terhapus tidak dipakai ulang | Lulus (10.000 baris identik, index ada lagi, foreign key menyala, gagal di tengah dibatalkan) |
+
+DESIGN L-05/L-07: urutan dan teks sesuai. Belum ada dan memang milik task lain: chip "Kelola" (task 9), tombol "Export" (fase 7), spanduk antrean (fase 5). Komentar tersedia di fungsi dan komponen baru; tidak ada kode debug (`console.warn` berisi kode error saja).
+
+### Temuan
+Tidak ada temuan kritis pada kode.
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| W1 | sedang (proses) | sekarang, sebelum uji HP | `android/` (APK debug 14.50), `src/features/transaksi/date-time-field.tsx:2` | Muat bundel baru di development build lama | Aplikasi terbuka | Diperkirakan error modul native: APK dibuat sebelum task 6 (18.35), `autolinking.json` tidak memuat datetimepicker. Jalankan `npm run android` |
+| W2 | ringan (dokumen) | sekarang, sebelum PR | `docs/PROGRESS.md:4` | Baca "Status saat ini" | Task 6, 7, 52, 54, 57, 58, 59 tercatat | Masih "Task 53 ... Berikutnya: task 6" |
+| B1 | ringan | tunda (task 10) | `src/features/transaksi/transaction-list.tsx:60` | Daftar kosong, ketuk "Tambah" dua kali sangat cepat | Satu form | Di jest `router.push` 2 kali, jadi form bisa bertumpuk. Tombol "Ketik" (`add-options-sheet.tsx:26`) hanya dijaga sesudah render ulang. Belum dicoba di HP |
+| B2 | ringan | tunda | `src/features/transaksi/use-now.ts:11` | Biarkan aplikasi di depan melewati 00.00, catat transaksi | "Hari ini" | Judul "Sel, 29 Des 2026", dan hari sebelumnya masih "Hari ini" sampai aplikasi ke belakang lalu depan |
+| B3 | ringan | tunda | `src/lib/money.ts:43` | Tempel `1.500,50` atau `Rp1.500.000,00` ke Nominal | Ditolak atau sen dibuang | Menjadi 150050 dan 150000000 (100 kali lipat) |
+| B4 | ringan | tunda (= S7 task 5) | `src/features/transaksi/describe-transaction.ts:24` | Toko diisi hanya U+200B | Judul memakai keterangan atau kategori | Judul baris kosong |
+| B5 | ringan, dari kode | tunda, cek di HP | `src/features/transaksi/transaction-form.tsx:92` | Pilih jam masa depan, buka keyboard Keterangan, ketuk "Simpan" | Pesan terlihat | Hanya error nominal yang digulir; pesan tanggal ada di bawah isian dan bisa di luar pandangan |
+
+Catatan untuk task 9 (belum berdampak sekarang):
+- Ganti nama kategori tidak memperbarui daftar, karena `useLiveQuery` hanya memantau `transactions` (`use-transaction-list.ts:23`).
+- Kategori bawaan yang diganti nama kehilangan ikonnya, karena ikon dipilih dari nama (`category-icons.ts:20`).
+
+Saran test: simpan test form dengan navigator asli; test sekarang meniru `usePreventRemove` sehingga urutan "tersimpan lalu tutup tanpa dialog" tidak terkunci.
+
+## QA task 8-9 (dd8617e..c4ded12), 2026-12-29
+
+### Hasil uji
+- `bash scripts/cek.sh` sebelum test sementara QA dibuat: SEMUA AMAN, 28 suite, 294 test lulus, 4 pemeriksaan, 0 peringatan.
+- Test sementara `__tests__/zz_qa/qa.test.tsx`: 6 skenario dijalankan (test ini mencetak perilaku, bukan menegaskan). Belum dihapus karena izin `rm` ditolak.
+- Migrasi 0002 (better-sqlite3): gagal di tengah dibatalkan penuh (kolom `icon_key` tidak ada, versi tetap 2), ulang berhasil, transaksi utuh, foreign key menyala. Kategori bawaan yang sudah diganti nama tidak diberi ikon (jatuh ke Tag); tidak bisa terjadi di rilis lama karena ganti nama baru ada di task 9. Database baru dan upgrade: tercakup test proyek.
+- Hapus kategori terpakai, gagal di tengah: dibatalkan, transaksi tetap di kategori lama.
+- Tidak dijalankan: HP, adb, Metro, expo-sqlite asli, mode pesawat.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.7 Ubah, hapus dengan konfirmasi, daftar mengikuti | Lulus (jest). Total belum ada (fase 2) |
+| F-01.9 Tambah, ganti nama, hapus; transaksi pindah ke "Lainnya" | Lulus dengan temuan T1. "Lainnya" tidak bisa diganti nama (T5) |
+| F-01.10 Nama kosong atau sama ditolak | Lulus untuk kosong dan beda huruf besar; celah di T4 |
+| F-01.11 Tanpa internet | Belum diuji di HP |
+
+### Temuan
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| T1 | sedang | sekarang | `src/db/schema.ts:11`, `src/features/transaksi/category-picker.tsx:36-44` | Buat "Hobi". Di form pilih "Hobi", ketuk "Kelola", hapus "Hobi", tambah "Zakat", kembali, Simpan. Sama untuk form ubah | Pilihan kembali ke "Lainnya" | Id dipakai ulang (11 dan 11): "Zakat" terpilih sendiri dan transaksi tersimpan di "Zakat". Perbaikan: AUTOINCREMENT pada `categories.id` (seperti task 59) |
+| T2 | sedang, dari kode, belum diukur | boleh ditunda, sebelum task 16 | `src/services/categories.ts:128`, `src/features/transaksi/use-transaction-list.ts:24` | Hapus kategori yang dipakai ribuan transaksi saat daftar sudah pernah dibuka | Selesai cepat | expo-sqlite mengirim kejadian per baris (`sqlite3_update_hook`), jadi daftar penuh bisa dibaca ulang sebanyak baris yang dipindah; layar bisa macet |
+| T3 | ringan | boleh ditunda | `src/features/transaksi/category-picker.tsx:42` | Ubah transaksi, hapus kategorinya lewat "Kelola", kembali, tekan kembali tanpa mengubah apa pun | Keluar langsung | "Buang isian?" muncul (dirty = true) |
+| T4 | ringan | boleh ditunda | `src/lib/category-name.ts:69-73` | (a) Ada "Kafé", tambah "Kafe"+U+200B+U+0301. (b) Tambah "Bel"+U+0430+"nja" (a Kiril). (c) Nama hanya U+0301. (d) Nama "Kelola" | Ditolak | Semua diterima. (a) karena tidak dinormalkan lagi setelah karakter tak tampak dibuang. (d) menghasilkan dua chip "Kelola" |
+| T5 | ringan (keputusan) | sekarang, tanyakan Bos | `src/lib/category-types.ts:37` | L-09, lihat baris "Lainnya" | PRD matriks: ubah "ya", hanya hapus yang dikecualikan | Tidak ada tombol ubah; keputusan ini tidak tercatat di PROJECT.md |
+| T6 | ringan (proses) | sekarang | `docs/PROGRESS.md` | Cari task 8 dan 9 | Tercatat | Tidak ada catatan |
+
+Kecil, boleh ditunda: hitungan huruf nama kategori memakai UTF-16 (`category-name-dialog.tsx:70-71`), sedangkan validasi memakai titik kode, jadi satu emoji dihitung 2 di layar.
+
+Komentar tersedia di fungsi dan komponen baru pada diff yang dibaca; tidak ada `console.log` atau `debugger` di `src/`.
+
+## Langkah manual fase 1 (task 10, belum dijalankan di HP)
+
+- M1 (F-01.1): tambah transaksi 25000 lalu "Simpan". Muncul "Transaksi disimpan" dan barisnya ada di tab Transaksi, "Hari ini".
+- M2 (F-01.3): "Simpan" dengan nominal kosong. "Nominal wajib diisi" terlihat saat keyboard terbuka, juga dengan huruf diperbesar.
+- M3 (F-01.4): pilih jam 1 jam ke depan dengan keyboard terbuka, "Simpan". Keyboard tertutup, pesan tanggal terlihat, tidak ada transaksi baru.
+- M4 (F-01.10): di "Kelola kategori" tambah nama kosong, lalu ganti "Belanja" menjadi "tagihan". Pesan terlihat di atas keyboard, dialog tetap terbuka.
+- M5 (F-01.11): mode pesawat, tutup penuh, buka lagi; catat, ubah, hapus transaksi dan tambah kategori. Paling bersih diuji dengan APK task 11.
+- M6 (M-2): dari tombol tambah sampai "Transaksi disimpan" di bawah 10 detik.
+
+## QA task 62 dan test task 10 (4c25ddb..HEAD), 2026-12-29
+
+### Hasil uji
+- `bash scripts/cek.sh`: `Test Suites: 33 passed, 33 total`, `Tests: 330 passed, 330 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- `toAmountDigits` dijalankan langsung dengan script di luar repo (ditranspilasi dari `src/lib/money.ts`). Tidak ada test sementara di repo.
+- Ketuk ganda, pergantian hari, teks lebar nol, gulir error: diperiksa dari kode dan test proyek yang lulus, tanpa skenario tambahan.
+- Tidak dijalankan: HP, adb, Metro, expo-sqlite asli, keyboard asli, mode pesawat.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.3 Nominal kosong/0 ditolak | Lulus (jest) |
+| F-01.4 Tanggal masa depan ditolak | Lulus (jest). Pesan terlihat di layar belum diuji di HP (M3) |
+| F-01.11 Tanpa internet | Lulus di lapisan service (jest, `fetch`/XHR ditiru). Belum diuji di HP (M5) |
+| Task 62: tempel "1.500,50" tidak jadi 150050 | Lulus. Celah lain di N1 dan N2 |
+| Task 62: ketuk ganda satu form | Lulus (jest, navigator asli) |
+| Task 62: "Hari ini" berganti setelah tengah malam | Lulus (jest, timer tiruan) |
+| Task 62: toko lebar nol dianggap kosong | Lulus untuk simpan dan daftar. Data lama di detail: N5 |
+| Task 62: pesan jam masa depan terlihat saat keyboard terbuka | Belum diuji (syarat task: dicek di HP) |
+
+### Temuan
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| N1 | sedang | sekarang | `src/lib/money.ts:61` | Tempel `1,500`, `1,500.50`, atau `Rp1,500,000` ke Nominal, "Simpan" | Ditolak, atau dibaca benar | Isian `1,` dan tersimpan Rp1. Test `money.test.ts` baris `['1,500.50', 1]` mengunci perilaku ini |
+| N2 | sedang | sekarang | `src/lib/money.ts:83-87` | Tempel `Total 2 item Rp50.000`, `Rp50.000 12/12`, `Rp1500.50 (2x)`, atau `1500. 50` | Jumlah tidak pernah membesar | 250.000; 500.001.212; 1.500.502; 150.050 (angka terpisah digabung) |
+| N3 | ringan, dari script | tunda, cek keyboard di HP | `src/lib/money.ts:58-64` | (a) Isi 1500000, taruh kursor sesudah "1", ketik `,`. (b) Ketik `15.000` satu per satu | Ketikan ditolak, angka lama utuh | (a) jadi `1,`, angka sesudahnya hilang. (b) jadi `15,` (Rp15) |
+| N4 | ringan | tunda | `src/lib/money.ts:45-50` | Isian 1.500, blok semua, tempel `1.50` | 1 (sen dibuang) | 150, dikira hasil hapus |
+| N5 | ringan | tunda | `src/features/transaksi/describe-detail.ts:23-24` | Buka detail data lama yang tokonya hanya U+200B | Baris "Toko" tidak tampil | Dari kode: baris tampil kosong |
+| N6 | ringan | tunda | `src/lib/money.ts:80` | Tempel `25rb`, `1,5 juta`, `-5000` | Ditolak | 25; 1; 5000 |
+| N7 | ringan (proses) | sekarang, sebelum PR | `docs/PROGRESS.md:4` | Baca "Status saat ini" | Task terbaru tercatat | Masih "Task 53 ... Berikutnya: task 6" |
+
+Saran arah N1 dan N2 (bukan perbaikan): bila tempelan berisi lebih dari satu kelompok angka atau pemisah yang tidak cocok format Indonesia, pertahankan isi lama.
+
+## QA task 11: build APK harian (f04c70c..HEAD), 2026-12-29
+
+### Hasil uji
+- `bash scripts/cek.sh`: `Test Suites: 35 passed, 35 total`, `Tests: 386 passed, 386 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Dijalankan tambahan: `findManifestProblems`, `findSignerProblem`, dan `isInsideFolder` dengan masukan teks buatan.
+- **`tools/build-apk.js` tidak dijalankan.** Perintah uji (APK tiruan, keystore sekali pakai, prebuild/Gradle tiruan) ditolak izin. Path berspasi, keystore salah, kata sandi salah, pembersihan `dist/`, dan kegagalan di tengah build hanya ditinjau dari kode.
+- Tidak dijalankan juga: prebuild, build, apksigner, aapt, adb, HP. Format keluaran aapt/apksigner asli belum dicocokkan.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.11 Tanpa internet (APK harian) | Belum diuji (APK belum ada) |
+| Task 11: "Kefintrack" jalan tanpa komputer, keystore dicadangkan | Belum diuji |
+| S-01 tiga izin ditolak pemeriksaan | Lulus di jest. Belum dibuktikan pada APK |
+| S-02 kunci debug / identitas dev ditolak | Lulus di jest untuk fungsi pemeriksa. Belum pada APK |
+| S-03 `dataExtractionRules` | Lulus di jest (plugin dan pemeriksa). Belum pada APK |
+| Kata sandi tidak di argumen/log | Dari kode: tidak ada `--ks-pass` atau pembacaan sandi. Lihat Q3 |
+| APK ditolak tidak tertinggal di `dist/` | Dari kode: dihapus lewat `finally`. Pengecualian Q2 |
+
+### Temuan
+Tidak ada temuan kritis. Tidak ada perintah di DEPLOY.md yang menghapus data aplikasi harian (satu-satunya `adb uninstall` menunjuk `.dev`).
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| Q1 | sedang, dari kode | sekarang | `tools/build-apk.js:194-199,204-208`, `docs/DEPLOY.md` "Kembali ke development" | `npm run apk`, gagalkan sesudah prebuild (sandi salah), lalu `npm run android` tanpa prebuild | Diberi tahu bahwa `android/` sekarang production | Peringatan hanya muncul bila sukses. Build debug ber-id `id.kefintrack.app` bisa terpasang; bila APK harian belum ada di HP, data yang diisi di situ hanya bisa diganti APK asli lewat uninstall |
+| Q2 | ringan, dari kode | boleh ditunda | `tools/build-apk.js:177-198` | Ctrl+C atau tutup terminal saat pemeriksaan APK; atau biarkan file sisa lalu gagalkan build | `dist/belum-diperiksa.apk` tidak ada | `finally` tidak jalan saat proses dimatikan, dan file sisa tidak dihapus di awal |
+| Q3 | ringan, dugaan | sekarang (murah), uji di PowerShell | `tools/build-apk.js:171` | `npm run apk \| Tee-Object log.txt`, ketik sandi | Ditolak, atau sandi tetap tersembunyi | Hanya stdin yang dicek. Pada JDK 17, stdout yang dialihkan membuat Java tanpa console sehingga sandi diperkirakan tampil di layar |
+| Q4 | sedang (aturan test) | sekarang, atau Bos setuju menunda | `tools/build-apk.js` | Cari test untuk `findKeystore`, `main`, pembersihan `dist/` | Ada test | Tidak ada; hanya nama script di `package.json` yang dites |
+| Q5 | ringan, dari kode | boleh ditunda | `tools/build-apk.js:167-176` | Keystore bukan keystore, sandi/alias salah, atau dua kunci tanpa `KEFINTRACK_KEY_ALIAS` | Gagal cepat atau bisa ulang tanda tangan | Baru gagal sesudah build penuh; harus build ulang |
+| Q6 | ringan | sekarang (dokumen) | `docs/DEPLOY.md` "Memasang", "Smoke test" | Naikkan `VERSION_CODE`, gagalkan build, salin perintah pasang | Versi baru yang terpasang | Nama file tertulis `kefintrack-1.0.0-1.apk`; APK lama tetap ada di `dist/` dan bisa terpasang |
+| Q7 | ringan | sekarang (dokumen) | `docs/DEPLOY.md` "Latihan rollback" | Ikuti latihan (`VERSION_CODE` 2), lalu rilis dari main | Bisa dipasang | Tidak disuruh `git restore` atau menaikkan `VERSION_CODE` di main; main masih 1, ditolak `VERSION_DOWNGRADE` |
+| Q8 | ringan | boleh ditunda | `tools/apk-checks.js:47-60,88-101` | Beri `findManifestProblems` manifest ber-`networkSecurityConfig`, atau skema tambahan berupa referensi `=@0x...` | Ditolak | Lolos (dijalankan). Isi file aturan cadangan juga tidak diperiksa. Belum ada sumber nyata di proyek |
+
+Komentar tersedia di fungsi baru; tidak ada kode debug. Task antarmuka: tidak ada, DESIGN.md tidak berlaku.

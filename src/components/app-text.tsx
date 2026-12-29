@@ -5,9 +5,13 @@ import { MAX_FONT_SCALE } from '@/constants/layout'
 
 const VARIANT_CLASSES = {
   title: 'font-bold text-title',
+  subtitle: 'font-semibold text-subtitle',
+  amount: 'font-extrabold text-amount',
   body: 'font-medium text-body',
   button: 'font-semibold text-body',
   caption: 'font-medium text-caption',
+  // Uang di baris daftar selalu tebal (DESIGN bagian 1).
+  money: 'font-bold text-body',
 }
 
 const TONE_CLASSES = {
@@ -16,6 +20,8 @@ const TONE_CLASSES = {
   primary: 'text-primary',
   onPrimary: 'text-surface',
   onSoft: 'text-primary-pressed',
+  danger: 'text-danger',
+  success: 'text-success',
 }
 
 /** Prop AppText: prop Text ditambah pilihan gaya token. */

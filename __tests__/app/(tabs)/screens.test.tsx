@@ -1,4 +1,4 @@
-/** Test layar menu: tiap layar hanya menampilkan judulnya. */
+/** Test layar menu: tiap layar menampilkan judulnya. */
 import { render, screen } from '@testing-library/react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
@@ -6,6 +6,9 @@ import HomeScreen from '@/app/(tabs)/index'
 import SettingsScreen from '@/app/(tabs)/pengaturan'
 import AskScreen from '@/app/(tabs)/tanya'
 import TransactionsScreen from '@/app/(tabs)/transaksi'
+
+// Isi daftar transaksi dites terpisah; di sini database tidak dibuka.
+jest.mock('@/features/transaksi/transaction-list', () => ({ TransactionList: () => null }))
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 360, height: 800 },

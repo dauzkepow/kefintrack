@@ -8,6 +8,7 @@ import {
   StyleSheet,
   useWindowDimensions,
   View,
+  type GestureResponderHandlers,
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -29,6 +30,20 @@ type BottomSheetProps = {
   isVisible: boolean
   onClose: () => void
   closeLabel: string
+  children: ReactNode
+}
+
+/** Prop SheetBackdrop: kemajuan gerak, label pembaca layar, dan permintaan tutup. */
+type SheetBackdropProps = {
+  progress: Animated.Value
+  closeLabel: string
+  onPress: () => void
+}
+
+/** Prop SheetPanel: geser vertikal, penanggap usap, dan isi. */
+type SheetPanelProps = {
+  translateY: Animated.AnimatedAddition<number>
+  panHandlers: GestureResponderHandlers
   children: ReactNode
 }
 
@@ -92,6 +107,52 @@ function useSheetAnimation(isVisible: boolean, isMotionReduced: boolean) {
 }
 
 /**
+ * Latar gelap di balik sheet; memudar mengikuti gerak sheet dan menutup saat diketuk.
+ *
+ * @param props `progress` 0..1; `closeLabel` label pembaca layar; `onPress` permintaan menutup.
+ * @returns lapisan selebar layar.
+ */
+function SheetBackdrop({ progress, closeLabel, onPress }: SheetBackdropProps) {
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={closeLabel}
+        onPress={onPress}
+        className="flex-1 bg-scrim"
+      />
+    </Animated.View>
+  )
+}
+
+/**
+ * Panel yang menempel di bawah layar dan bisa diusap ke bawah.
+ *
+ * @param props `translateY` geser vertikal; `panHandlers` penanggap usap; `children` isi.
+ * @returns panel; ketukan di luar panel diteruskan ke latar.
+ */
+function SheetPanel({ translateY, panHandlers, children }: SheetPanelProps) {
+  const insets = useSafeAreaInsets()
+
+  return (
+    <View className="flex-1 justify-end" pointerEvents="box-none">
+      <Animated.View
+        accessibilityViewIsModal
+        style={{ transform: [{ translateY }] }}
+        {...panHandlers}
+      >
+        <View
+          className="gap-4 rounded-t-3xl bg-surface px-4 pt-6"
+          style={{ paddingBottom: insets.bottom + BOTTOM_GAP, elevation: ELEVATION }}
+        >
+          {children}
+        </View>
+      </Animated.View>
+    </View>
+  )
+}
+
+/**
  * Menampilkan panel dari bawah di atas latar gelap.
  *
  * @param props `isVisible` terbuka atau tidak; `onClose` permintaan menutup;
@@ -99,7 +160,6 @@ function useSheetAnimation(isVisible: boolean, isMotionReduced: boolean) {
  * @returns Modal berisi sheet, atau `null` bila tertutup.
  */
 export function BottomSheet({ isVisible, onClose, closeLabel, children }: BottomSheetProps) {
-  const insets = useSafeAreaInsets()
   const { height } = useWindowDimensions()
   const isMotionReduced = useReduceMotion()
   const { isRendered, progress, drag } = useSheetAnimation(isVisible, isMotionReduced)
@@ -120,28 +180,10 @@ export function BottomSheet({ isVisible, onClose, closeLabel, children }: Bottom
       animationType="none"
       onRequestClose={onClose}
     >
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={closeLabel}
-          onPress={onClose}
-          className="flex-1 bg-text/40"
-        />
-      </Animated.View>
-      <View className="flex-1 justify-end" pointerEvents="box-none">
-        <Animated.View
-          accessibilityViewIsModal
-          style={{ transform: [{ translateY: Animated.add(slide, drag) }] }}
-          {...swipeResponder.panHandlers}
-        >
-          <View
-            className="gap-4 rounded-t-3xl bg-surface px-4 pt-6"
-            style={{ paddingBottom: insets.bottom + BOTTOM_GAP, elevation: ELEVATION }}
-          >
-            {children}
-          </View>
-        </Animated.View>
-      </View>
+      <SheetBackdrop progress={progress} closeLabel={closeLabel} onPress={onClose} />
+      <SheetPanel translateY={Animated.add(slide, drag)} panHandlers={swipeResponder.panHandlers}>
+        {children}
+      </SheetPanel>
     </Modal>
   )
 }

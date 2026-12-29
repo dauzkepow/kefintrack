@@ -42,6 +42,7 @@ Nama token berdasarkan **fungsi**, supaya mode gelap nanti cukup mengganti nilai
 | `bg` | `#F5F7FC` | latar layar (netral 1) | |
 | `surface` | `#FFFFFF` | kartu, sheet, menu bawah (netral 0) | |
 | `surface-muted` | `#EBEEF6` | chip tidak aktif, garis pemisah (netral 2) | |
+| `scrim` | `#141A2E` 40% (warna `text`) | latar gelap di balik sheet | bukan untuk teks |
 | `disabled` | `#C5CBDA` | latar tombol nonaktif (netral 3) | teks `text-muted` 4,23 (nonaktif dikecualikan WCAG) |
 | `border` | `#7A8299` | garis tepi isian, ikon menu tidak aktif (netral 4) | 3,83 di putih (lolos untuk non-teks). Jangan untuk teks |
 | `text-muted` | `#525A70` | teks pendukung (netral 5) | 6,87 di putih; 5,92 di `surface-muted` |

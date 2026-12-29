@@ -7,6 +7,14 @@ import type { ExpoConfig } from 'expo/config'
 const PRODUCTION_VARIANT = 'production'
 const APPLICATION_ID = 'id.kefintrack.app'
 const APP_DISPLAY_NAME = 'Kefintrack'
+// Naikkan setiap APK baru untuk HP: Android menolak memasang nomor yang lebih kecil (DEPLOY.md).
+const VERSION_CODE = 1
+// Tidak dipakai aplikasi (SECURITY S-01). Varian uji tetap memilikinya untuk menu dev.
+const UNUSED_PRODUCTION_PERMISSIONS = [
+  'android.permission.SYSTEM_ALERT_WINDOW',
+  'android.permission.READ_EXTERNAL_STORAGE',
+  'android.permission.WRITE_EXTERNAL_STORAGE',
+]
 // Font dibundel ke APK supaya jalan offline; nama file menjadi nama font di Android.
 const FONT_FILES = ['500Medium', '600SemiBold', '700Bold', '800ExtraBold'].map(
   (weight) => `./assets/fonts/PlusJakartaSans_${weight}.ttf`,
@@ -41,9 +49,13 @@ export function createConfig(variant: string | undefined): ExpoConfig {
       // Data keuangan tidak boleh tersalin otomatis ke cadangan Google (ARCHITECTURE bagian 5).
       allowBackup: false,
       predictiveBackGestureEnabled: false,
+      versionCode: VERSION_CODE,
+      blockedPermissions: isProduction ? UNUSED_PRODUCTION_PERMISSIONS : [],
     },
     plugins: [
       'expo-router',
+      // Melarang cadangan awan dan salinan saat pindah HP di Android 12+ (SECURITY S-03).
+      './plugins/with-data-extraction-rules',
       ['expo-font', { fonts: FONT_FILES }],
       // Skema bawaan `exp+kefintrack` sama di kedua varian, jadi hanya varian uji yang memakainya.
       ['expo-dev-client', { addGeneratedScheme: !isProduction }],

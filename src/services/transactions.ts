@@ -3,32 +3,18 @@ import { and, between, desc, eq, getTableColumns } from 'drizzle-orm'
 
 import { categories, transactions } from '@/db/schema'
 import type { AppDatabase } from '@/db/types'
-import type { CategoryType } from '@/lib/category-types'
-import { AppError, type ErrorCode } from '@/lib/errors'
+import type { CategoryIconKey, CategorySystemKey, CategoryType } from '@/lib/category-types'
+import { AppError } from '@/lib/errors'
 import type { Range } from '@/lib/range'
 import type { TransactionInput } from '@/lib/transaction-types'
 import { validateTransaction } from '@/lib/validate-transaction'
+import { runQuery } from '@/services/run-query'
 
-/** Satu transaksi tersimpan beserta nama kategorinya (`null` untuk pindah uang). */
+/** Satu transaksi tersimpan beserta nama, penanda, dan ikon kategorinya (`null` untuk pindah uang). */
 export type TransactionWithCategory = typeof transactions.$inferSelect & {
   categoryName: string | null
-}
-
-/**
- * Menjalankan operasi database dan menyeragamkan errornya.
- *
- * @param failureCode kode untuk error selain `AppError`.
- * @param operation operasi database sinkron.
- * @returns hasil `operation`.
- * @throws `AppError` dari `operation` apa adanya, atau `AppError(failureCode)`.
- */
-function runQuery<Result>(failureCode: ErrorCode, operation: () => Result): Result {
-  try {
-    return operation()
-  } catch (error) {
-    if (error instanceof AppError) throw error
-    throw new AppError(failureCode)
-  }
+  categorySystemKey: CategorySystemKey | null
+  categoryIconKey: CategoryIconKey | null
 }
 
 /**
@@ -38,9 +24,14 @@ function runQuery<Result>(failureCode: ErrorCode, operation: () => Result): Resu
  * @param type jenis kategori, sama dengan jenis transaksi.
  * @param categoryId pilihan pengguna, bila ada.
  * @returns id kategori yang ada dan sejenis.
- * @throws `AppError('UNKNOWN')` bila tidak ada kategori yang cocok.
+ * @throws `AppError('UNKNOWN')` bila pilihan bukan bilangan bulat atau tidak ada yang cocok.
  */
 function resolveCategoryId(db: AppDatabase, type: CategoryType, categoryId?: number): number {
+  // SQLite mengubah teks '2' menjadi angka 2, jadi bentuk data dari luar (Gemini, antrean)
+  // harus diperiksa di sini.
+  if (categoryId !== undefined && !Number.isInteger(categoryId)) {
+    throw new AppError('UNKNOWN', 'categoryId')
+  }
   // Jenis ikut disaring agar pengeluaran tidak tersimpan di kategori pemasukan, yang akan
   // membuat rincian kategori tidak cocok dengan total.
   const wanted =
@@ -149,10 +140,47 @@ export async function deleteTransaction(db: AppDatabase, id: number): Promise<vo
 function selectWithCategory(db: AppDatabase) {
   return (
     db
-      .select({ ...getTableColumns(transactions), categoryName: categories.name })
+      .select({
+        ...getTableColumns(transactions),
+        categoryName: categories.name,
+        categorySystemKey: categories.systemKey,
+        categoryIconKey: categories.iconKey,
+      })
       .from(transactions)
       // Left join karena pindah uang tidak punya kategori tetapi tetap harus tampil.
       .leftJoin(categories, eq(transactions.categoryId, categories.id))
+  )
+}
+
+/**
+ * Menolak rentang terbalik atau tidak berupa angka, agar kesalahan pemanggil tidak terbaca
+ * sebagai "tidak ada transaksi".
+ *
+ * @param range rentang inklusif; `from` sama dengan `to` sah.
+ * @returns tanpa nilai.
+ * @throws `AppError('RANGE_INVALID')`.
+ */
+function assertValidRange({ from, to }: Range): void {
+  // Ditulis sebagai negasi agar `NaN`, yang selalu gagal dibandingkan, ikut tertolak.
+  if (!(from <= to)) throw new AppError('RANGE_INVALID')
+}
+
+/**
+ * Menyusun query daftar transaksi, terbaru dulu. Diekspor agar layar bisa memantaunya
+ * lewat `useLiveQuery`.
+ *
+ * @param db database aplikasi.
+ * @param range rentang waktu inklusif; tanpa ini semua transaksi.
+ * @returns query yang belum dijalankan.
+ * @throws `AppError('RANGE_INVALID')`.
+ */
+export function selectTransactionList(db: AppDatabase, range?: Range) {
+  if (range) assertValidRange(range)
+  return (
+    selectWithCategory(db)
+      .where(range && between(transactions.occurredAt, range.from, range.to))
+      // `id` sebagai penentu urutan bila waktunya persis sama.
+      .orderBy(desc(transactions.occurredAt), desc(transactions.id))
   )
 }
 
@@ -162,19 +190,25 @@ function selectWithCategory(db: AppDatabase) {
  * @param db database aplikasi.
  * @param range rentang waktu inklusif; tanpa ini semua transaksi.
  * @returns daftar transaksi dengan nama kategori.
- * @throws `AppError('DB_READ_FAILED')`.
+ * @throws `AppError('RANGE_INVALID')` atau `AppError('DB_READ_FAILED')`.
  */
 export async function listTransactions(
   db: AppDatabase,
   range?: Range,
 ): Promise<TransactionWithCategory[]> {
-  return runQuery('DB_READ_FAILED', () =>
-    selectWithCategory(db)
-      .where(range && between(transactions.occurredAt, range.from, range.to))
-      // `id` sebagai penentu urutan bila waktunya persis sama.
-      .orderBy(desc(transactions.occurredAt), desc(transactions.id))
-      .all(),
-  )
+  return runQuery('DB_READ_FAILED', () => selectTransactionList(db, range).all())
+}
+
+/**
+ * Menyusun query satu transaksi. Diekspor agar layar detail bisa memantaunya lewat
+ * `useLiveQuery`.
+ *
+ * @param db database aplikasi.
+ * @param id transaksi yang dicari.
+ * @returns query yang belum dijalankan.
+ */
+export function selectTransaction(db: AppDatabase, id: number) {
+  return selectWithCategory(db).where(eq(transactions.id, id))
 }
 
 /**
@@ -189,8 +223,5 @@ export async function getTransaction(
   db: AppDatabase,
   id: number,
 ): Promise<TransactionWithCategory | null> {
-  return runQuery(
-    'DB_READ_FAILED',
-    () => selectWithCategory(db).where(eq(transactions.id, id)).get() ?? null,
-  )
+  return runQuery('DB_READ_FAILED', () => selectTransaction(db, id).get() ?? null)
 }

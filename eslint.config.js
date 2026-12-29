@@ -10,8 +10,11 @@ const SOURCE_EXTENSIONS = '*.{js,jsx,ts,tsx}'
 const HEX_COLOR = '/#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\\b/'
 const HEX_MESSAGE = 'Kode warna hex hanya boleh ada di src/constants/colors.js.'
 
+const FETCH_MESSAGE = 'fetch hanya boleh dipakai di src/services/.'
+
+// `..` dicari di posisi mana pun: `@/lib/../services` juga bisa menembus aturan lapisan.
 const PARENT_IMPORT = {
-  regex: '^(\\./)?\\.\\.(/|$)',
+  regex: '(^|/)\\.\\.(/|$)',
   message: 'Impor antar folder memakai alias "@/...", bukan "../".',
 }
 
@@ -58,9 +61,11 @@ const layerConfig = (
       { paths: [...forbidModules(modules), ...paths], patterns: [PARENT_IMPORT, ...patterns] },
     ],
     ...(isFetchForbidden && {
-      'no-restricted-globals': [
+      'no-restricted-globals': ['error', { name: 'fetch', message: FETCH_MESSAGE }],
+      // `no-restricted-globals` tidak melihat akses lewat properti `globalThis`.
+      'no-restricted-properties': [
         'error',
-        { name: 'fetch', message: 'fetch hanya boleh dipakai di src/services/.' },
+        { object: 'globalThis', property: 'fetch', message: FETCH_MESSAGE },
       ],
     }),
   },
@@ -114,6 +119,9 @@ module.exports = defineConfig([
   ]),
   expoConfig,
   {
+    // Komentar konfigurasi ESLint di dalam file diabaikan (dan dilaporkan), supaya aturan tidak
+    // bisa dimatikan diam-diam. Pengecualian yang sah ditulis di sini agar terlihat saat tinjauan.
+    linterOptions: { noInlineConfig: true },
     rules: {
       'no-console': ['error', { allow: ['warn', 'error'] }],
       'no-empty': 'error',
@@ -141,7 +149,7 @@ module.exports = defineConfig([
     patterns: [
       DRIZZLE_EXCEPT_LIVE_QUERY,
       EXPO_SQLITE_SUBPATH,
-      forbidLayers(['services', 'features', 'db']),
+      forbidLayers(['app', 'services', 'features', 'db']),
     ],
     isFetchForbidden: true,
   }),

@@ -1,10 +1,17 @@
 # Progres
 
 ## Status saat ini
-Task 53 (tampilan menu) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 6 (form tambah transaksi). Sisa fase 1 satu task satu PR; mulai fase 2 per fase.
+Fase 1 selesai dikodekan di branch `task/fase1-catat-manual`, menunggu Bos cek dan merge. Belum selesai: uji di HP (task 60, 62, langkah manual di QA.md) dan APK harian (task 11, menunggu keystore Bos). Berikutnya: fase 2, satu branch dan satu PR per fase.
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
+### [2026-12-29] Task 11 (sebagian) — Persiapan APK harian (Kiki)
+- Dikerjakan: tiga izin diblokir di varian production (S-01); `npm run apk` membangun, menandatangani, dan memeriksa APK (S-02); langkah keystore, pemasangan, dan rollback di DEPLOY.md.
+- File diubah: app.config.ts, package.json, tools/, __tests__/, docs/DEPLOY.md, docs/PROJECT.md
+- Keputusan: script build diletakkan di `tools/`; S-03 menunggu keputusan Bos.
+- Hasil uji: `bash scripts/cek.sh` hijau (376 test); prebuild production dan manifest release gabungan hanya meminta INTERNET, VIBRATE, dan izin internal aplikasi.
+- Belum selesai: keystore (Bos), APK bertanda tangan, pemasangan di HP, uji rollback. Jalur tanda tangan di script belum pernah dijalankan.
+
 ### [tanggal] Task <nomor> — <nama> (<agent>)
 - Dikerjakan:
 - File diubah:
@@ -13,6 +20,27 @@ Task 53 (tampilan menu) selesai dikerjakan, menunggu Bos cek dan merge. Berikutn
 - Belum selesai:
 - PR:
 -->
+### [2026-12-29] Fase 1 — task 52, 54, 57-59, 6-10, 62, 11 (Mbot, Kiki)
+- Dikerjakan: aturan lint lapisan (52); rapikan komponen (54, 58); test service (57); id transaksi dan kategori tidak dipakai ulang (59 dan temuan QA); form tambah (6); daftar (7); detail, ubah, hapus (8); kelola kategori (9); temuan QA isian dan daftar (62); test kasus tidak normal (10); persiapan APK harian dan penutupan salinan data (11).
+- File diubah: src/, drizzle/ (migrasi 0001-0003), __tests__/, tools/, plugins/, app.config.ts, package.json, docs/
+- Keputusan: lihat "Keputusan penting" di docs/PROJECT.md.
+- Hasil uji: `bash scripts/cek.sh` hijau, 404 test lulus. Belum dicoba di HP.
+- Belum selesai: task 60, cek HP task 62, APK bertanda tangan (task 11), task 61 dan 63-67.
+
+### [2026-12-29] Task 11 — Perbaikan temuan tinjauan (Kiki)
+- Dikerjakan: batas keluaran alat jadi konstanta; `android/` production dihapus di akhir `npm run apk` (Q1); sisa `dist/belum-diperiksa.apk` dihapus di awal (Q2); stdout/stderr bukan terminal ditolak (Q3); test perilaku script (Q4); perintah DEPLOY.md (Q6, Q7).
+- File diubah: tools/build-apk.js, __tests__/tools/build-apk.test.ts, docs/DEPLOY.md, docs/PROGRESS.md
+- Keputusan: `android/` dihapus, bukan hanya diperingatkan.
+- Hasil uji: `bash scripts/cek.sh` hijau.
+- Belum selesai: Q5 dan Q8 ditunda; script belum pernah dijalankan dengan build dan apksigner asli.
+
+### [2026-12-29] Task 11 (sebagian) — Menutup salinan data saat pindah HP, S-03 (Kiki)
+- Dikerjakan: config plugin `dataExtractionRules` (cadangan awan dan transfer antar-HP, semua domain); pemeriksaan atribut di `npm run apk`.
+- File diubah: plugins/, app.config.ts, tools/apk-checks.js, __tests__/, docs/
+- Keputusan: data tidak ikut pindah HP; di HP baru dipulihkan dari Drive, fase 6 (Bos).
+- Hasil uji: `bash scripts/cek.sh` hijau (386 test); prebuild production dan resource release diverifikasi tanpa keystore.
+- Belum selesai: APK bertanda tangan, pemasangan, uji pindah data di HP.
+
 ### [2026-12-28] Task 53 — Mode terang dan tampilan menu (Mbot)
 - Dikerjakan: aplikasi selalu mode terang; lebar menu mengikuti label; gerak tekan 100 ms dan garis fokus tombol; "Scan nota" berubah warna saat ditekan.
 - File diubah: app.config.ts, package.json, package-lock.json, src/components/, src/constants/layout.ts, tailwind.config.js, __tests__/, docs/

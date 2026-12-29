@@ -11,11 +11,11 @@ export function useKeyboardVisible(): boolean {
   const [isVisible, setIsVisible] = useState(false)
 
   useEffect(() => {
-    const shown = Keyboard.addListener('keyboardDidShow', () => setIsVisible(true))
-    const hidden = Keyboard.addListener('keyboardDidHide', () => setIsVisible(false))
+    const showSubscription = Keyboard.addListener('keyboardDidShow', () => setIsVisible(true))
+    const hideSubscription = Keyboard.addListener('keyboardDidHide', () => setIsVisible(false))
     return () => {
-      shown.remove()
-      hidden.remove()
+      showSubscription.remove()
+      hideSubscription.remove()
     }
   }, [])
 

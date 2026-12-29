@@ -18,7 +18,7 @@ Diisi saat awal proyek (Loly menanyakan, Mika melengkapi setelah arsitektur dise
 ## Struktur folder
 Proyek Node di root repo (supaya `scripts/cek.sh` mendeteksi). Aturan lapisan di ARCHITECTURE bagian 3.
 - `src/app/` layar, `src/components/`, `src/features/`, `src/services/`, `src/db/`, `src/lib/`, `src/constants/`
-- `__tests__/` test, `drizzle/` migrasi, `modules/livin-listener/` modul Kotlin, `assets/`
+- `__tests__/` test, `drizzle/` migrasi, `modules/livin-listener/` modul Kotlin, `assets/`, `tools/` script build
 - `android/` dibuat otomatis, tidak di-commit
 
 ## Perintah
@@ -28,7 +28,7 @@ Berlaku setelah task 0 dan 1 (belum ada kode).
 - Test: `npm test`
 - Lint: `npm run lint`
 - Build: `npm run build` (cek tipe TypeScript, dipakai `cek.sh`)
-- APK harian: `npm run apk`, lalu tanda tangani dengan `apksigner` (langkah di `docs/DEPLOY.md`, dibuat di task 11)
+- APK harian: `npm run apk` di PowerShell, membangun, menandatangani, dan memeriksa (perlu keystore Bos; langkah di `docs/DEPLOY.md`)
 - Migrasi database: `npx drizzle-kit generate`
 
 > `scripts/cek.sh` mendeteksi otomatis Laravel/CI3 (PHP), Node/React, Flutter, dan Go.
@@ -40,6 +40,11 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-29] Data tidak ikut tersalin ke cadangan awan atau saat pindah HP; di HP baru data diambil dari backup Google Drive, fase 6 (Bos)
+- [2026-12-28] Paket `@react-native-community/datetimepicker` untuk pemilih tanggal bawaan Android (task 6, disetujui bila di-merge)
+- [2026-12-28] Id transaksi yang dihapus tidak dipakai ulang (`AUTOINCREMENT`, task 59) (Bos)
+- [2026-12-28] Komentar `eslint-disable` diabaikan (`noInlineConfig`); pengecualian lint hanya lewat `eslint.config.js` (task 52, disetujui bila di-merge)
+- [2026-12-28] Sisa fase 1 (task 6-11, 52, 54, 57, 58) dikerjakan langsung dalam satu branch dan PR, satu commit per task, tinjauan Miku dan Owik per kelompok (Bos)
 - [2026-12-28] Fase 1 tetap satu task satu PR; mulai fase 2 satu fase dikerjakan dalam satu branch dan PR, CLAUDE.md disesuaikan saat fase 2 dimulai (Bos)
 - [2026-12-28] Paket `expo-system-ui` ditambahkan agar aplikasi selalu mode terang di Android (task 53, disetujui bila di-merge)
 - [2026-12-28] Data transaksi divalidasi di aplikasi saja, tanpa `CHECK` di database; semua penyimpanan lewat service (Bos)

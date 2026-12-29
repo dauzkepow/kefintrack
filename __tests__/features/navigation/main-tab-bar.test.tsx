@@ -1,5 +1,5 @@
 /** Test menu bawah: urutan, menu aktif, pindah rute, tombol +, dan keyboard terbuka. */
-import { act, fireEvent, render, screen } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
 import { Keyboard } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
@@ -82,6 +82,17 @@ describe('MainTabBar', () => {
 
     expect(screen.getByText('Ketik')).toBeOnTheScreen()
     expect(screen.getByText('Scan nota')).toBeOnTheScreen()
+  })
+
+  // Selidikan "kembali sesaat setelah +": di sisi JS, Modal harus ada begitu ketukan selesai.
+  it('sheet bisa ditutup dengan tombol kembali segera setelah + diketuk', async () => {
+    await renderTabBar()
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Tambah' }))
+    const [modal] = screen.container.queryAll((node) => node.type === 'Modal')
+    await fireEvent(modal, 'requestClose')
+
+    await waitFor(() => expect(screen.queryByText('Ketik')).toBeNull())
   })
 
   it('menyembunyikan menu selama keyboard terbuka', async () => {

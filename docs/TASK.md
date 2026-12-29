@@ -72,31 +72,32 @@ Aturan untuk semua task:
   - Selesai bila: test CRUD di SQLite memori lulus. `getDatabase()` dipanggil di dalam fungsi, bukan di tingkat modul (juga di task 7)
   - Belajar: query Drizzle | tambah test simpan satu pemasukan
 
-- [ ] 6. [mobile] Form tambah transaksi (F-01.1, F-01.2, F-01.3, F-01.4, F-01.5, F-01.6, M-2) — cek: simpan pengeluaran di bawah 10 detik
+- [x] 6. [mobile] Form tambah transaksi (F-01.1, F-01.2, F-01.3, F-01.4, F-01.5, F-01.6, M-2) — cek: simpan pengeluaran di bawah 10 detik
   - File: `src/app/transaksi-form.tsx`, `src/features/transaksi/`, `src/components/`
   - Langkah: L-07 lengkap dengan pesan error dan "Buang isian?"
   - Selesai bila: nilai awal sesuai F-01.2, nominal 0 ditolak, tersimpan memunculkan toast; ketuk "Simpan" dua kali tidak menyimpan dua kali
   - Belajar: state dan TextInput | ubah teks tombol Simpan lalu kembalikan
 
-- [ ] 7. [mobile] Daftar transaksi (F-01.1, F-01.8) — cek: transaksi task 6 tampil terkelompok per hari
+- [x] 7. [mobile] Daftar transaksi (F-01.1, F-01.8) — cek: transaksi task 6 tampil terkelompok per hari
   - File: `src/app/(tabs)/transaksi.tsx`, `src/features/transaksi/`
   - Langkah: L-05 dengan `useLiveQuery`; keadaan kosong, memuat, gagal
   - Selesai bila: kosong menampilkan "Belum ada transaksi" + "Tambah". Ekspor penyusun query dari `src/services/transactions.ts` untuk `useLiveQuery`
   - Belajar: FlatList/SectionList | ubah teks keadaan kosong
 
-- [ ] 8. [mobile] Detail, ubah, hapus (F-01.7) — cek: ubah dan hapus, daftar langsung mengikuti
+- [x] 8. [mobile] Detail, ubah, hapus (F-01.7) — cek: ubah dan hapus, daftar langsung mengikuti
   - File: `src/app/transaksi/[id].tsx`
   - Langkah: L-08; konfirmasi hapus
   - Selesai bila: hapus butuh konfirmasi; "Batal" tidak mengubah apa pun. Form ubah mengirim semua isian termasuk `source` (ubah mengganti seluruh isi)
   - Belajar: parameter rute | tampilkan `id` sementara di layar
 
-- [ ] 9. [mobile] Kelola kategori (F-01.9, F-01.10) — cek: tambah, ganti nama, hapus kategori yang dipakai
+- [x] 9. [mobile] Kelola kategori (F-01.9, F-01.10) — cek: tambah, ganti nama, hapus kategori yang dipakai
+  - Catatan QA: daftar transaksi harus ikut berubah saat nama kategori diganti (tabel categories juga dipantau); kategori bawaan yang diganti nama tidak boleh kehilangan ikon (pakai systemKey/penanda, bukan nama); nama "constructor"/"toString" harus jatuh ke ikon Tag (Object.hasOwn)
   - File: `src/services/categories.ts`, `src/app/kategori.tsx`
   - Langkah: L-09; pindahkan ke "Lainnya" dalam satu transaksi database; lindungi kategori sistem
   - Selesai bila: nama kembar (beda huruf besar), kosong, terlalu panjang, atau tampak kembar ditolak; "Lainnya" tidak bisa dihapus; transaksi pindah ke "Lainnya"
   - Belajar: transaksi database | tambah test nama kosong
 
-- [ ] 10. [mobile] Test kasus tidak normal fase 1 (F-01.3, F-01.4, F-01.10, F-01.11) — cek: `npm test`, mode pesawat
+- [x] 10. [mobile] Test kasus tidak normal fase 1 (F-01.3, F-01.4, F-01.10, F-01.11) — cek: `npm test`, mode pesawat
   - File: `__tests__/`
   - Langkah: test komponen form; uji manual tanpa internet
   - Selesai bila: semua kriteria F-01 punya test atau langkah manual tercatat
@@ -108,7 +109,7 @@ Aturan untuk semua task:
   - Selesai bila: "Kefintrack" berjalan tanpa komputer; Bos sudah mencadangkan keystore dan passwordnya
   - Belajar: tanda tangan APK | jalankan `apksigner verify --print-certs` pada APK
 
-- [ ] 52. [refaktor] Memperketat aturan lint lapisan (saran tinjauan task 0) — cek: `bash scripts/cek.sh` hijau dan file percobaan ditolak lint
+- [x] 52. [refaktor] Memperketat aturan lint lapisan (saran tinjauan task 0) — cek: `bash scripts/cek.sh` hijau dan file percobaan ditolak lint
   - File: `eslint.config.js`
   - Langkah: (a) larang `..` penuh dengan regex `(^|/)\.\.(/|$)`; (b) larang `globalThis.fetch` dengan `no-restricted-properties`; (c) `components/` dilarang mengimpor `@/app`; (d) pertimbangkan `linterOptions.noInlineConfig`
   - Selesai bila: (a) sampai (c) terbukti ditolak lalu file percobaan dihapus; keputusan untuk (d) dicatat di PROGRESS
@@ -120,7 +121,7 @@ Aturan untuk semua task:
   - Selesai bila: dikerjakan sebelum task 6
   - Belajar: mode terang/gelap | ubah mode HP, buka aplikasi
 
-- [ ] 54. [refaktor] Rapikan komponen task 2 (saran Miku dan Owik) — cek: `bash scripts/cek.sh` hijau, perilaku tidak berubah
+- [x] 54. [refaktor] Rapikan komponen task 2 (saran Miku dan Owik) — cek: `bash scripts/cek.sh` hijau, perilaku tidak berubah
   - File: `src/components/`, `src/features/navigation/`, `babel.config.js`, `__tests__/components/`
   - Langkah: pecah `onPress` tab dan JSX `BottomSheet`; docblock fungsi dalam; nama `showSubscription`, `hideSubscription`, `middleIndex`; test syarat arah usap; selidiki tombol kembali sesaat setelah + (pernah sekali keluar aplikasi)
   - Selesai bila: tidak ada test yang dilonggarkan
@@ -138,17 +139,71 @@ Aturan untuk semua task:
   - Selesai bila: dikerjakan sebelum task 5. Task 9 menolak nama kosong/terlalu panjang/tampak kembar dan melindungi "Lainnya"; task 38 menolak backup tanpa kategori "Lainnya"
   - Belajar: satu sumber kebenaran | cari di mana jenis transaksi ditulis dua kali
 
-- [ ] 57. [refaktor] Kunci perilaku service transaksi (saran Owik, task 5) — cek: `npm test`
+- [x] 57. [refaktor] Kunci perilaku service transaksi (saran Owik, task 5) — cek: `npm test`
   - File: `src/services/transactions.ts`, `__tests__/services/`
   - Langkah: test urutan untuk waktu yang sama dan gagal tulis saat ubah; tolak `categoryId` bukan angka dan rentang terbalik; putuskan apakah id terhapus boleh dipakai ulang (bila tidak, perlu migrasi)
   - Selesai bila: dikerjakan sebelum task 8
   - Belajar: test sebagai pengunci perilaku | hapus sementara urutan `id`, lihat test gagal
 
-- [ ] 58. [dokumen] Token latar gelap sheet (DESIGN; sisa task 53) — cek: token ada di DESIGN dan dipakai sheet
+- [x] 58. [dokumen] Token latar gelap sheet (DESIGN; sisa task 53) — cek: token ada di DESIGN dan dipakai sheet
   - File: `docs/DESIGN.md` (PR dokumen, disetujui Bos), `src/constants/colors.js`, `src/components/bottom-sheet.tsx`
   - Langkah: tetapkan warna latar di balik sheet (sekarang `text` 40%), lalu pakai tokennya
   - Selesai bila: tidak ada warna latar sheet di luar token
   - Belajar: token desain | cari di DESIGN nama warna yang dipakai tombol
+
+- [x] 59. [mobile] Id transaksi tidak dipakai ulang (keputusan Bos) — cek: `npm test`
+  - File: `src/db/schema.ts`, `drizzle/` (migrasi baru), `__tests__/db/`
+  - Langkah: `AUTOINCREMENT` pada `transactions.id`; migrasi baru tanpa mengedit yang lama; uji dengan data berisi
+  - Selesai bila: data lama utuh sesudah migrasi; id yang dihapus tidak muncul lagi
+  - Belajar: migrasi database | baca file SQL migrasi baru, cari langkah menyalin data
+
+- [ ] 60. [mobile] Tombol kembali sesaat setelah + (temuan task 54) — cek: di HP, tekan + lalu langsung kembali; aplikasi tidak keluar
+  - File: `src/components/bottom-sheet.tsx`, `__tests__/components/`
+  - Langkah: pasang pendengar `BackHandler` selama sheet terbuka
+  - Selesai bila: diuji di HP
+  - Belajar: tombol kembali Android | coba tekan kembali di sheet
+
+- [ ] 61. [refaktor] Saran Miku task 6-7 (boleh ditunda)
+  - File: `src/features/transaksi/`, `src/lib/date-time.ts`
+  - Langkah: pecah `TransactionFields` dan `TransactionListContent`; nama `date`/`day` dan `dated` diperjelas; `date-time-field` memakai `useNow`
+  - Selesai bila: `cek.sh` hijau tanpa perubahan perilaku selain label hari yang tidak basi
+  - Belajar: memecah komponen | pindahkan satu bagian ke komponen sendiri
+
+- [ ] 62. [mobile] Temuan QA task 6-7
+  - File: `src/lib/money.ts`, `src/features/transaksi/`, `src/features/tambah/add-options-sheet.tsx`
+  - Langkah: tempel "1.500,50" tidak boleh menjadi 150050; ketuk "Tambah"/"Ketik" dua kali hanya membuka satu form; label "Hari ini" berganti setelah tengah malam; toko berisi karakter lebar nol dianggap kosong; pesan jam masa depan terlihat saat keyboard terbuka
+  - Selesai bila: tiap kasus punya test; pesan jam dicek di HP
+  - Belajar: membersihkan input | tambah satu kasus di test money
+
+- [ ] 63. [refaktor] Daftar transaksi dimuat bertahap (boleh ditunda sampai data banyak)
+  - File: `src/services/transactions.ts`, `docs/API.md`
+  - Langkah: atur paginasi di API.md lewat persetujuan Bos, lalu terapkan
+  - Selesai bila: daftar tidak memuat semua baris sekaligus
+  - Belajar: limit dan offset | coba ubah ukuran halaman
+
+- [ ] 64. [mobile] Hapus kategori yang dipakai banyak transaksi tidak membuat daftar macet (QA T2, sebelum task 16)
+  - File: `src/features/transaksi/use-transaction-list.ts`, `src/services/categories.ts`
+  - Langkah: ukur dulu di HP dengan ribuan transaksi; gabungkan kejadian perubahan bila memang dibaca ulang per baris
+  - Selesai bila: daftar tetap responsif dan hasil ukur dicatat
+  - Belajar: live query | hitung berapa kali query jalan
+
+- [ ] 65. [mobile] Temuan QA task 8-9 (boleh ditunda)
+  - File: `src/features/transaksi/category-picker.tsx`, `src/lib/category-name.ts`
+  - Langkah: menghapus kategori terpilih tidak memicu "Buang isian?"; tolak nama yang tampak sama karena karakter lebar nol atau hanya tanda aksen
+  - Selesai bila: tiap kasus punya test
+  - Belajar: normalisasi teks | tambah satu nama di test
+
+- [ ] 66. [refaktor] Saran Miku task 9 (boleh ditunda)
+  - File: `src/features/kategori/`, `src/features/transaksi/`, `src/components/`
+  - Langkah: hitungan huruf dialog sama dengan validasi; kode error khusus nama kepanjangan (API.md, perlu persetujuan Bos); `console.warn` saat live query kategori gagal; satukan footer tombol dan kotak ikon; pindahkan bagian bersama agar fitur tidak saling impor; pecah komponen panjang
+  - Selesai bila: `cek.sh` hijau
+  - Belajar: komponen bersama | pindahkan satu komponen
+
+- [ ] 67. [refaktor] Sisa tinjauan script APK (boleh ditunda)
+  - File: `tools/`
+  - Langkah: keystore/kata sandi salah diketahui sebelum build penuh (QA Q5); pemeriksa APK menolak `networkSecurityConfig` dan skema berupa referensi resource (Q8); pecah `findManifestProblems`; `verifyApk` mengembalikan versi sebagai data
+  - Selesai bila: tiap perubahan punya test
+  - Belajar: validasi di awal | baca satu test di __tests__/tools
 
 ## Fase 2: Dashboard (F-02)
 
@@ -187,6 +242,7 @@ Aturan untuk semua task:
 - [ ] 17. [mobile] Service PIN (F-03.1, F-03.4, F-03.8) — cek: `npm test`
   - File: `src/services/auth.ts`
   - Langkah: hash + salt di SecureStore; 5 kali salah tahan 30 detik
+  - Catatan S-03: plugin `expo-secure-store` juga mengisi `dataExtractionRules`; pasang dengan `configureAndroidBackup: false`, lalu prebuild dan cek manifest
   - Selesai bila: hitungan bertahan setelah mulai ulang (test)
   - Belajar: hash vs teks asli | ubah PIN di test, lihat hash berubah
 
@@ -322,6 +378,7 @@ Aturan untuk semua task:
   - File: `src/services/backup-file.ts`
   - Langkah: buat JSON; validasi seluruhnya; ganti data dalam satu transaksi
   - Selesai bila: file rusak/terpotong tidak mengubah data; backup tanpa kategori "Lainnya" ditolak; nama panggilan ikut
+  - Catatan S-03: backup Drive adalah satu-satunya jalan memindahkan data ke HP baru, jadi pulihkan harus jalan pada database kosong di pemasangan baru; data SecureStore dan foto nota tidak ikut (DEPLOY.md "Pindah HP")
   - Belajar: validasi sebelum menulis | rusak satu karakter file di test
 
 - [ ] 39. [mobile] Backup sekarang (F-06.1, F-06.3) — cek: file muncul di Drive; mode pesawat

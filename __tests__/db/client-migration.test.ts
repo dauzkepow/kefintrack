@@ -24,7 +24,7 @@ const sqlite = jest
 // Pola drizzle-kit saat menyusun ulang tabel yang dirujuk tabel lain.
 const REBUILD_CATEGORIES = [
   'PRAGMA foreign_keys=OFF;',
-  'CREATE TABLE `__new_categories` (`id` integer PRIMARY KEY NOT NULL, `name` text NOT NULL, `name_key` text NOT NULL, `type` text NOT NULL, `system_key` text);',
+  'CREATE TABLE `__new_categories` (`id` integer PRIMARY KEY NOT NULL, `name` text NOT NULL, `name_key` text NOT NULL, `type` text NOT NULL, `system_key` text, `icon_key` text);',
   'INSERT INTO `__new_categories` SELECT * FROM `categories`;',
   'DROP TABLE `categories`;',
   'ALTER TABLE `__new_categories` RENAME TO `categories`;',
