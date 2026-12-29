@@ -1,4 +1,4 @@
-/** Ringkasan periode Beranda (DESIGN L-04 urutan 3 sampai 5). */
+/** Ringkasan periode Beranda (DESIGN L-04 urutan 3 sampai 7). */
 import { useState } from 'react'
 import { ScrollView, View } from 'react-native'
 
@@ -9,6 +9,7 @@ import { PeriodNavigator } from '@/features/beranda/period-navigator'
 import { PeriodTotals } from '@/features/beranda/period-totals'
 import { SwipeArea } from '@/features/beranda/swipe-area'
 import { usePeriodSelection } from '@/features/beranda/use-period-selection'
+import type { CategoryType } from '@/lib/category-types'
 
 /**
  * Menampilkan pilihan periode, baris geser, dan total periode terpilih. Tanpa props.
@@ -18,6 +19,8 @@ import { usePeriodSelection } from '@/features/beranda/use-period-selection'
 export function PeriodSummary() {
   const { kind, range, label, selectKind, shift } = usePeriodSelection()
   const [attempt, setAttempt] = useState(0)
+  // Disimpan di sini agar tidak kembali ke awal saat periode diganti.
+  const [type, setType] = useState<CategoryType>('expense')
 
   return (
     <View className="flex-1 gap-4">
@@ -31,6 +34,8 @@ export function PeriodSummary() {
             <PeriodTotals
               key={attempt}
               range={range}
+              type={type}
+              onSelectType={setType}
               onRetry={() => setAttempt((previous) => previous + 1)}
             />
           </FadeIn>

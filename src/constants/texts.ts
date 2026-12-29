@@ -45,6 +45,7 @@ export const HOME_TEXT = {
   previousPeriod: 'Periode sebelumnya',
   nextPeriod: 'Periode berikutnya',
   empty: 'Belum ada transaksi',
+  otherCategories: 'Kategori lain',
 } as const
 
 /** Teks saat database gagal disiapkan (DESIGN bagian 6). */

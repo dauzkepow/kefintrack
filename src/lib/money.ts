@@ -141,3 +141,12 @@ export function toAmountValue(digits: string): number {
 export function formatSignedRupiah(amount: number, type: TransactionType): string {
   return `${SIGN_BY_TYPE[type]}${formatRupiah(amount)}`
 }
+
+/**
+ * Menulis total dengan tanda arah, kecuali nol: `Rp0` tidak bertanda (F-02.4).
+ * Parameter: `amount` rupiah bulat, 0 atau lebih; `type` jenis transaksi.
+ * Kembali: teks rupiah.
+ */
+export function formatDirectedRupiah(amount: number, type: TransactionType): string {
+  return amount === 0 ? formatRupiah(amount) : formatSignedRupiah(amount, type)
+}

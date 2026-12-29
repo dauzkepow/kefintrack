@@ -1,5 +1,5 @@
 /** Test ringkasan periode Beranda: `useLiveQuery` asli di atas SQLite memori. */
-import { act, fireEvent, render, screen } from '@testing-library/react-native'
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
@@ -58,6 +58,11 @@ async function notifyChange() {
   })
 }
 
+/** Pencarian terbatas di kartu total. */
+function card() {
+  return within(screen.getByTestId('total-card'))
+}
+
 /** Mengetuk tombol bernama `name`. */
 async function press(name: string, role: 'button' | 'radio' = 'button') {
   await fireEvent.press(screen.getByRole(role, { name }))
@@ -66,7 +71,8 @@ async function press(name: string, role: 'button' | 'radio' = 'button') {
 it('mulai di Bulanan bulan berjalan; periode kosong menampilkan Rp0 dan keterangannya', async () => {
   await render(<PeriodSummary />)
 
-  expect(await screen.findAllByText('Rp0')).toHaveLength(2)
+  await screen.findByTestId('total-card')
+  expect(card().getAllByText('Rp0')).toHaveLength(2)
   expect(screen.getByRole('radio', { name: 'Bulanan' })).toBeChecked()
   expect(screen.getByText('Desember 2026')).toBeOnTheScreen()
   expect(screen.getByText('Belum ada transaksi')).toBeOnTheScreen()
@@ -79,25 +85,26 @@ it('angka mengikuti jenis periode dan geser', async () => {
 
   await render(<PeriodSummary />)
 
-  expect(await screen.findByText('+Rp7.500.000')).toBeOnTheScreen()
-  expect(screen.getByText('−Rp25.000')).toBeOnTheScreen()
+  await screen.findByTestId('total-card')
+  expect(card().getByText('+Rp7.500.000')).toBeOnTheScreen()
+  expect(card().getByText('−Rp25.000')).toBeOnTheScreen()
   expect(screen.queryByText('Belum ada transaksi')).not.toBeOnTheScreen()
 
   await press('Periode sebelumnya')
   expect(screen.getByText('November 2026')).toBeOnTheScreen()
-  expect(screen.getByText('−Rp40.000')).toBeOnTheScreen()
+  expect(card().getByText('−Rp40.000')).toBeOnTheScreen()
   expect(screen.queryByText('+Rp7.500.000')).not.toBeOnTheScreen()
 
   await press('Periode berikutnya')
-  expect(screen.getByText('−Rp25.000')).toBeOnTheScreen()
+  expect(card().getByText('−Rp25.000')).toBeOnTheScreen()
 
   await press('Tahunan', 'radio')
   expect(screen.getByText('2026')).toBeOnTheScreen()
-  expect(screen.getByText('−Rp65.000')).toBeOnTheScreen()
+  expect(card().getByText('−Rp65.000')).toBeOnTheScreen()
 
   await press('Harian', 'radio')
   expect(screen.getByText('Hari ini')).toBeOnTheScreen()
-  expect(screen.getByText('−Rp25.000')).toBeOnTheScreen()
+  expect(card().getByText('−Rp25.000')).toBeOnTheScreen()
 })
 
 it('mengikuti tambah, ubah, dan hapus tanpa dipasang ulang', async () => {
@@ -106,15 +113,15 @@ it('mengikuti tambah, ubah, dan hapus tanpa dipasang ulang', async () => {
 
   const id = await createTransaction(db, expense)
   await notifyChange()
-  expect(screen.getByText('−Rp25.000')).toBeOnTheScreen()
+  expect(card().getByText('−Rp25.000')).toBeOnTheScreen()
 
   await updateTransaction(db, id, { ...expense, amount: 30_000 })
   await notifyChange()
-  expect(screen.getByText('−Rp30.000')).toBeOnTheScreen()
+  expect(card().getByText('−Rp30.000')).toBeOnTheScreen()
 
   await deleteTransaction(db, id)
   await notifyChange()
-  expect(screen.getAllByText('Rp0')).toHaveLength(2)
+  expect(card().getAllByText('Rp0')).toHaveLength(2)
 })
 
 it('pindah uang tanpa biaya tidak dihitung dan periodenya tidak disebut kosong', async () => {
@@ -122,7 +129,8 @@ it('pindah uang tanpa biaya tidak dihitung dan periodenya tidak disebut kosong',
 
   await render(<PeriodSummary />)
 
-  expect(await screen.findAllByText('Rp0')).toHaveLength(2)
+  await screen.findByTestId('total-card')
+  expect(card().getAllByText('Rp0')).toHaveLength(2)
   expect(screen.queryByText('Belum ada transaksi')).not.toBeOnTheScreen()
 })
 
@@ -141,7 +149,8 @@ it('gagal baca menampilkan "Coba lagi" tanpa Rp0, dan pilihan periode bertahan',
   sqlite.exec('ALTER TABLE hidden_transactions RENAME TO transactions')
   await press('Coba lagi')
 
-  expect(await screen.findAllByText('Rp0')).toHaveLength(2)
+  await screen.findByTestId('total-card')
+  expect(card().getAllByText('Rp0')).toHaveLength(2)
   expect(screen.getByText('2026')).toBeOnTheScreen()
   warn.mockRestore()
 })
@@ -150,7 +159,7 @@ it('gagal saat membaca ulang membuang angka lama', async () => {
   const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
   await createTransaction(db, expense)
   await render(<PeriodSummary />)
-  await screen.findByText('−Rp25.000')
+  await screen.findByTestId('total-card')
 
   sqlite.exec('ALTER TABLE transactions RENAME TO hidden_transactions')
   await notifyChange()

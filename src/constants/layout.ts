@@ -18,6 +18,15 @@ export const PRESS_DURATION = 100
 /** Lama isi pudar-muncul saat periode diganti, dalam milidetik (DESIGN bagian 8). */
 export const PERIOD_FADE_DURATION = 160
 
+/** Garis tengah grafik bulat dalam dp. */
+export const DONUT_SIZE = 200
+
+/** Tebal cincin grafik bulat dalam dp. */
+export const DONUT_THICKNESS = 24
+
+/** Lama grafik bulat tergambar saat data berubah, dalam milidetik (DESIGN bagian 8). */
+export const CHART_DRAW_DURATION = 300
+
 /** Jarak usap ke samping (dp) yang dianggap permintaan ganti periode. */
 export const PERIOD_SWIPE_DISTANCE = 48
 

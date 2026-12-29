@@ -8,7 +8,7 @@ import colors from '@/constants/colors'
 import { ICON_SIZE } from '@/constants/layout'
 import { TYPE_TEXT } from '@/constants/texts'
 import { DIRECTION_LOOKS, TABULAR_NUMBERS } from '@/features/transaksi/direction-looks'
-import { formatRupiah, formatSignedRupiah } from '@/lib/money'
+import { formatDirectedRupiah } from '@/lib/money'
 import type { Totals } from '@/services/summary'
 
 const GRADIENT_ID = 'total-card-gradient'
@@ -29,7 +29,7 @@ type TotalRowProps = {
  */
 function TotalRow({ type, amount }: TotalRowProps) {
   const Arrow: Icon = DIRECTION_LOOKS[type].arrow
-  const text = amount === 0 ? formatRupiah(amount) : formatSignedRupiah(amount, type)
+  const text = formatDirectedRupiah(amount, type)
 
   return (
     <View accessible className="py-3">

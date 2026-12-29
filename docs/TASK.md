@@ -225,7 +225,7 @@ Aturan untuk semua task:
   - Selesai bila: nama kosong ditolak; nama bertahan setelah aplikasi ditutup
   - Belajar: simpan pengaturan di tabel key-value | tambah test sapaan jam 11.00
 
-- [ ] 15. [mobile] Grafik bulat dan rincian kategori (F-02.3) — cek: jumlah rincian sama dengan total
+- [x] 15. [mobile] Grafik bulat dan rincian kategori (F-02.3) — cek: jumlah rincian sama dengan total
   - File: `src/features/beranda/`
   - Langkah: donat `react-native-svg`, pilihan Pengeluaran/Pemasukan, "Kategori lain" bila lebih dari 6
   - Selesai bila: periode kosong menampilkan lingkaran abu dan "Belum ada transaksi"

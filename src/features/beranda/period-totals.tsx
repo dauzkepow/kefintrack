@@ -1,4 +1,4 @@
-/** Isi periode Beranda: kartu total beserta keadaan memuat, kosong, dan gagal. */
+/** Isi periode Beranda: kartu total, grafik, rincian, serta keadaan memuat, kosong, gagal. */
 import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise'
 import { WarningCircleIcon } from 'phosphor-react-native/src/icons/WarningCircle'
 import { View } from 'react-native'
@@ -7,29 +7,34 @@ import { AppText } from '@/components/app-text'
 import { StateMessage } from '@/components/state-message'
 import colors from '@/constants/colors'
 import { DATABASE_TEXT, HOME_TEXT } from '@/constants/texts'
+import { CategoryBreakdown } from '@/features/beranda/category-breakdown'
 import { TotalCard } from '@/features/beranda/total-card'
 import { TotalCardSkeleton } from '@/features/beranda/total-card-skeleton'
-import { useTotals } from '@/features/beranda/use-totals'
+import { usePeriodReport } from '@/features/beranda/use-period-report'
+import type { CategoryType } from '@/lib/category-types'
 import type { Range } from '@/lib/range'
 
 // Lewat `style`, karena `className` akan menimpa gaya token milik AppText.
 const CENTERED_TEXT = { textAlign: 'center' } as const
 
-/** Prop PeriodTotals: rentang yang tampil dan permintaan membaca ulang. */
+/** Prop PeriodTotals: rentang, jenis rincian yang tampil, dan permintaan membaca ulang. */
 type PeriodTotalsProps = {
   range: Range
+  type: CategoryType
+  onSelectType: (type: CategoryType) => void
   onRetry: () => void
 }
 
 /**
- * Menampilkan total satu periode.
+ * Menampilkan total dan rincian satu periode.
  *
- * @param props `range` periode; `onRetry` dipanggil saat "Coba lagi".
- * @returns pesan gagal (tanpa angka), kerangka, atau kartu total; kartu periode tanpa
- *   transaksi disertai "Belum ada transaksi".
+ * @param props `range` periode; `type` jenis rincian dan `onSelectType` penggantinya;
+ *   `onRetry` dipanggil saat "Coba lagi".
+ * @returns pesan gagal (tanpa angka), kerangka, atau kartu total dengan grafik dan rincian;
+ *   periode tanpa transaksi disertai "Belum ada transaksi".
  */
-export function PeriodTotals({ range, onRetry }: PeriodTotalsProps) {
-  const { totals, isFailed } = useTotals(range)
+export function PeriodTotals({ range, type, onSelectType, onRetry }: PeriodTotalsProps) {
+  const { report, isFailed } = usePeriodReport(range)
 
   if (isFailed) {
     return (
@@ -43,13 +48,20 @@ export function PeriodTotals({ range, onRetry }: PeriodTotalsProps) {
       />
     )
   }
-  if (!totals) return <TotalCardSkeleton />
+  if (!report) return <TotalCardSkeleton />
+  const { totals, categories } = report
   // Pindah uang tanpa biaya tidak mengubah kedua total, tetapi periodenya tidak kosong.
   const isEmpty = totals.income === 0 && totals.expense === 0 && totals.transfer === 0
 
   return (
     <View className="gap-4">
       <TotalCard totals={totals} />
+      <CategoryBreakdown
+        type={type}
+        onSelectType={onSelectType}
+        rows={categories[type]}
+        total={totals[type]}
+      />
       {isEmpty && (
         <AppText tone="muted" style={CENTERED_TEXT}>
           {HOME_TEXT.empty}
