@@ -32,7 +32,6 @@ export const FORM_TEXT = {
   amount: 'Nominal',
   currencyPrefix: 'Rp',
   category: 'Kategori',
-  categoryReadFailed: 'Kategori tidak bisa dibaca',
   note: 'Keterangan',
   store: 'Toko',
   dateTime: 'Tanggal dan jam',
@@ -69,6 +68,24 @@ export const DETAIL_TEXT = {
   deleted: 'Transaksi dihapus',
 } as const
 
+/** Teks kelola kategori (DESIGN L-09, bagian 6 dan 7). */
+export const CATEGORY_TEXT = {
+  settingsGroup: 'Catatan',
+  title: 'Kelola kategori',
+  manage: 'Kelola',
+  add: 'Tambah kategori',
+  editTitle: 'Ubah kategori',
+  nameLabel: 'Nama kategori',
+  edit: 'Ubah',
+  delete: 'Hapus',
+  deleteTitle: (name: string) => `Hapus kategori ${name}?`,
+  deleteMessage: 'Transaksinya pindah ke Lainnya.',
+  cancel: 'Batal',
+  deleteFailed: 'Gagal. Coba lagi.',
+  saved: 'Kategori disimpan',
+  readFailed: 'Kategori tidak bisa dibaca',
+} as const
+
 /** Nama asal transaksi, mengikuti nama cara mencatatnya di DESIGN. */
 export const SOURCE_TEXT: Record<Source, string> = {
   manual: 'Ketik',
@@ -87,6 +104,8 @@ export const TYPE_TEXT: Record<TransactionType, string> = {
 export const FIELD_ERROR_TEXT: Partial<Record<ErrorCode, string>> = {
   AMOUNT_REQUIRED: 'Nominal wajib diisi',
   DATE_IN_FUTURE: 'Tanggal tidak boleh lebih dari waktu sekarang',
+  CATEGORY_NAME_REQUIRED: 'Nama kategori wajib diisi',
+  CATEGORY_NAME_TAKEN: 'Nama ini sudah dipakai',
 }
 
 /** Kata dan singkatan untuk menulis tanggal (DESIGN bagian 2.5). */

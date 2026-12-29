@@ -33,6 +33,8 @@ const mockGuard: {
 } = { isActive: false }
 
 jest.mock('@/db/client', () => ({ getDatabase: () => mockDatabase.current }))
+// Kategori dipantau lewat pendengar perubahan expo-sqlite.
+jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: () => ({ remove: () => {} }) }))
 jest.mock('@react-native-community/datetimepicker', () => ({
   DateTimePickerAndroid: { open: jest.fn() },
 }))

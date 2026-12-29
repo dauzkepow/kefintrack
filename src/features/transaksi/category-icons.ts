@@ -12,31 +12,37 @@ import { ReceiptIcon } from 'phosphor-react-native/src/icons/Receipt'
 import { ShoppingBagIcon } from 'phosphor-react-native/src/icons/ShoppingBag'
 import { TagIcon } from 'phosphor-react-native/src/icons/Tag'
 
-import type { DefaultCategoryName } from '@/constants/default-categories'
+import type { CategoryIconKey, CategorySystemKey } from '@/lib/category-types'
 import type { Category } from '@/services/categories'
 
-const SYSTEM_ICONS = { other: DotsThreeIcon, admin_fee: PercentIcon }
+const SYSTEM_ICONS: Record<CategorySystemKey, Icon> = {
+  other: DotsThreeIcon,
+  admin_fee: PercentIcon,
+}
 
-// Kategori bawaan tanpa penanda sistem hanya bisa dikenali dari namanya.
-// `satisfies` menolak nama di luar daftar bawaan; tipe kuncinya tetap `string` karena
-// nama buatan sendiri juga dicari di sini.
-const ICONS_BY_NAME: Partial<Record<string, Icon>> = {
-  'Makan dan minum': ForkKnifeIcon,
-  Belanja: ShoppingBagIcon,
-  Transportasi: CarIcon,
-  Tagihan: ReceiptIcon,
-  Kesehatan: FirstAidIcon,
-  Gaji: MoneyIcon,
-  Bonus: GiftIcon,
-} satisfies Partial<Record<DefaultCategoryName, Icon>>
+// Lewat penanda, bukan nama, agar ikon kategori bawaan tidak hilang saat diganti nama.
+const DEFAULT_ICONS: Record<CategoryIconKey, Icon> = {
+  food: ForkKnifeIcon,
+  shopping: ShoppingBagIcon,
+  transport: CarIcon,
+  bills: ReceiptIcon,
+  health: FirstAidIcon,
+  salary: MoneyIcon,
+  bonus: GiftIcon,
+}
 
 /**
  * Memilih ikon kategori.
  *
- * @param category nama dan penanda sistem kategori.
- * @returns ikon kategori; kategori buatan sendiri memakai `Tag`.
+ * @param category penanda sistem dan penanda ikon kategori.
+ * @returns ikon kategori; kategori buatan sendiri atau penanda tak dikenal memakai `Tag`.
  */
-export function getCategoryIcon({ name, systemKey }: Pick<Category, 'name' | 'systemKey'>): Icon {
-  if (systemKey) return SYSTEM_ICONS[systemKey]
-  return ICONS_BY_NAME[name] ?? TagIcon
+export function getCategoryIcon({
+  systemKey,
+  iconKey,
+}: Pick<Category, 'systemKey' | 'iconKey'>): Icon {
+  // `hasOwn` agar nilai seperti "constructor" tidak mengambil isi bawaan objek.
+  if (systemKey && Object.hasOwn(SYSTEM_ICONS, systemKey)) return SYSTEM_ICONS[systemKey]
+  if (iconKey && Object.hasOwn(DEFAULT_ICONS, iconKey)) return DEFAULT_ICONS[iconKey]
+  return TagIcon
 }

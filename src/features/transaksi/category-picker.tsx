@@ -1,13 +1,16 @@
 /** Pilihan kategori di form transaksi (DESIGN L-07). */
+import { PencilSimpleIcon } from 'phosphor-react-native/src/icons/PencilSimple'
+import { useEffect } from 'react'
 import { View } from 'react-native'
 
 import { AppText } from '@/components/app-text'
 import { Button } from '@/components/button'
 import { Chip } from '@/components/chip'
 import { FieldError } from '@/components/field-error'
-import { DATABASE_TEXT, FORM_TEXT } from '@/constants/texts'
+import { CATEGORY_TEXT, DATABASE_TEXT, FORM_TEXT } from '@/constants/texts'
+import { openCategories } from '@/features/kategori/open-categories'
+import { useCategories } from '@/features/kategori/use-categories'
 import { getCategoryIcon } from '@/features/transaksi/category-icons'
-import { useCategories } from '@/features/transaksi/use-categories'
 import type { CategoryType } from '@/lib/category-types'
 
 /** Prop CategoryPicker: jenis, pilihan sekarang, dan aksi pilih. */
@@ -18,15 +21,27 @@ type CategoryPickerProps = {
 }
 
 /**
- * Menampilkan chip kategori yang turun baris. "Lainnya" terpilih bila `selectedId` kosong.
+ * Menampilkan chip kategori yang turun baris, ditutup chip "Kelola". "Lainnya" terpilih bila
+ * `selectedId` kosong, juga setelah kategori terpilih dihapus.
  * Saat gagal dibaca, transaksi tetap bisa disimpan sebagai "Lainnya".
  *
  * @param props `type` jenis kategori; `selectedId` pilihan; `onSelect` dipanggil dengan id,
  *   atau `undefined` untuk "Lainnya".
- * @returns label dan chip, atau pesan gagal dengan "Coba lagi".
+ * @returns label dan chip, atau pesan gagal dengan "Coba lagi". Efek samping: "Kelola"
+ *   membuka layar kelola kategori.
  */
 export function CategoryPicker({ type, selectedId, onSelect }: CategoryPickerProps) {
-  const { categories, isFailed, retry } = useCategories(type)
+  const { categories, isLoaded, isFailed, retry } = useCategories(type)
+  // Tanpa ini form tetap menunjuk kategori yang sudah dihapus lewat "Kelola", dan gagal disimpan.
+  const isSelectionGone =
+    isLoaded &&
+    !isFailed &&
+    selectedId !== undefined &&
+    !categories.some((category) => category.id === selectedId)
+
+  useEffect(() => {
+    if (isSelectionGone) onSelect(undefined)
+  }, [isSelectionGone, onSelect])
 
   return (
     <View className="gap-1">
@@ -35,7 +50,7 @@ export function CategoryPicker({ type, selectedId, onSelect }: CategoryPickerPro
       </AppText>
       {isFailed && (
         <>
-          <FieldError message={FORM_TEXT.categoryReadFailed} />
+          <FieldError message={CATEGORY_TEXT.readFailed} />
           <Button label={DATABASE_TEXT.retry} variant="text" onPress={retry} />
         </>
       )}
@@ -53,6 +68,11 @@ export function CategoryPicker({ type, selectedId, onSelect }: CategoryPickerPro
             />
           )
         })}
+        <Chip
+          label={CATEGORY_TEXT.manage}
+          icon={PencilSimpleIcon}
+          onPress={() => openCategories(type)}
+        />
       </View>
     </View>
   )

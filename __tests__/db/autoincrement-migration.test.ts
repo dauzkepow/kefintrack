@@ -9,6 +9,9 @@ import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { prepareDatabase } from '@/db/client'
 import migrations from '@drizzle/migrations'
 
+// Seed versi sekarang memakai kolom yang belum ada di skema versi lama, jadi tidak dijalankan;
+// kategori diisi test ini dengan SQL versi lama.
+jest.mock('@/db/seed', () => ({ seedDefaultCategories: jest.fn() }))
 // Hanya koneksinya yang ditiru, supaya perilaku foreign key dan transaksi tetap asli.
 jest.mock('expo-sqlite', () => {
   const MemoryDatabase = jest.requireActual('better-sqlite3')
@@ -56,6 +59,9 @@ beforeAll(async () => {
   // Kondisi aplikasi versi lama: bundel hanya berisi migrasi pertama.
   bundle.journal.entries = allEntries.slice(0, 1)
   await prepareDatabase()
+  sqlite.exec(
+    `INSERT INTO categories (id, name, name_key, type) VALUES (1, 'Toko', 'toko', 'expense')`,
+  )
   // Id berlubang, semua kolom terisi, dan pindah uang tanpa kategori.
   sqlite.exec(`
     INSERT INTO transactions VALUES

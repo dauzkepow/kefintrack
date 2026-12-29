@@ -13,7 +13,7 @@ import { ToastProvider } from '@/components/toast'
 import { seedDefaultCategories } from '@/db/seed'
 import type { AppDatabase } from '@/db/types'
 import type { TransactionInput } from '@/lib/transaction-types'
-import { listCategories } from '@/services/categories'
+import { listCategories, renameCategory } from '@/services/categories'
 import {
   createTransaction,
   deleteTransaction,
@@ -336,4 +336,23 @@ describe('ubah', () => {
     expect(await screen.findByText('Transaksi tidak bisa dibuka')).toBeOnTheScreen()
     expect(warn).toHaveBeenCalledWith('DB_READ_FAILED')
   })
+})
+
+it('detail ikut berubah saat kategorinya diganti nama', async () => {
+  const [category] = await listCategories(db, 'expense')
+  const id = await createTransaction(db, { ...expense, categoryId: category.id })
+  jest.mocked(useLocalSearchParams).mockReturnValue({ id: String(id) })
+  await render(
+    <SafeAreaProvider initialMetrics={METRICS}>
+      <ToastProvider>
+        <TransactionDetailScreen />
+      </ToastProvider>
+    </SafeAreaProvider>,
+  )
+  expect(screen.getByText('Makan dan minum')).toBeOnTheScreen()
+
+  await renameCategory(db, category.id, 'Kuliner')
+  await act(async () => mockListeners.forEach((listener) => listener({ tableName: 'categories' })))
+
+  expect(screen.getByText('Kuliner')).toBeOnTheScreen()
 })

@@ -10,6 +10,7 @@ import { seedDefaultCategories } from '@/db/seed'
 import type { AppDatabase } from '@/db/types'
 import { TransactionList } from '@/features/transaksi/transaction-list'
 import type { TransactionInput } from '@/lib/transaction-types'
+import { createCategory, deleteCategory, renameCategory } from '@/services/categories'
 import { createTransaction, deleteTransaction, updateTransaction } from '@/services/transactions'
 
 const mockDatabase: { current?: AppDatabase } = {}
@@ -54,10 +55,10 @@ afterEach(() => {
   sqlite.close()
 })
 
-/** Memberi tahu pendengar bahwa tabel transaksi berubah. */
-async function notifyChange() {
+/** Memberi tahu pendengar bahwa satu tabel berubah. */
+async function notifyChange(tableName = 'transactions') {
   await act(async () => {
-    mockListeners.forEach((listener) => listener({ tableName: 'transactions' }))
+    mockListeners.forEach((listener) => listener({ tableName }))
   })
 }
 
@@ -147,13 +148,15 @@ it('menampilkan pesan gagal, lalu membaca ulang saat "Coba lagi"', async () => {
 it('menampilkan kerangka hanya bila memuat lebih dari 0,3 detik', async () => {
   // Query yang tidak pernah selesai.
   const stuck = { config: { table: {} }, then: () => ({ catch: () => {} }) }
-  const chain: Record<string, unknown> = {}
+  // `config` dan `limit` dipakai pemantau tabel kategori.
+  const chain: Record<string, unknown> = { config: { table: {} }, then: stuck.then }
   Object.assign(chain, {
     select: () => chain,
     from: () => chain,
     leftJoin: () => chain,
     where: () => chain,
     orderBy: () => stuck,
+    limit: () => stuck,
   })
   mockDatabase.current = chain as unknown as AppDatabase
 
@@ -162,4 +165,20 @@ it('menampilkan kerangka hanya bila memuat lebih dari 0,3 detik', async () => {
   await act(() => jest.advanceTimersByTime(SKELETON_DELAY))
 
   expect(screen.getByTestId('transaction-skeleton')).toBeOnTheScreen()
+})
+
+it('ikut berubah saat kategori diganti nama atau dihapus', async () => {
+  const categoryId = await createCategory(db, 'expense', 'Jajan')
+  await createTransaction(db, { ...expense, categoryId, store: 'Warung' })
+  await render(<TransactionList />)
+  expect(await screen.findByText('Jajan · 14.05')).toBeOnTheScreen()
+
+  await renameCategory(db, categoryId, 'constructor')
+  await notifyChange('categories')
+  expect(screen.getByText('constructor · 14.05')).toBeOnTheScreen()
+
+  await deleteCategory(db, categoryId)
+  await notifyChange('categories')
+  expect(screen.getByText('Lainnya · 14.05')).toBeOnTheScreen()
+  expect(screen.getByText('Warung')).toBeOnTheScreen()
 })

@@ -25,9 +25,10 @@ type TransactionRowProps = {
  * @param transaction transaksi beserta kategorinya.
  * @returns ikon pindah uang, atau ikon kategori.
  */
-function getRowIcon({ categoryName, categorySystemKey }: TransactionWithCategory) {
+function getRowIcon(transaction: TransactionWithCategory) {
+  const { categoryName, categorySystemKey, categoryIconKey } = transaction
   if (categoryName === null) return ArrowsLeftRightIcon
-  return getCategoryIcon({ name: categoryName, systemKey: categorySystemKey })
+  return getCategoryIcon({ systemKey: categorySystemKey, iconKey: categoryIconKey })
 }
 
 /**

@@ -3,17 +3,18 @@ import { and, between, desc, eq, getTableColumns } from 'drizzle-orm'
 
 import { categories, transactions } from '@/db/schema'
 import type { AppDatabase } from '@/db/types'
-import type { CategorySystemKey, CategoryType } from '@/lib/category-types'
+import type { CategoryIconKey, CategorySystemKey, CategoryType } from '@/lib/category-types'
 import { AppError } from '@/lib/errors'
 import type { Range } from '@/lib/range'
 import type { TransactionInput } from '@/lib/transaction-types'
 import { validateTransaction } from '@/lib/validate-transaction'
 import { runQuery } from '@/services/run-query'
 
-/** Satu transaksi tersimpan beserta nama dan penanda kategorinya (`null` untuk pindah uang). */
+/** Satu transaksi tersimpan beserta nama, penanda, dan ikon kategorinya (`null` untuk pindah uang). */
 export type TransactionWithCategory = typeof transactions.$inferSelect & {
   categoryName: string | null
   categorySystemKey: CategorySystemKey | null
+  categoryIconKey: CategoryIconKey | null
 }
 
 /**
@@ -143,6 +144,7 @@ function selectWithCategory(db: AppDatabase) {
         ...getTableColumns(transactions),
         categoryName: categories.name,
         categorySystemKey: categories.systemKey,
+        categoryIconKey: categories.iconKey,
       })
       .from(transactions)
       // Left join karena pindah uang tidak punya kategori tetapi tetap harus tampil.

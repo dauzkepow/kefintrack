@@ -90,7 +90,7 @@ Aturan untuk semua task:
   - Selesai bila: hapus butuh konfirmasi; "Batal" tidak mengubah apa pun. Form ubah mengirim semua isian termasuk `source` (ubah mengganti seluruh isi)
   - Belajar: parameter rute | tampilkan `id` sementara di layar
 
-- [ ] 9. [mobile] Kelola kategori (F-01.9, F-01.10) — cek: tambah, ganti nama, hapus kategori yang dipakai
+- [x] 9. [mobile] Kelola kategori (F-01.9, F-01.10) — cek: tambah, ganti nama, hapus kategori yang dipakai
   - Catatan QA: daftar transaksi harus ikut berubah saat nama kategori diganti (tabel categories juga dipantau); kategori bawaan yang diganti nama tidak boleh kehilangan ikon (pakai systemKey/penanda, bukan nama); nama "constructor"/"toString" harus jatuh ke ikon Tag (Object.hasOwn)
   - File: `src/services/categories.ts`, `src/app/kategori.tsx`
   - Langkah: L-09; pindahkan ke "Lainnya" dalam satu transaksi database; lindungi kategori sistem

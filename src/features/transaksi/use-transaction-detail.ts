@@ -3,6 +3,7 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { useEffect } from 'react'
 
 import { getDatabase } from '@/db/client'
+import { useCategoryVersion } from '@/features/kategori/use-category-version'
 import type { ErrorCode } from '@/lib/errors'
 import { selectTransaction } from '@/services/transactions'
 
@@ -10,14 +11,18 @@ import { selectTransaction } from '@/services/transactions'
 const READ_ERROR_CODE: ErrorCode = 'DB_READ_FAILED'
 
 /**
- * Memantau satu transaksi.
+ * Memantau satu transaksi, termasuk perubahan nama kategorinya.
  *
  * @param id transaksi.
  * @returns `transaction` (`undefined` bila tidak ada atau belum terbaca), `isLoaded`, dan
  *   `isFailed`. Efek samping: membaca database dan mencatat kode error.
  */
 export function useTransactionDetail(id: number) {
-  const { data, error, updatedAt } = useLiveQuery(selectTransaction(getDatabase(), id), [id])
+  const categoryVersion = useCategoryVersion()
+  const { data, error, updatedAt } = useLiveQuery(selectTransaction(getDatabase(), id), [
+    id,
+    categoryVersion,
+  ])
 
   useEffect(() => {
     // Hanya kode yang dicatat, karena pesan asli SQLite bisa memuat isi data.

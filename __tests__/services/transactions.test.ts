@@ -73,6 +73,7 @@ it('menyimpan pengeluaran dengan nilai bawaan lalu bisa dibaca', async () => {
     categoryId: findCategoryId('expense', 'Lainnya'),
     categoryName: 'Lainnya',
     categorySystemKey: 'other',
+    categoryIconKey: null,
     store: null,
     note: null,
     source: 'manual',
