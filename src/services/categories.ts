@@ -37,17 +37,24 @@ export function selectCategoryChanges(db: AppDatabase) {
   return db.select({ id: categories.id }).from(categories).limit(1)
 }
 
+/** Nama yang akan disimpan beserta jenisnya dan, saat ganti nama, pemiliknya. */
+type NameCandidate = {
+  type: CategoryType
+  name: string
+  /** Kategori yang sedang diganti nama, agar tidak dianggap kembar dengan dirinya. */
+  ownId?: number
+}
+
 /**
  * Memvalidasi nama terhadap kategori lain sejenis, lalu menyusun isi kolom namanya.
  *
  * @param db database aplikasi.
- * @param type jenis kategori.
- * @param name nama dari isian.
- * @param ownId kategori yang sedang diganti nama, agar tidak dianggap kembar dengan dirinya.
+ * @param candidate `type` jenis kategori; `name` nama dari isian; `ownId` kategori yang
+ *   sedang diganti nama.
  * @returns `name` rapi dan `nameKey`.
  * @throws `AppError` berkode hasil `validateCategoryName`.
  */
-function toNameColumns(db: AppDatabase, type: CategoryType, name: string, ownId?: number) {
+function toNameColumns(db: AppDatabase, { type, name, ownId }: NameCandidate) {
   const others = db
     .select({ name: categories.name })
     .from(categories)
@@ -76,7 +83,7 @@ export async function createCategory(
   name: string,
 ): Promise<number> {
   return runQuery('DB_WRITE_FAILED', () => {
-    const values = { type, ...toNameColumns(db, type, name) }
+    const values = { type, ...toNameColumns(db, { type, name }) }
     return db.insert(categories).values(values).returning({ id: categories.id }).get().id
   })
 }
@@ -97,7 +104,7 @@ export async function renameCategory(db: AppDatabase, id: number, name: string):
     if (!category) throw new AppError('DB_WRITE_FAILED')
     if (!canRenameCategory(category.systemKey)) throw new AppError('CATEGORY_PROTECTED')
 
-    const values = toNameColumns(db, category.type, name, id)
+    const values = toNameColumns(db, { type: category.type, name, ownId: id })
     db.update(categories).set(values).where(eq(categories.id, id)).run()
   })
 }

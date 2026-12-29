@@ -8,7 +8,8 @@ import { TRANSACTION_SOURCES, TRANSACTION_TYPES } from '@/lib/transaction-types'
 export const categories = sqliteTable(
   'categories',
   {
-    id: integer('id').primaryKey(),
+    // AUTOINCREMENT: form yang masih menunjuk id terhapus tidak boleh mengenai kategori baru.
+    id: integer('id').primaryKey({ autoIncrement: true }),
     name: text('name').notNull(),
     nameKey: text('name_key').notNull(),
     type: text('type', { enum: CATEGORY_TYPES }).notNull(),

@@ -411,3 +411,36 @@ Catatan untuk task 9 (belum berdampak sekarang):
 - Kategori bawaan yang diganti nama kehilangan ikonnya, karena ikon dipilih dari nama (`category-icons.ts:20`).
 
 Saran test: simpan test form dengan navigator asli; test sekarang meniru `usePreventRemove` sehingga urutan "tersimpan lalu tutup tanpa dialog" tidak terkunci.
+
+## QA task 8-9 (dd8617e..c4ded12), 2026-12-29
+
+### Hasil uji
+- `bash scripts/cek.sh` sebelum test sementara QA dibuat: SEMUA AMAN, 28 suite, 294 test lulus, 4 pemeriksaan, 0 peringatan.
+- Test sementara `__tests__/zz_qa/qa.test.tsx`: 6 skenario dijalankan (test ini mencetak perilaku, bukan menegaskan). Belum dihapus karena izin `rm` ditolak.
+- Migrasi 0002 (better-sqlite3): gagal di tengah dibatalkan penuh (kolom `icon_key` tidak ada, versi tetap 2), ulang berhasil, transaksi utuh, foreign key menyala. Kategori bawaan yang sudah diganti nama tidak diberi ikon (jatuh ke Tag); tidak bisa terjadi di rilis lama karena ganti nama baru ada di task 9. Database baru dan upgrade: tercakup test proyek.
+- Hapus kategori terpakai, gagal di tengah: dibatalkan, transaksi tetap di kategori lama.
+- Tidak dijalankan: HP, adb, Metro, expo-sqlite asli, mode pesawat.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.7 Ubah, hapus dengan konfirmasi, daftar mengikuti | Lulus (jest). Total belum ada (fase 2) |
+| F-01.9 Tambah, ganti nama, hapus; transaksi pindah ke "Lainnya" | Lulus dengan temuan T1. "Lainnya" tidak bisa diganti nama (T5) |
+| F-01.10 Nama kosong atau sama ditolak | Lulus untuk kosong dan beda huruf besar; celah di T4 |
+| F-01.11 Tanpa internet | Belum diuji di HP |
+
+### Temuan
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| T1 | sedang | sekarang | `src/db/schema.ts:11`, `src/features/transaksi/category-picker.tsx:36-44` | Buat "Hobi". Di form pilih "Hobi", ketuk "Kelola", hapus "Hobi", tambah "Zakat", kembali, Simpan. Sama untuk form ubah | Pilihan kembali ke "Lainnya" | Id dipakai ulang (11 dan 11): "Zakat" terpilih sendiri dan transaksi tersimpan di "Zakat". Perbaikan: AUTOINCREMENT pada `categories.id` (seperti task 59) |
+| T2 | sedang, dari kode, belum diukur | boleh ditunda, sebelum task 16 | `src/services/categories.ts:128`, `src/features/transaksi/use-transaction-list.ts:24` | Hapus kategori yang dipakai ribuan transaksi saat daftar sudah pernah dibuka | Selesai cepat | expo-sqlite mengirim kejadian per baris (`sqlite3_update_hook`), jadi daftar penuh bisa dibaca ulang sebanyak baris yang dipindah; layar bisa macet |
+| T3 | ringan | boleh ditunda | `src/features/transaksi/category-picker.tsx:42` | Ubah transaksi, hapus kategorinya lewat "Kelola", kembali, tekan kembali tanpa mengubah apa pun | Keluar langsung | "Buang isian?" muncul (dirty = true) |
+| T4 | ringan | boleh ditunda | `src/lib/category-name.ts:69-73` | (a) Ada "Kafé", tambah "Kafe"+U+200B+U+0301. (b) Tambah "Bel"+U+0430+"nja" (a Kiril). (c) Nama hanya U+0301. (d) Nama "Kelola" | Ditolak | Semua diterima. (a) karena tidak dinormalkan lagi setelah karakter tak tampak dibuang. (d) menghasilkan dua chip "Kelola" |
+| T5 | ringan (keputusan) | sekarang, tanyakan Bos | `src/lib/category-types.ts:37` | L-09, lihat baris "Lainnya" | PRD matriks: ubah "ya", hanya hapus yang dikecualikan | Tidak ada tombol ubah; keputusan ini tidak tercatat di PROJECT.md |
+| T6 | ringan (proses) | sekarang | `docs/PROGRESS.md` | Cari task 8 dan 9 | Tercatat | Tidak ada catatan |
+
+Kecil, boleh ditunda: hitungan huruf nama kategori memakai UTF-16 (`category-name-dialog.tsx:70-71`), sedangkan validasi memakai titik kode, jadi satu emoji dihitung 2 di layar.
+
+Komentar tersedia di fungsi dan komponen baru pada diff yang dibaca; tidak ada `console.log` atau `debugger` di `src/`.

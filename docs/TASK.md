@@ -181,6 +181,24 @@ Aturan untuk semua task:
   - Selesai bila: daftar tidak memuat semua baris sekaligus
   - Belajar: limit dan offset | coba ubah ukuran halaman
 
+- [ ] 64. [mobile] Hapus kategori yang dipakai banyak transaksi tidak membuat daftar macet (QA T2, sebelum task 16)
+  - File: `src/features/transaksi/use-transaction-list.ts`, `src/services/categories.ts`
+  - Langkah: ukur dulu di HP dengan ribuan transaksi; gabungkan kejadian perubahan bila memang dibaca ulang per baris
+  - Selesai bila: daftar tetap responsif dan hasil ukur dicatat
+  - Belajar: live query | hitung berapa kali query jalan
+
+- [ ] 65. [mobile] Temuan QA task 8-9 (boleh ditunda)
+  - File: `src/features/transaksi/category-picker.tsx`, `src/lib/category-name.ts`
+  - Langkah: menghapus kategori terpilih tidak memicu "Buang isian?"; tolak nama yang tampak sama karena karakter lebar nol atau hanya tanda aksen
+  - Selesai bila: tiap kasus punya test
+  - Belajar: normalisasi teks | tambah satu nama di test
+
+- [ ] 66. [refaktor] Saran Miku task 9 (boleh ditunda)
+  - File: `src/features/kategori/`, `src/features/transaksi/`, `src/components/`
+  - Langkah: hitungan huruf dialog sama dengan validasi; kode error khusus nama kepanjangan (API.md, perlu persetujuan Bos); `console.warn` saat live query kategori gagal; satukan footer tombol dan kotak ikon; pindahkan bagian bersama agar fitur tidak saling impor; pecah komponen panjang
+  - Selesai bila: `cek.sh` hijau
+  - Belajar: komponen bersama | pindahkan satu komponen
+
 ## Fase 2: Dashboard (F-02)
 
 - [ ] 12. [mobile] Perhitungan periode dan total (F-02.1, F-02.3, F-01.5, F-01.6) — cek: `npm test`

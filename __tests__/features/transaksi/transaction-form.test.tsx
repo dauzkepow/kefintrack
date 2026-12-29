@@ -14,7 +14,7 @@ import { seedDefaultCategories } from '@/db/seed'
 import type { AppDatabase } from '@/db/types'
 import { TransactionForm } from '@/features/transaksi/transaction-form'
 import { useAmountFocus } from '@/features/transaksi/use-form-navigation'
-import { listCategories } from '@/services/categories'
+import { createCategory, deleteCategory, listCategories } from '@/services/categories'
 import { listTransactions } from '@/services/transactions'
 
 const mockDatabase: { current?: AppDatabase } = {}
@@ -27,6 +27,7 @@ const mockNavigation = {
     return jest.fn()
   },
 }
+const mockDatabaseListeners = new Set<(event: { tableName: string }) => void>()
 const mockGuard: {
   isActive: boolean
   onBlocked?: (event: { data: { action: unknown } }) => void
@@ -34,12 +35,17 @@ const mockGuard: {
 
 jest.mock('@/db/client', () => ({ getDatabase: () => mockDatabase.current }))
 // Kategori dipantau lewat pendengar perubahan expo-sqlite.
-jest.mock('expo-sqlite', () => ({ addDatabaseChangeListener: () => ({ remove: () => {} }) }))
+jest.mock('expo-sqlite', () => ({
+  addDatabaseChangeListener: (listener: (event: { tableName: string }) => void) => {
+    mockDatabaseListeners.add(listener)
+    return { remove: () => mockDatabaseListeners.delete(listener) }
+  },
+}))
 jest.mock('@react-native-community/datetimepicker', () => ({
   DateTimePickerAndroid: { open: jest.fn() },
 }))
 jest.mock('expo-router', () => ({
-  router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn() },
+  router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn(), navigate: jest.fn() },
   useNavigation: () => mockNavigation,
 }))
 jest.mock('expo-router/react-navigation', () => ({
@@ -67,6 +73,7 @@ let db: AppDatabase
 beforeEach(async () => {
   jest.useFakeTimers({ now: NOW })
   jest.clearAllMocks()
+  mockDatabaseListeners.clear()
   sqlite = new Database(':memory:')
   const database = drizzle(sqlite)
   migrate(database, { migrationsFolder: 'drizzle' })
@@ -86,6 +93,12 @@ afterEach(() => {
   jest.useRealTimers()
   sqlite.close()
 })
+
+/** Memberi tahu pendengar bahwa tabel kategori berubah. */
+const notifyCategoryChange = () =>
+  act(async () =>
+    mockDatabaseListeners.forEach((listener) => listener({ tableName: 'categories' })),
+  )
 
 /** Mengisi satu isian berdasarkan labelnya. */
 const type = (label: string, text: string) =>
@@ -289,4 +302,23 @@ it('membuka keyboard nominal sekali, setelah layar selesai masuk', async () => {
 
   mockListeners.transitionEnd({ data: { closing: false } })
   expect(focus).toHaveBeenCalledTimes(1)
+})
+
+it('tidak memilih sendiri kategori baru setelah kategori terpilih dihapus', async () => {
+  const hobbyId = await createCategory(db, 'expense', 'Hobi')
+  await notifyCategoryChange()
+  await type('Nominal', '15000')
+  await tap('Hobi')
+  await tap('Kelola')
+
+  // Di layar kelola: "Hobi" dihapus lalu "Zakat" ditambah, sebelum form sempat membaca ulang.
+  await deleteCategory(db, hobbyId)
+  await createCategory(db, 'expense', 'Zakat')
+  await notifyCategoryChange()
+
+  expect(screen.getByRole('radio', { name: 'Zakat' })).not.toBeChecked()
+  expect(screen.getByRole('radio', { name: 'Lainnya' })).toBeChecked()
+
+  await tap('Simpan')
+  expect((await listTransactions(db))[0]).toMatchObject({ categoryName: 'Lainnya' })
 })
