@@ -258,7 +258,7 @@ Aturan untuk semua task:
   - Selesai bila: hitungan bertahan setelah mulai ulang (test)
   - Belajar: hash vs teks asli | ubah PIN di test, lihat hash berubah
 
-- [ ] 18. [mobile] Layar buat PIN dan layar kunci (F-03.1, F-03.2, F-03.4) — cek: tutup aplikasi, buka lagi; tinggal 1 menit
+- [x] 18. [mobile] Layar buat PIN dan layar kunci (F-03.1, F-03.2, F-03.4) — cek: tutup aplikasi, buka lagi; tinggal 1 menit
   - File: `src/app/_layout.tsx`, `src/features/kunci/`
   - Langkah: L-01, L-02; gerbang kunci dan pewaktu latar belakang
   - Selesai bila: tanpa data sebelum PIN benar; isian form tidak hilang setelah buka kunci; tampil maksimal 2 detik

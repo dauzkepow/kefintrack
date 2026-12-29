@@ -10,9 +10,13 @@
  */
 import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytesAsync } from 'expo-crypto'
 import { getItemAsync, setItemAsync } from 'expo-secure-store'
+import { eq } from 'drizzle-orm'
 
-import { AppError } from '@/lib/errors'
+import { settings } from '@/db/schema'
+import type { AppDatabase } from '@/db/types'
+import { AppError, toErrorCode } from '@/lib/errors'
 import { validatePin } from '@/lib/validate-pin'
+import { runQuery } from '@/services/run-query'
 
 /** Salah berturut-turut sebanyak ini menahan input. */
 export const MAX_PIN_ATTEMPTS = 5
@@ -21,6 +25,8 @@ export const PIN_LOCK_MS = 30_000
 
 // Salt dan hash disatukan dalam satu nilai agar ganti PIN tidak bisa tersimpan separuh.
 const PIN_HASH_KEY = 'pin_hash'
+// Di database, bukan SecureStore: harus tetap ada bila kunci Keystore hilang.
+const PIN_MARKER_KEY = 'pin_created'
 const FAILED_COUNT_KEY = 'pin_failed_count'
 const SALT_BYTES = 16
 const RECORD_PATTERN = /^([0-9a-f]{32}):([0-9a-f]{64})$/
@@ -28,6 +34,15 @@ const COUNT_PATTERN = /^[0-9]+$/
 
 /** Hasil pemeriksaan PIN. `lockedUntil` (epoch ms) hanya ada bila input sedang ditahan. */
 export type VerifyPinResult = { ok: true } | { ok: false; lockedUntil?: number }
+
+/** Keadaan data PIN di SecureStore. */
+export type PinState = 'missing' | 'ready' | 'damaged'
+
+/**
+ * Layar yang harus tampil saat aplikasi dibuka. `lost` berarti PIN pernah dibuat tetapi
+ * datanya sudah hilang atau rusak.
+ */
+export type StartupState = 'create' | 'locked' | 'lost'
 
 // Batas tahan diukur dengan jam monoton `performance.now()`, bukan jam HP, agar memajukan atau
 // memundurkan jam tidak berpengaruh. Nilainya hilang saat aplikasi ditutup; karena hitungan
@@ -117,7 +132,7 @@ function lockedResult(remainingMs: number): VerifyPinResult {
  *
  * @returns hitungan salah, atau sisa tahanan bila input masih ditahan.
  *   Efek samping: memulai tahanan yang belum berjalan, atau mengakhiri yang sudah habis.
- * @throws `AppError('DB_READ_FAILED')`.
+ * @throws `AppError('DB_READ_FAILED' | 'DB_WRITE_FAILED')`.
  */
 async function checkLock(): Promise<{ failedCount: number } | { remainingMs: number }> {
   const failedCount = await readFailedCount()
@@ -127,6 +142,8 @@ async function checkLock(): Promise<{ failedCount: number } | { remainingMs: num
   const remainingMs = lockDeadline - performance.now()
   if (remainingMs > 0) return { remainingMs }
 
+  // Disimpan dulu: tanpa ini, pemeriksaan berikutnya memulai tahanan baru dari hitungan lama.
+  await writeSecure(FAILED_COUNT_KEY, '0')
   lockDeadline = null
   return { failedCount: 0 }
 }
@@ -180,7 +197,85 @@ async function attemptPin(pin: string): Promise<VerifyPinResult> {
  * @throws `AppError('DB_READ_FAILED')`; jangan dianggap "belum ada PIN".
  */
 export async function hasPin(): Promise<boolean> {
-  return (await readSecure(PIN_HASH_KEY)) !== null
+  return (await getPinState()) !== 'missing'
+}
+
+/**
+ * Memeriksa data PIN tanpa mengubahnya.
+ *
+ * @returns `missing` bila tidak ada, `damaged` bila bentuknya rusak, atau `ready`.
+ * @throws `AppError('DB_READ_FAILED')`.
+ */
+export async function getPinState(): Promise<PinState> {
+  const stored = await readSecure(PIN_HASH_KEY)
+  if (stored === null) return 'missing'
+  return RECORD_PATTERN.test(stored) ? 'ready' : 'damaged'
+}
+
+/**
+ * Memeriksa sisa tahanan, agar hitung mundur tampil juga setelah aplikasi dibuka ulang.
+ *
+ * @returns waktu tahanan berakhir (epoch ms), atau `null` bila input tidak ditahan.
+ *   Efek samping: memulai tahanan yang belum berjalan, atau mengakhiri yang sudah habis.
+ * @throws `AppError('DB_READ_FAILED' | 'DB_WRITE_FAILED')`.
+ */
+export function getPinLockedUntil(): Promise<number | null> {
+  return serialize(async () => {
+    const lock = await checkLock()
+    return 'remainingMs' in lock ? Date.now() + Math.ceil(lock.remainingMs) : null
+  })
+}
+
+/**
+ * Mencatat di database bahwa PIN pernah dibuat. Kegagalan hanya dicatat kodenya, karena PIN
+ * sudah tersimpan dan penanda ditulis ulang saat aplikasi dibuka berikutnya.
+ *
+ * @param db database aplikasi.
+ * @returns tidak ada; efek samping: menambah satu baris `settings` bila belum ada.
+ */
+function rememberPinCreated(db: AppDatabase): void {
+  try {
+    runQuery('DB_WRITE_FAILED', () => {
+      db.insert(settings).values({ key: PIN_MARKER_KEY, value: '1' }).onConflictDoNothing().run()
+    })
+  } catch (error) {
+    console.warn(toErrorCode(error))
+  }
+}
+
+/**
+ * Menentukan layar pembuka. Data yang hilang tidak dianggap "belum pernah punya PIN",
+ * supaya aplikasi tidak diam-diam terbuka seperti baru. Tidak ada data yang dihapus.
+ *
+ * @param db database aplikasi.
+ * @returns lihat `StartupState`. Efek samping: melengkapi penanda bila PIN ada.
+ * @throws `AppError('DB_READ_FAILED')`; aplikasi harus tetap terkunci.
+ */
+export async function getStartupState(db: AppDatabase): Promise<StartupState> {
+  const pinState = await getPinState()
+  if (pinState === 'ready') {
+    rememberPinCreated(db)
+    return 'locked'
+  }
+  if (pinState === 'damaged') return 'lost'
+
+  const marker = runQuery('DB_READ_FAILED', () =>
+    db.select().from(settings).where(eq(settings.key, PIN_MARKER_KEY)).get(),
+  )
+  return marker ? 'lost' : 'create'
+}
+
+/**
+ * Menyimpan PIN baru beserta penandanya.
+ *
+ * @param db database aplikasi.
+ * @param pin PIN 6 angka yang sudah diulang dengan benar.
+ * @returns selesai bila PIN tersimpan; efek samping: menulis SecureStore dan database.
+ * @throws sama dengan `setPin`.
+ */
+export async function saveNewPin(db: AppDatabase, pin: string): Promise<void> {
+  await setPin(pin)
+  rememberPinCreated(db)
 }
 
 /**

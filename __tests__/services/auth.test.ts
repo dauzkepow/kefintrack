@@ -190,6 +190,34 @@ describe('pembatasan percobaan', () => {
   })
 })
 
+describe('status tahanan', () => {
+  it('null bila tidak ditahan', async () => {
+    await enterWrongPin(4)
+
+    await expect(auth.getPinLockedUntil()).resolves.toBeNull()
+  })
+
+  it('melaporkan sisa tahanan, dan tahanan penuh setelah aplikasi dibuka ulang', async () => {
+    await enterWrongPin(5)
+    monotonicNow += 10_000
+
+    await expect(auth.getPinLockedUntil()).resolves.toBe(START_WALL_CLOCK + 20_000)
+    restartApp()
+
+    await expect(auth.getPinLockedUntil()).resolves.toBe(START_WALL_CLOCK + LOCK_MS)
+  })
+
+  it('tidak memulai tahanan baru setelah status melihat tahanan habis', async () => {
+    await enterWrongPin(5)
+    monotonicNow += LOCK_MS
+
+    await expect(auth.getPinLockedUntil()).resolves.toBeNull()
+
+    await expect(auth.getPinLockedUntil()).resolves.toBeNull()
+    await expect(auth.verifyPin(PIN)).resolves.toEqual({ ok: true })
+  })
+})
+
 describe('percobaan bersamaan', () => {
   it('menghitung semua percobaan yang dikirim sekaligus', async () => {
     const results = await Promise.all(Array.from({ length: 8 }, () => auth.verifyPin(WRONG_PIN)))

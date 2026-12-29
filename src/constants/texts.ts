@@ -160,3 +160,25 @@ export const DATE_TEXT = {
     'Desember',
   ],
 } as const
+
+/** Teks layar PIN (DESIGN L-01, L-02, dan bagian 6, 7, 9). */
+export const PIN_TEXT = {
+  create: 'Buat PIN',
+  repeat: 'Ulangi PIN',
+  enter: 'Masukkan PIN',
+  deleteDigit: 'Hapus angka',
+  filledDigits: (count: number, total: number) => `${count} dari ${total} angka terisi`,
+  mismatch: 'PIN tidak sama. Ulangi dari awal.',
+  saving: 'Menyimpan PIN...',
+  saveFailed: 'PIN gagal disimpan. Coba lagi.',
+  saved: 'PIN disimpan',
+  checking: 'Memeriksa...',
+  wrong: 'PIN salah',
+  held: (attempts: number, seconds: number) =>
+    `Salah ${attempts} kali. Coba lagi dalam ${seconds} detik.`,
+  failed: 'Gagal. Coba lagi.',
+  // Belum ada di DESIGN; menunggu persetujuan Bos.
+  lostTitle: 'PIN tidak bisa dibaca',
+  lostMessage: 'Data tetap aman. Buat PIN baru untuk membuka aplikasi.',
+  lostCreate: 'Buat PIN baru',
+} as const

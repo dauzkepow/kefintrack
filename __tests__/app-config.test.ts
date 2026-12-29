@@ -69,6 +69,13 @@ describe('createConfig', () => {
     },
   )
 
+  it.each(['production', 'development'])(
+    'menyembunyikan pratinjau recent apps pada %s',
+    (variant) => {
+      expect(createConfig(variant).plugins).toContain('./plugins/with-hidden-recents-preview')
+    },
+  )
+
   it.each(['production', 'development'])('mengunci mode terang pada varian %s', (variant) => {
     expect(createConfig(variant).userInterfaceStyle).toBe('light')
   })
