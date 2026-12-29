@@ -167,7 +167,7 @@ export function assertValidRange({ from, to }: Range): void {
 
 /**
  * Menyusun query daftar transaksi, terbaru dulu. Diekspor agar layar bisa memantaunya
- * lewat `useLiveQuery`.
+ * lewat `useCoalescedQuery`.
  *
  * @param db database aplikasi.
  * @param range rentang waktu inklusif; tanpa ini semua transaksi.
@@ -185,7 +185,7 @@ export function selectTransactionList(db: AppDatabase, range?: Range) {
 }
 
 /**
- * Menyusun query ringan penanda perubahan tabel transaksi, untuk dipantau `useLiveQuery` oleh
+ * Menyusun query ringan penanda perubahan tabel transaksi, untuk dipantau `useCoalescedQuery` oleh
  * layar yang angkanya dihitung lewat service (misalnya total per periode).
  *
  * @param db database aplikasi.

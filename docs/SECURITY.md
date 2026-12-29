@@ -92,3 +92,47 @@ Tidak berlaku di fase 1: login, sesi, hak akses, upload file, CORS, header serve
 ## Usulan untuk task 11
 
 S-03 sudah disetujui dan dikerjakan. Daftar file task 11 perlu ditambah `app.config.ts`, `__tests__/app-config.test.ts`, dan (bila S-03 disetujui) file config plugin. Urutan: S-01, S-03, lalu S-02 (build, tanda tangan, verifikasi). Setelah APK jadi, pemeriksaan APK (izin, manifest, sertifikat) dicatat di bagian ini.
+
+# Pemeriksaan keamanan fase 2
+
+Oleh Memeng, 2026-12-29, branch `task/12-fase2-dashboard` (`git diff main -- src`).
+
+Cara periksa: baca kode; `jest __tests__/db/seed-dev.test.ts __tests__/features/dev` (16 lulus); satu test bukti sementara (lulus, lalu dihapus). **Tidak** build, adb, atau Metro. APK release belum ada.
+
+**Wajib sekarang: tidak ada.** Tidak ada temuan kritis, tinggi, atau sedang.
+
+## Jawaban tiga pertanyaan
+
+**1. Data uji di APK production: tidak bisa aktif** (terbukti di kode dan test; belum diuji di APK).
+- `isDevVariant()` (`src/db/seed-dev.ts:46-48`) mensyaratkan `__DEV__` **dan** folder database memuat `/id.kefintrack.app.dev/`. Build release membuat `__DEV__` false, dan APK harian beridentitas `id.kefintrack.app`. Folder tidak diketahui berarti mati.
+- `insertSeedData` dan `deleteSeedData` memeriksa ulang sendiri, tidak hanya menyembunyikan tombol. Tidak ada tautan (deep link) yang menjalankannya.
+
+**2. "Hapus data uji": transaksi asli aman** (terbukti).
+- Hanya baris `created_at = -1` yang dihapus. Transaksi baru selalu diisi `Date.now()`, dan ubah transaksi tidak menyentuh `created_at` (dicoba menyelipkan `-1` lewat input ubah: diabaikan). Tidak ada perintah ubah data di `deleteSeedData`.
+- Kategori "Data uji" yang sudah dibuat pengguna **sebelum** tombol tambah tidak dicatat, jadi tidak dihapus. Kategori buatan seed yang dipakai transaksi asli juga dipertahankan.
+- Baris data uji yang kamu ubah tetap dianggap data uji dan ikut terhapus. Ini sudah disebut di dialog konfirmasi.
+
+**3. Log: tidak ada data keuangan atau nama** (terbukti di `src/`). Semua `console.warn` hanya berisi kode error, termasuk yang baru (laporan periode, nama panggilan, data uji). Hasil ukur waktu hanya tampil di layar. Log native APK release belum diperiksa.
+
+## Temuan (semua boleh ditunda)
+
+### F2-01 (Rendah) Kategori seed yang sudah diganti nama ikut terhapus. TERBUKTI
+- **Lokasi:** `src/db/seed-dev.ts:166-186` (`removeSeedCategory` hanya melihat id tercatat).
+- **Dampak:** kategori "Data uji" buatan tombol, yang kamu ganti nama (misalnya "Liburan") untuk dipakai sendiri tetapi belum ada transaksi aslinya, hilang saat "Hapus data uji". Tidak ada transaksi yang hilang. Hanya varian dev.
+- **Saran:** hapus hanya bila `nameKey` masih sama dengan "Data uji"; tambah test.
+
+### F2-02 (Rendah) Kode data uji ikut terbawa di APK harian. DUGAAN
+- **Lokasi:** `src/app/(tabs)/pengaturan.tsx` mengimpor `DevDataSection` secara statis.
+- **Dampak:** kodenya mati tetapi ada di bundel. Tidak bisa dijalankan pengguna; hanya relevan bagi orang yang membongkar dan mengubah APK.
+- **Saran:** boleh dibiarkan.
+
+### F2-03 (Rendah) Penanda data uji dan pulihkan backup. DUGAAN (fitur belum ada)
+- **Dampak:** backup dari varian dev yang dipulihkan ke aplikasi harian akan membawa baris data uji, dan aplikasi harian tidak punya tombol hapusnya.
+- **Saran:** saat mengerjakan fase 6, hapus data uji sebelum backup, atau pulihkan menolak/melewati `created_at = -1`.
+
+## Lainnya
+
+- SQL injection: query baru (`summary.ts`, `settings.ts`) berparameter lewat Drizzle. Nama panggilan dibatasi 20 karakter dan hanya ditampilkan sebagai teks.
+- `package.json` tidak berubah; `npm audit --omit=dev` tetap 11 (6 tinggi, 5 sedang), sama dengan S-06. `react-native-svg` kini dipakai layar baru, tetapi hanya impor utama, bukan `react-native-svg/css` yang rentan.
+- Tidak ada perubahan izin, manifest, atau konfigurasi build. S-01 dan S-02 tetap harus dicek pada APK harian pertama.
+- APK harian belum dibuat (task 11). Selama catatan asli disimpan di varian dev, ingat bahwa build debug bisa dibaca lewat USB debugging (dugaan, tidak diuji karena HP sedang dipakai).

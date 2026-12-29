@@ -1,4 +1,9 @@
 /** Teks bagian "Data uji" di Pengaturan; hanya tampil di varian dev. */
+
+/** Hasil ukur baca: jumlah baris daftar dan lama tiap bacaan dalam milidetik. */
+type ReadTimes = { rows: number; listMs: number; monthMs: number; yearMs: number }
+
+/** Kalimat tombol, konfirmasi, dan hasil data uji. */
 export const DEV_TEXT = {
   group: 'Data uji (khusus dev)',
   add: 'Tambah 10.000 data uji',
@@ -16,7 +21,7 @@ export const DEV_TEXT = {
   cancel: 'Batal',
   added: (rows: number, ms: number) => `${rows} data uji ditambahkan dalam ${ms} ms`,
   removed: (rows: number, ms: number) => `${rows} data uji dihapus dalam ${ms} ms`,
-  times: (rows: number, listMs: number, monthMs: number, yearMs: number) =>
+  times: ({ rows, listMs, monthMs, yearMs }: ReadTimes) =>
     `Daftar (${rows} baris): ${listMs} ms\nBeranda bulan ini: ${monthMs} ms\nBeranda tahun ini: ${yearMs} ms`,
   failed: 'Gagal. Coba lagi.',
 } as const

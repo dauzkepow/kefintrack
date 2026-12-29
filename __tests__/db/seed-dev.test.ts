@@ -171,6 +171,20 @@ it('kategori "Data uji" buatan sendiri tidak ikut terhapus', async () => {
   expect(findSeedCategory()?.id).toBe(ownId)
 })
 
+it('kategori data uji yang sudah diganti nama tidak ikut terhapus', async () => {
+  insertSeedData(db)
+  const seedId = findSeedCategory()!.id
+  db.update(categories)
+    .set({ name: 'Liburan', nameKey: 'liburan' })
+    .where(eq(categories.id, seedId))
+    .run()
+
+  expect(deleteSeedData(db)).toBe(SEED_COUNT)
+
+  expect(db.select().from(categories).where(eq(categories.id, seedId)).get()?.name).toBe('Liburan')
+  expect(db.select().from(settings).all()).toEqual([])
+})
+
 it('data uji tetap bisa dihapus sesudah kategorinya dihapus (uji task 64)', async () => {
   await addReal()
   insertSeedData(db)

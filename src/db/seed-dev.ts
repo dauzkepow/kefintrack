@@ -2,7 +2,7 @@
  * Data uji untuk mengukur performa (task 16). Hanya bisa jalan di varian dev: fungsi penulis
  * menolak bekerja di tempat lain, agar data keuangan asli tidak pernah tercampur data palsu.
  */
-import { count, eq } from 'drizzle-orm'
+import { and, count, eq } from 'drizzle-orm'
 import { defaultDatabaseDirectory } from 'expo-sqlite'
 
 import { categories, settings, transactions } from '@/db/schema'
@@ -94,7 +94,7 @@ function ensureSeedCategory(db: AppDatabase): number {
  * @returns id kategori data uji dan kategori lain per jenis; efek samping: lihat
  *   `ensureSeedCategory`.
  */
-function seedCategories(db: AppDatabase): SeedCategories {
+function collectSeedCategories(db: AppDatabase): SeedCategories {
   const seed = ensureSeedCategory(db)
   const rows = db.select({ id: categories.id, type: categories.type }).from(categories).all()
   const idsOf = (type: 'expense' | 'income') =>
@@ -110,7 +110,7 @@ function seedCategories(db: AppDatabase): SeedCategories {
  * @param ids kategori tujuan.
  * @returns isi kolom satu transaksi.
  */
-function seedRow(index: number, now: number, ids: SeedCategories) {
+function buildSeedRow(index: number, now: number, ids: SeedCategories) {
   const isTransfer = index % TRANSFER_EVERY === TRANSFER_EVERY - 1
   const isIncome = !isTransfer && index % INCOME_EVERY === 0
   const pool = isIncome ? ids.income : ids.expense
@@ -147,10 +147,12 @@ export function insertSeedData(db: AppDatabase): number {
   assertDevVariant()
   const now = Date.now()
   db.transaction((tx) => {
-    const ids = seedCategories(tx)
+    const ids = collectSeedCategories(tx)
     for (let start = 0; start < SEED_COUNT; start += ROWS_PER_INSERT) {
       const size = Math.min(ROWS_PER_INSERT, SEED_COUNT - start)
-      const rows = Array.from({ length: size }, (_, offset) => seedRow(start + offset, now, ids))
+      const rows = Array.from({ length: size }, (_, offset) =>
+        buildSeedRow(start + offset, now, ids),
+      )
       tx.insert(transactions).values(rows).run()
     }
   })
@@ -159,6 +161,7 @@ export function insertSeedData(db: AppDatabase): number {
 
 /**
  * Menghapus kategori "Data uji" buatan `insertSeedData` bila sudah tidak dipakai transaksi.
+ * Kategori yang sudah diganti nama dianggap milik pengguna dan dibiarkan.
  *
  * @param db database atau transaksi database.
  * @returns tanpa nilai; efek samping: bisa menghapus satu kategori dan satu pengaturan.
@@ -181,7 +184,11 @@ function removeSeedCategory(db: AppDatabase): void {
   // Transaksi asli yang dicatat di kategori ini tidak boleh kehilangan kategorinya.
   if (inUse) return
 
-  db.delete(categories).where(eq(categories.id, id)).run()
+  const isStillSeed = and(
+    eq(categories.id, id),
+    eq(categories.nameKey, toNameKey(SEED_CATEGORY_NAME)),
+  )
+  db.delete(categories).where(isStillSeed).run()
   db.delete(settings).where(eq(settings.key, SEED_CATEGORY_SETTING)).run()
 }
 

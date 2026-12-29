@@ -11,7 +11,7 @@ import { listTransactions } from '@/services/transactions'
  * @param work pekerjaan yang diukur.
  * @returns hasil pekerjaan dan lamanya dalam milidetik bulat.
  */
-export async function timed<Result>(work: () => Promise<Result>) {
+export async function measureTime<Result>(work: () => Promise<Result>) {
   const startedAt = Date.now()
   const result = await work()
   return { result, ms: Date.now() - startedAt }
@@ -40,12 +40,12 @@ async function readHome(db: AppDatabase, kind: PeriodKind): Promise<void> {
  * @throws `AppError('DB_READ_FAILED')`.
  */
 export async function measureReads(db: AppDatabase) {
-  const list = await timed(async () => {
+  const list = await measureTime(async () => {
     const items = await listTransactions(db)
     groupByDay(items, Date.now())
     return items.length
   })
-  const month = await timed(() => readHome(db, 'month'))
-  const year = await timed(() => readHome(db, 'year'))
+  const month = await measureTime(() => readHome(db, 'month'))
+  const year = await measureTime(() => readHome(db, 'year'))
   return { rows: list.result, listMs: list.ms, monthMs: month.ms, yearMs: year.ms }
 }

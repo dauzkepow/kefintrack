@@ -30,7 +30,7 @@ export function PeriodSummary() {
         {/* Digulir agar tidak terpotong di layar pendek atau huruf yang diperbesar. */}
         <ScrollView contentContainerClassName="grow pb-4">
           <FadeIn key={`${kind}-${range.from}`}>
-            {/* `key` memasang ulang, satu-satunya cara mengosongkan error `useLiveQuery`. */}
+            {/* `key` memasang ulang, satu-satunya cara mengosongkan error `useCoalescedQuery`. */}
             <PeriodTotals
               key={attempt}
               range={range}
