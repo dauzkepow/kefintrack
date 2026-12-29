@@ -160,14 +160,14 @@ function selectWithCategory(db: AppDatabase) {
  * @returns tanpa nilai.
  * @throws `AppError('RANGE_INVALID')`.
  */
-function assertValidRange({ from, to }: Range): void {
+export function assertValidRange({ from, to }: Range): void {
   // Ditulis sebagai negasi agar `NaN`, yang selalu gagal dibandingkan, ikut tertolak.
   if (!(from <= to)) throw new AppError('RANGE_INVALID')
 }
 
 /**
  * Menyusun query daftar transaksi, terbaru dulu. Diekspor agar layar bisa memantaunya
- * lewat `useLiveQuery`.
+ * lewat `useCoalescedQuery`.
  *
  * @param db database aplikasi.
  * @param range rentang waktu inklusif; tanpa ini semua transaksi.
@@ -182,6 +182,17 @@ export function selectTransactionList(db: AppDatabase, range?: Range) {
       // `id` sebagai penentu urutan bila waktunya persis sama.
       .orderBy(desc(transactions.occurredAt), desc(transactions.id))
   )
+}
+
+/**
+ * Menyusun query ringan penanda perubahan tabel transaksi, untuk dipantau `useCoalescedQuery` oleh
+ * layar yang angkanya dihitung lewat service (misalnya total per periode).
+ *
+ * @param db database aplikasi.
+ * @returns query yang belum dijalankan, paling banyak satu baris.
+ */
+export function selectTransactionChanges(db: AppDatabase) {
+  return db.select({ id: transactions.id }).from(transactions).limit(1)
 }
 
 /**

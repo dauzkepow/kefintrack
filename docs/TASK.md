@@ -175,7 +175,7 @@ Aturan untuk semua task:
   - Selesai bila: tiap kasus punya test; pesan jam dicek di HP
   - Belajar: membersihkan input | tambah satu kasus di test money
 
-- [ ] 63. [refaktor] Daftar transaksi dimuat bertahap (boleh ditunda sampai data banyak)
+- [ ] 63. [refaktor] Daftar transaksi dimuat bertahap (di HP 10.001 baris: 1.352 ms, target 1 detik)
   - File: `src/services/transactions.ts`, `docs/API.md`
   - Langkah: atur paginasi di API.md lewat persetujuan Bos, lalu terapkan
   - Selesai bila: daftar tidak memuat semua baris sekaligus
@@ -207,35 +207,47 @@ Aturan untuk semua task:
 
 ## Fase 2: Dashboard (F-02)
 
-- [ ] 12. [mobile] Perhitungan periode dan total (F-02.1, F-02.3, F-01.5, F-01.6) — cek: `npm test`
+- [x] 12. [mobile] Perhitungan periode dan total (F-02.1, F-02.3, F-01.5, F-01.6) — cek: `npm test`
   - File: `src/lib/period.ts`, `src/services/summary.ts`
   - Langkah: rentang hari/minggu Senin/bulan/tahun; total dan rincian kategori
   - Selesai bila: test batas tengah malam dan akhir bulan lulus; rincian = total
   - Belajar: `Date` dan epoch | hitung di kertas minggu yang memuat hari ini
 
-- [ ] 13. [mobile] Beranda: periode dan kartu total (F-02.1, F-02.2, F-02.4, F-02.5) — cek: ganti periode dan geser, angka cocok dengan daftar
+- [x] 13. [mobile] Beranda: periode dan kartu total (F-02.1, F-02.2, F-02.4, F-02.5) — cek: ganti periode dan geser, angka cocok dengan daftar
   - File: `src/app/(tabs)/index.tsx`, `src/features/beranda/`
   - Langkah: L-04 urutan 3-5; kosong dan gagal
   - Selesai bila: mulai di Bulanan; gagal baca menampilkan "Coba lagi", bukan `Rp0`
   - Belajar: `useState` untuk pilihan | ubah periode awal ke Harian lalu kembalikan
 
-- [ ] 14. [mobile] Sapaan dan nama panggilan (F-02.6, F-02.7, F-02.8) — cek: ubah nama di Pengaturan, Beranda ikut berubah
+- [x] 14. [mobile] Sapaan dan nama panggilan (F-02.6, F-02.7, F-02.8) — cek: ubah nama di Pengaturan, Beranda ikut berubah
   - File: `src/services/settings.ts`, `src/app/(tabs)/pengaturan.tsx`, `src/features/beranda/`
   - Langkah: avatar + sapaan sesuai jam; isian "Nama panggilan" (awal "Bayu", maks 20)
   - Selesai bila: nama kosong ditolak; nama bertahan setelah aplikasi ditutup
   - Belajar: simpan pengaturan di tabel key-value | tambah test sapaan jam 11.00
 
-- [ ] 15. [mobile] Grafik bulat dan rincian kategori (F-02.3) — cek: jumlah rincian sama dengan total
+- [x] 15. [mobile] Grafik bulat dan rincian kategori (F-02.3) — cek: jumlah rincian sama dengan total
   - File: `src/features/beranda/`
   - Langkah: donat `react-native-svg`, pilihan Pengeluaran/Pemasukan, "Kategori lain" bila lebih dari 6
   - Selesai bila: periode kosong menampilkan lingkaran abu dan "Belum ada transaksi"
   - Belajar: SVG dasar | ubah ketebalan cincin
 
-- [ ] 16. [mobile] Test, security, dan performa fase 2 (F-02.1 sampai F-02.8) — cek: isi 10.000 transaksi di varian dev, Beranda dan daftar maksimal 1 detik
+- [x] 16. [mobile] Test, security, dan performa fase 2 (F-02.1 sampai F-02.8) — cek: isi 10.000 transaksi di varian dev, Beranda dan daftar maksimal 1 detik
   - File: `src/db/seed-dev.ts`, `__tests__/`
   - Langkah: skrip data uji (tidak bisa jalan di varian produksi); test tidak normal; cek tidak ada data di log
   - Selesai bila: target waktu tercapai atau temuan dicatat sebagai task
   - Belajar: indeks database | baca indeks `occurred_at` di skema
+
+- [ ] 68. [mobile] Temuan QA task 12-15 (boleh ditunda, P2 perlu keputusan Bos)
+  - File: `src/features/beranda/`
+  - Langkah: putuskan periode yang dibuka saat ganti jenis periode (P2) lalu pastikan tahun baru ikut pindah (P3); cek di HP jumlah sangat besar tidak mendesak nama kategori (P4)
+  - Selesai bila: tiap perubahan punya test
+  - Belajar: state periode | pindah jenis periode dan catat hasilnya
+
+- [ ] 69. [refaktor] Saran Miku task 12-15 (boleh ditunda)
+  - File: `src/features/`, `src/lib/`, `src/components/`
+  - Langkah: pecah fungsi panjang Beranda dan nama panggilan; satukan `CENTERED_TEXT` dan `READ_ERROR_CODE`; pindahkan `useNow`, `useNickname`, `TABULAR_NUMBERS` ke tempat bersama; `getPeriodBounds`, `HOURS_PER_DAY`; hitungan huruf nama panggilan sama dengan validasi; samakan avatar dan gradasi dengan DESIGN (perlu persetujuan Bos)
+  - Selesai bila: `cek.sh` hijau
+  - Belajar: komponen bersama | pindahkan satu konstanta
 
 ## Fase 3: Kunci keamanan (F-03)
 

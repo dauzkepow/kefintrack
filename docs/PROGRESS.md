@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Fase 1 selesai dikodekan di branch `task/fase1-catat-manual`, menunggu Bos cek dan merge. Belum selesai: uji di HP (task 60, 62, langkah manual di QA.md) dan APK harian (task 11, menunggu keystore Bos). Berikutnya: fase 2, satu branch dan satu PR per fase.
+Fase 2 selesai di branch `task/12-fase2-dashboard`, menunggu Bos merge. Sisa: daftar 10.000 baris lewat target (task 63), ukur hapus kategori massal (task 64), uji HP fase 1 (task 60, 62), APK harian (task 11, keystore ditunda Bos). Berikutnya: fase 3.
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -20,6 +20,12 @@ Fase 1 selesai dikodekan di branch `task/fase1-catat-manual`, menunggu Bos cek d
 - Belum selesai:
 - PR:
 -->
+### [2026-12-29] Fase 2 — task 12-16 dan 64 (Mbot)
+- Dikerjakan: hitungan periode dan total (12); kartu total (13); sapaan dan nama panggilan (14); donat dan rincian (15); data uji khusus dev dan penggabungan baca ulang (16, 64); perbaikan usapan periode.
+- File diubah: src/, __tests__/, docs/
+- Keputusan: tidak ada migrasi dan tidak ada paket baru; gradasi kartu memakai react-native-svg (menunggu persetujuan).
+- Hasil uji: `bash scripts/cek.sh` hijau, 550 test lulus. Beranda tampil di HP.
+- Belum selesai: ukur 10.000 transaksi di HP; task 68-69 ditunda.
 ### [2026-12-29] Fase 1 — task 52, 54, 57-59, 6-10, 62, 11 (Mbot, Kiki)
 - Dikerjakan: aturan lint lapisan (52); rapikan komponen (54, 58); test service (57); id transaksi dan kategori tidak dipakai ulang (59 dan temuan QA); form tambah (6); daftar (7); detail, ubah, hapus (8); kelola kategori (9); temuan QA isian dan daftar (62); test kasus tidak normal (10); persiapan APK harian dan penutupan salinan data (11).
 - File diubah: src/, drizzle/ (migrasi 0001-0003), __tests__/, tools/, plugins/, app.config.ts, package.json, docs/

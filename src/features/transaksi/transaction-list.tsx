@@ -98,7 +98,7 @@ function TransactionListContent({ onRetry }: TransactionListContentProps) {
 export function TransactionList() {
   const [attempt, setAttempt] = useState(0)
 
-  // `key` memasang ulang isinya, satu-satunya cara mengosongkan error `useLiveQuery`.
+  // `key` memasang ulang isinya, satu-satunya cara mengosongkan error `useCoalescedQuery`.
   return (
     <TransactionListContent key={attempt} onRetry={() => setAttempt((previous) => previous + 1)} />
   )

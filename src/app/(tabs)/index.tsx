@@ -1,12 +1,17 @@
-/** Layar Beranda; isinya dikerjakan di task lain. */
+/** Layar Beranda (L-04); isinya di features/beranda. */
 import { Screen } from '@/components/screen'
-import { MENU_TEXT } from '@/constants/texts'
+import { GreetingHeader } from '@/features/beranda/greeting-header'
+import { PeriodSummary } from '@/features/beranda/period-summary'
 
 /**
- * Menampilkan judul layar Beranda. Tanpa props.
+ * Menampilkan sapaan dan ringkasan periode. Tanpa props.
  *
- * @returns layar kosong berjudul.
+ * @returns layar Beranda.
  */
 export default function HomeScreen() {
-  return <Screen title={MENU_TEXT.home} />
+  return (
+    <Screen header={<GreetingHeader />}>
+      <PeriodSummary />
+    </Screen>
+  )
 }

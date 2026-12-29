@@ -523,3 +523,41 @@ Tidak ada temuan kritis. Tidak ada perintah di DEPLOY.md yang menghapus data apl
 | Q8 | ringan | boleh ditunda | `tools/apk-checks.js:47-60,88-101` | Beri `findManifestProblems` manifest ber-`networkSecurityConfig`, atau skema tambahan berupa referensi `=@0x...` | Ditolak | Lolos (dijalankan). Isi file aturan cadangan juga tidak diperiksa. Belum ada sumber nyata di proyek |
 
 Komentar tersedia di fungsi baru; tidak ada kode debug. Task antarmuka: tidak ada, DESIGN.md tidak berlaku.
+
+## QA fase 2: Beranda, task 12-15 (main..1addeda), 2026-12-29
+
+### Hasil uji
+- `bash scripts/cek.sh`: `Test Suites: 46 passed, 46 total`, `Tests: 513 passed, 513 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Sisanya tinjauan kode, termasuk `PanResponder.js` (React Native 0.86.3) dan `useLiveQuery`.
+- **Test tambahan QA tidak jalan:** perintah membuat dan menjalankan test sementara ditolak izin, tidak diulang lewat jalan lain. Tidak ada berkas sementara tertinggal.
+- Tidak dijalankan: HP, adb, Metro, uji 10.000 transaksi (task 16).
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-02.1 Total Harian/Mingguan/Bulanan/Tahunan | Lulus (jest). Mingguan di layar hanya lewat test fungsi rentang dan label |
+| F-02.2 Geser periode | Tombol: lulus (jest). Usapan: **diperkirakan gagal untuk usapan biasa** (P1), tidak ada test komponennya |
+| F-02.3 Grafik dan rincian = total | Lulus (jest, termasuk 8 kategori dan biaya) |
+| F-02.4 Kosong `Rp0` + "Belum ada transaksi" | Lulus (jest) |
+| F-02.5 Gagal baca + "Coba lagi", tanpa `Rp0` | Lulus (jest) |
+| F-02.6 Nama awal "Bayu" | Lulus (jest) |
+| F-02.7 Ganti nama, bertahan | Lulus (jest, pasang ulang). Tutup aplikasi sungguhan belum diuji |
+| F-02.8 Nama kosong/spasi ditolak | Lulus (jest) |
+
+Lulus di jest juga: ganti nama dan hapus kategori, gagal tulis nama, sapaan berganti jam 11.00, periode berjalan pindah saat tahun berganti, "Kurangi animasi". DESIGN L-04 dan L-14 cocok menurut kode (spanduk urutan 2 milik fase 5); tampilan di HP belum diuji. Komentar tersedia di fungsi baru; hanya `console.warn` berisi kode error, tidak ada kode debug.
+
+### Temuan
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| P1 | sedang, dari kode | **sekarang** (cek di HP) | `src/features/beranda/swipe-area.tsx:20-26` | Di Beranda, usap isi ke samping sekitar 1,5 cm (60-90 dp), atau jentik cepat | Periode berganti (ambang 48 dp) | `onResponderGrant` mengembalikan `dx`/`dy` ke 0 setelah direbut pada 48 dp, lalu saat dilepas diminta 48 dp **lagi**. Perlu total sekitar 96 dp atau lebih; usapan pendek atau cepat diam saja. Test hanya menguji `getSwipeStep` |
+| P2 | ringan, dari kode | boleh ditunda (perlu keputusan) | `src/features/beranda/use-period-selection.ts:18-28` | Bulanan, tekan sebelumnya (November), pilih Harian atau Mingguan | Periode yang wajar, mis. berjalan bila memuat hari ini | Harian jadi 1 Nov; Mingguan jadi "26 Okt – 1 Nov 2026". PRD/DESIGN tidak mengatur |
+| P3 | ringan, dari kode | boleh ditunda | `src/features/beranda/period-selection.ts` (`shiftAnchor`) | Bulanan sebelumnya, pilih Tahunan (2026, tahun berjalan), biarkan sampai 2027 | Ikut pindah ke 2027 | Jangkar 1 Nov masih tersimpan, tetap 2026 |
+| P4 | ringan, dari kode | boleh ditunda (cek di HP) | `src/features/beranda/category-breakdown.tsx` (`CategoryRow`) | Total kategori `−Rp999.999.999.999`, huruf HP terbesar, lebar 360 dp | Nama dan jumlah terbaca | Jumlah tidak boleh mengecil atau turun baris, kolom nama diperkirakan tinggal sangat sempit |
+| P5 | ringan, dari kode | boleh ditunda (masukkan ke task 16) | `src/features/beranda/use-period-report.ts:66-86` | Sisipkan ribuan transaksi (seed atau pulihkan) saat Beranda terpasang | Baca ulang sekali atau beberapa kali | Pendengar terpanggil per baris, tiap kali membaca total dan dua rincian secara sinkron; layar bisa membeku |
+
+## Hasil ukur di HP fase 2 (task 16, build dev, 29 Des 2026)
+
+10.001 transaksi. Baca daftar: **1.352 ms (lewat target 1 detik, task 63)**. Beranda bulan ini: 12 ms; tahun ini: 41 ms. Beranda tampil sekitar 1 detik setelah dibuka. Hapus 10.000 data uji: 851 ms; transaksi asli tetap ada.
+Belum diukur: waktu tampil layar Transaksi setelah dibuka ulang, dan hapus kategori "Data uji" (task 64).

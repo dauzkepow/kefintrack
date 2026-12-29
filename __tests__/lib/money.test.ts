@@ -5,6 +5,7 @@ import {
   formatSignedRupiah,
   toAmountDigits,
   toAmountValue,
+  formatDirectedRupiah,
 } from '@/lib/money'
 
 describe('formatRupiah', () => {
@@ -122,4 +123,10 @@ it.each([
 // QA N4: beberapa karakter hilang sekaligus berarti blok lalu tempel, bukan tombol hapus.
 it('tidak mengira "1.5" yang menimpa "1.500" sebagai penghapusan', () => {
   expect(toAmountDigits('1.5', '1500')).toBe('1500')
+})
+
+it('total nol tanpa tanda, selain itu bertanda arah', () => {
+  expect(formatDirectedRupiah(0, 'expense')).toBe('Rp0')
+  expect(formatDirectedRupiah(52_000, 'expense')).toBe('−Rp52.000')
+  expect(formatDirectedRupiah(52_000, 'income')).toBe('+Rp52.000')
 })
