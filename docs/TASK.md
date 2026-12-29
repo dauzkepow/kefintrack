@@ -270,7 +270,7 @@ Aturan untuk semua task:
   - Selesai bila: gagal biometrik tetap bisa PIN
   - Belajar: izin dan kemampuan HP | cek teks alasan di test
 
-- [ ] 20. [mobile] Ganti PIN dan lupa PIN (F-03.6, F-03.7, F-03.8) — cek: di varian dev, jalankan ketiga alur
+- [x] 20. [mobile] Ganti PIN dan lupa PIN (F-03.6, F-03.7, F-03.8) — cek: di varian dev, jalankan ketiga alur
   - File: `src/app/lupa-pin.tsx`, `src/services/auth.ts`
   - Langkah: L-03; konfirmasi 2 kali; `eraseAllData` (database, foto, SecureStore)
   - Selesai bila: setelah hapus, aplikasi seperti baru; lewat biometrik data tetap ada

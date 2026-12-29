@@ -66,5 +66,8 @@ export const FOOTER_GAP = 16
 /** Lama toast tampil dalam milidetik. */
 export const TOAST_DURATION = 3000
 
+/** Ketukan secepat ini pada konfirmasi kedua dianggap sisa ketukan ganda, dalam milidetik. */
+export const DOUBLE_TAP_GUARD_MS = 500
+
 /** Jarak toast dari tepi bawah area aman, agar berada di atas menu bawah (64 dp + 16 dp). */
 export const TOAST_BOTTOM_OFFSET = 80

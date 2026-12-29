@@ -10,11 +10,12 @@
  */
 import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytesAsync } from 'expo-crypto'
 import { authenticateAsync, hasHardwareAsync, isEnrolledAsync } from 'expo-local-authentication'
-import { getItemAsync, setItemAsync } from 'expo-secure-store'
-import { eq } from 'drizzle-orm'
+import { deleteItemAsync, getItemAsync, setItemAsync } from 'expo-secure-store'
+import { eq, sql } from 'drizzle-orm'
 
 import { BIOMETRIC_TEXT } from '@/constants/texts'
-import { settings } from '@/db/schema'
+import { categories, settings, transactions } from '@/db/schema'
+import { seedDefaultCategories } from '@/db/seed'
 import type { AppDatabase } from '@/db/types'
 import { AppError, toErrorCode } from '@/lib/errors'
 import { validatePin } from '@/lib/validate-pin'
@@ -32,6 +33,9 @@ const PIN_MARKER_KEY = 'pin_created'
 const FAILED_COUNT_KEY = 'pin_failed_count'
 const SALT_BYTES = 16
 const BIOMETRIC_KEY = 'biometric_enabled'
+// SecureStore tidak bisa didaftar isinya, jadi setiap kunci baru wajib ditambahkan di sini.
+// PIN paling akhir: selama penghapusan belum tuntas, aplikasi tetap terkunci.
+const ERASED_SECURE_KEYS = ['gemini_api_key', BIOMETRIC_KEY, FAILED_COUNT_KEY, PIN_HASH_KEY]
 // Kode dari expo-local-authentication yang berarti dialog ditutup, bukan sidik jari ditolak.
 const CANCEL_ERRORS = ['user_cancel', 'system_cancel', 'app_cancel']
 const RECORD_PATTERN = /^([0-9a-f]{32}):([0-9a-f]{64})$/
@@ -482,4 +486,60 @@ export async function unlockWithBiometric(
   // Dialog di luar antrean PIN: dialog yang tidak pernah selesai tidak boleh memacetkan PIN.
   const result = await authenticateBiometric(prompt)
   return result === 'success' ? acceptBiometric() : { status: result }
+}
+
+/**
+ * Mengosongkan semua tabel dan mengisi lagi kategori bawaan, dalam satu transaksi database.
+ *
+ * @param db database aplikasi.
+ * @returns tidak ada; efek samping: menghapus transaksi, kategori, dan pengaturan.
+ * @throws `AppError('DB_WRITE_FAILED')`; tidak ada yang terhapus.
+ */
+function eraseDatabase(db: AppDatabase): void {
+  runQuery('DB_WRITE_FAILED', () => {
+    // Isi baris yang dihapus ditimpa nol, bukan hanya ditandai kosong di file database.
+    db.run(sql`PRAGMA secure_delete = ON`)
+    db.transaction((tx) => {
+      // Transaksi lebih dulu karena menunjuk kategori.
+      tx.delete(transactions).run()
+      tx.delete(categories).run()
+      tx.delete(settings).run()
+      seedDefaultCategories(tx)
+    })
+  })
+}
+
+/**
+ * Menghapus satu nilai SecureStore.
+ *
+ * @param key nama nilai.
+ * @throws `AppError('DB_WRITE_FAILED')`; pesan asli dibuang.
+ */
+async function deleteSecure(key: string): Promise<void> {
+  try {
+    await deleteItemAsync(key)
+  } catch {
+    throw new AppError('DB_WRITE_FAILED')
+  }
+}
+
+/**
+ * Menghapus seluruh data aplikasi di HP (F-03.7). Belum ada folder foto; penghapusannya
+ * ditambahkan bersama service `photos`.
+ *
+ * Database dikosongkan lebih dulu, PIN paling akhir. Bila gagal atau aplikasi ditutup di
+ * tengah jalan, PIN lama masih mengunci aplikasi dan fungsi ini aman diulang. Urutan
+ * sebaliknya akan meninggalkan data yang bisa dibuka dengan membuat PIN baru.
+ *
+ * @param db database aplikasi.
+ * @returns selesai bila semuanya terhapus; efek samping: mengosongkan database dan SecureStore.
+ * @throws `AppError('DB_WRITE_FAILED')`.
+ */
+export function eraseAllData(db: AppDatabase): Promise<void> {
+  // Diantrekan agar pemeriksaan PIN yang sedang berjalan tidak menulis ulang sesudahnya.
+  return serialize(async () => {
+    eraseDatabase(db)
+    for (const key of ERASED_SECURE_KEYS) await deleteSecure(key)
+    lockDeadline = null
+  })
 }

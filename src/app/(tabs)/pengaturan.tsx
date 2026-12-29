@@ -13,7 +13,7 @@ import { ProfileSection } from '@/features/pengaturan/profile-section'
 import { SecuritySection } from '@/features/pengaturan/security-section'
 
 /**
- * Menampilkan judul, isian nama panggilan, saklar biometrik, dan baris "Kelola kategori". Tanpa props.
+ * Menampilkan judul, isian nama panggilan, pengaturan kunci, dan baris "Kelola kategori". Tanpa props.
  *
  * @returns layar Pengaturan.
  */

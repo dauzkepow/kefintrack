@@ -1,5 +1,5 @@
 /** Layar Buat PIN (DESIGN L-01, PRD F-03.1). */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { useToast } from '@/components/toast'
 import { PIN_TEXT } from '@/constants/texts'
@@ -8,18 +8,19 @@ import { PinPadScreen } from '@/features/kunci/pin-pad-screen'
 import { toErrorCode } from '@/lib/errors'
 import { saveNewPin } from '@/services/auth'
 
-/** Prop CreatePinScreen: dipanggil setelah PIN tersimpan. */
+/** Prop CreatePinScreen: dipanggil setelah PIN tersimpan, dan kepala layar bila ada. */
 type CreatePinScreenProps = {
   onCreated: () => void
+  header?: ReactNode
 }
 
 /**
  * Meminta PIN dua kali, lalu menyimpannya.
  *
- * @param props `onCreated` dipanggil setelah tersimpan.
+ * @param props `onCreated` dipanggil setelah tersimpan; `header` di atas logo.
  * @returns layar PIN. Efek samping: menyimpan PIN dan menampilkan toast.
  */
-export function CreatePinScreen({ onCreated }: CreatePinScreenProps) {
+export function CreatePinScreen({ onCreated, header }: CreatePinScreenProps) {
   const [firstPin, setFirstPin] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string>()
   const [isSaving, setIsSaving] = useState(false)
@@ -58,6 +59,7 @@ export function CreatePinScreen({ onCreated }: CreatePinScreenProps) {
       message={isSaving ? PIN_TEXT.saving : errorMessage}
       isError={!isSaving}
       isDisabled={isSaving}
+      header={header}
       onComplete={submit}
     />
   )

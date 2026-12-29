@@ -196,4 +196,25 @@ export const PIN_TEXT = {
   lostTitle: 'PIN tidak bisa dibaca',
   lostMessage: 'Data tetap aman. Buat PIN baru untuk membuka aplikasi.',
   lostCreate: 'Buat PIN baru',
+  change: 'Ganti PIN',
+  enterOld: 'Masukkan PIN lama',
+  back: 'Kembali',
+} as const
+
+/** Teks layar Lupa PIN dan dua konfirmasi hapus data (DESIGN L-03, bagian 6 dan 7). */
+export const FORGOT_PIN_TEXT = {
+  link: 'Lupa PIN?',
+  title: 'Lupa PIN',
+  // Belum ada di DESIGN; menunggu persetujuan Bos.
+  explanation:
+    'PIN tidak bisa dilihat atau dikirim ulang. Untuk masuk lagi, semua data di HP harus dihapus.',
+  erase: 'Hapus data',
+  erasing: 'Menghapus data...',
+  eraseFailed: 'Data gagal dihapus. Coba lagi.',
+  cancel: 'Batal',
+  confirmTitle: 'Hapus semua data?',
+  confirmMessage: 'Semua transaksi dan foto di HP akan hilang.',
+  confirmNext: 'Lanjut',
+  finalTitle: 'Yakin hapus semua?',
+  finalMessage: 'Ini tidak bisa dibatalkan.',
 } as const

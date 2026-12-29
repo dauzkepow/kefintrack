@@ -6,15 +6,16 @@ import { useAwayLock } from '@/features/kunci/use-away-lock'
 import { toErrorCode } from '@/lib/errors'
 import { getStartupState, type StartupState } from '@/services/auth'
 
-/** Tahap gerbang kunci. */
-export type LockPhase = 'loading' | 'failed' | 'unlocked' | StartupState
+/** Tahap gerbang kunci; `reset` berarti membuat PIN baru setelah biometrik lolos. */
+export type LockPhase = 'loading' | 'failed' | 'unlocked' | 'reset' | StartupState
 
 /**
  * Menentukan layar pembuka dan mengunci ulang setelah ditinggal.
  *
  * @returns `phase` tahap sekarang; `hasOpened` PIN pernah benar sejak aplikasi dimulai;
  *   `isAway` aplikasi di belakang; `open` membuka; `retry` membaca ulang;
- *   `startNewPin` ke layar Buat PIN; `markLost` ke layar PIN hilang.
+ *   `startNewPin` ke layar Buat PIN; `markLost` ke layar PIN hilang; `resetPin` ke Buat PIN
+ *   setelah biometrik; `restart` seperti aplikasi baru setelah data dihapus.
  *   Efek samping: membaca SecureStore dan database.
  */
 export function useLockGate() {
@@ -32,7 +33,8 @@ export function useLockGate() {
   }, [attempt])
 
   const lock = useCallback(() => {
-    setPhase((current) => (current === 'unlocked' ? 'locked' : current))
+    // `reset` ikut dikunci: verifikasi biometriknya tidak boleh berlaku untuk orang berikutnya.
+    setPhase((current) => (current === 'unlocked' || current === 'reset' ? 'locked' : current))
   }, [])
   const isAway = useAwayLock(lock)
 
@@ -56,5 +58,11 @@ export function useLockGate() {
     retry,
     startNewPin: () => setPhase('create'),
     markLost: () => setPhase('lost'),
+    resetPin: () => setPhase('reset'),
+    // Isi aplikasi dilepas agar tidak ada data atau isian lama yang tersisa di memori.
+    restart: () => {
+      setHasOpened(false)
+      setPhase('create')
+    },
   }
 }

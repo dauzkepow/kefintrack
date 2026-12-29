@@ -35,9 +35,17 @@ type LockContentProps = {
 function LockContent({ gate }: LockContentProps) {
   switch (gate.phase) {
     case 'create':
+    case 'reset':
       return <CreatePinScreen onCreated={gate.open} />
     case 'locked':
-      return <UnlockScreen onUnlock={gate.open} onPinLost={gate.markLost} />
+      return (
+        <UnlockScreen
+          onUnlock={gate.open}
+          onPinLost={gate.markLost}
+          onPinReset={gate.resetPin}
+          onErased={gate.restart}
+        />
+      )
     case 'lost':
       return <LostPinScreen onCreate={gate.startNewPin} onRetry={gate.retry} />
     case 'failed':

@@ -1,5 +1,5 @@
 /** Susunan bersama layar PIN: logo, judul, 6 titik, pesan, dan tombol angka. */
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -17,6 +17,8 @@ type PinPadScreenProps = {
   isError?: boolean
   isDisabled: boolean
   onBiometric?: () => void
+  header?: ReactNode
+  footer?: ReactNode
   onComplete: (pin: string) => Promise<void> | void
 }
 
@@ -53,12 +55,13 @@ function PinDots({ filledCount }: PinDotsProps) {
  * selesai diproses. Bisa digulir untuk layar pendek dengan huruf besar.
  *
  * @param props `title`; `message` di bawah titik; `isError` pesan merah; `isDisabled`
- *   tombol angka mati; `onBiometric` menampilkan tombol sidik jari; `onComplete` menerima
- *   PIN 6 angka.
+ *   tombol angka mati; `onBiometric` menampilkan tombol sidik jari; `header` di atas logo;
+ *   `footer` di bawah tombol angka; `onComplete` menerima PIN 6 angka.
  * @returns layar penuh.
  */
 export function PinPadScreen(props: PinPadScreenProps) {
   const { title, message, isError = false, isDisabled, onBiometric, onComplete } = props
+  const { header, footer } = props
   const insets = useSafeAreaInsets()
   const [pin, setPin] = useState('')
   const isFull = pin.length === PIN_LENGTH
@@ -82,6 +85,7 @@ export function PinPadScreen(props: PinPadScreenProps) {
         paddingBottom: insets.bottom + FOOTER_GAP,
       }}
     >
+      {header}
       <View className="flex-1 items-center justify-center gap-4">
         <AppLogo />
         <AppText variant="title" accessibilityRole="header">
@@ -99,6 +103,7 @@ export function PinPadScreen(props: PinPadScreenProps) {
         onBiometric={onBiometric}
         onDelete={() => setPin((current) => current.slice(0, -1))}
       />
+      {footer}
     </ScrollView>
   )
 }

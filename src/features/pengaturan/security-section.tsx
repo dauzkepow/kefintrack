@@ -1,11 +1,14 @@
-/** Kelompok "Keamanan" di Pengaturan (DESIGN L-14). "Ganti PIN" menyusul di task 20. */
-import { Switch, View } from 'react-native'
+/** Kelompok "Keamanan" di Pengaturan (DESIGN L-14). */
+import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight'
+import { Pressable, Switch, View } from 'react-native'
 
 import { AppText } from '@/components/app-text'
 import { Button } from '@/components/button'
 import { FieldError } from '@/components/field-error'
 import colors from '@/constants/colors'
-import { BIOMETRIC_TEXT, DATABASE_TEXT } from '@/constants/texts'
+import { ICON_SIZE } from '@/constants/layout'
+import { BIOMETRIC_TEXT, DATABASE_TEXT, PIN_TEXT } from '@/constants/texts'
+import { openChangePin } from '@/features/kunci/open-change-pin'
 import { useBiometricSetting } from '@/features/pengaturan/use-biometric-setting'
 
 /**
@@ -61,8 +64,18 @@ export function SecuritySection() {
       <AppText variant="caption" tone="muted">
         {BIOMETRIC_TEXT.group}
       </AppText>
-      <View className="mt-2 rounded-2xl bg-surface p-4">
-        <BiometricRow />
+      <View className="mt-2 rounded-2xl bg-surface">
+        <Pressable
+          accessibilityRole="button"
+          onPress={openChangePin}
+          className="min-h-14 flex-row items-center justify-between rounded-t-2xl px-4 active:bg-surface-muted"
+        >
+          <AppText>{PIN_TEXT.change}</AppText>
+          <CaretRightIcon size={ICON_SIZE.inline} color={colors.text.muted} />
+        </Pressable>
+        <View className="p-4">
+          <BiometricRow />
+        </View>
       </View>
     </View>
   )
