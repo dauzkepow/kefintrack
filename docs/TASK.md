@@ -207,7 +207,7 @@ Aturan untuk semua task:
 
 ## Fase 2: Dashboard (F-02)
 
-- [ ] 12. [mobile] Perhitungan periode dan total (F-02.1, F-02.3, F-01.5, F-01.6) — cek: `npm test`
+- [x] 12. [mobile] Perhitungan periode dan total (F-02.1, F-02.3, F-01.5, F-01.6) — cek: `npm test`
   - File: `src/lib/period.ts`, `src/services/summary.ts`
   - Langkah: rentang hari/minggu Senin/bulan/tahun; total dan rincian kategori
   - Selesai bila: test batas tengah malam dan akhir bulan lulus; rincian = total

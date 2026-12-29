@@ -160,7 +160,7 @@ function selectWithCategory(db: AppDatabase) {
  * @returns tanpa nilai.
  * @throws `AppError('RANGE_INVALID')`.
  */
-function assertValidRange({ from, to }: Range): void {
+export function assertValidRange({ from, to }: Range): void {
   // Ditulis sebagai negasi agar `NaN`, yang selalu gagal dibandingkan, ikut tertolak.
   if (!(from <= to)) throw new AppError('RANGE_INVALID')
 }
