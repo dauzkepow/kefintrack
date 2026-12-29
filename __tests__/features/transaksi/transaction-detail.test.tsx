@@ -1,4 +1,5 @@
 /** Test detail, ubah, dan hapus transaksi dengan service asli di atas SQLite memori. */
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
@@ -318,6 +319,37 @@ describe('ubah', () => {
     expect(screen.getByText('Gagal menyimpan. Coba lagi.')).toBeOnTheScreen()
     expect(screen.getByLabelText('Nominal').props.value).toBe('40.000')
     expect(await listTransactions(db)).toHaveLength(0)
+    expect(router.back).not.toHaveBeenCalled()
+  })
+
+  it.each(['', '0'])('menolak nominal "%s" dan data lama tetap (F-01.3)', async (amount) => {
+    const id = await createTransaction(db, expense)
+    const before = await getTransaction(db, id)
+    await open(TransactionFormScreen, id)
+    await screen.findByText('Ubah transaksi')
+    await type('Nominal', amount)
+
+    await tap('Simpan')
+
+    expect(screen.getByText('Nominal wajib diisi')).toBeOnTheScreen()
+    expect(await getTransaction(db, id)).toEqual(before)
+    expect(router.back).not.toHaveBeenCalled()
+  })
+
+  it('menolak waktu di masa depan dan data lama tetap (F-01.4)', async () => {
+    const picker = jest.mocked(DateTimePickerAndroid.open)
+    const tomorrow = new Date(2026, 11, 29)
+    const id = await createTransaction(db, expense)
+    const before = await getTransaction(db, id)
+    await open(TransactionFormScreen, id)
+    await screen.findByText('Ubah transaksi')
+    await fireEvent.press(screen.getByRole('button', { name: /Tanggal dan jam/ }))
+    await act(async () => picker.mock.calls[0][0].onValueChange?.({} as never, tomorrow))
+
+    await tap('Simpan')
+
+    expect(screen.getByText('Tanggal tidak boleh lebih dari waktu sekarang')).toBeOnTheScreen()
+    expect(await getTransaction(db, id)).toEqual(before)
     expect(router.back).not.toHaveBeenCalled()
   })
 

@@ -97,7 +97,7 @@ Aturan untuk semua task:
   - Selesai bila: nama kembar (beda huruf besar), kosong, terlalu panjang, atau tampak kembar ditolak; "Lainnya" tidak bisa dihapus; transaksi pindah ke "Lainnya"
   - Belajar: transaksi database | tambah test nama kosong
 
-- [ ] 10. [mobile] Test kasus tidak normal fase 1 (F-01.3, F-01.4, F-01.10, F-01.11) — cek: `npm test`, mode pesawat
+- [x] 10. [mobile] Test kasus tidak normal fase 1 (F-01.3, F-01.4, F-01.10, F-01.11) — cek: `npm test`, mode pesawat
   - File: `__tests__/`
   - Langkah: test komponen form; uji manual tanpa internet
   - Selesai bila: semua kriteria F-01 punya test atau langkah manual tercatat

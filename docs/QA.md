@@ -444,3 +444,12 @@ Tidak ada temuan kritis.
 Kecil, boleh ditunda: hitungan huruf nama kategori memakai UTF-16 (`category-name-dialog.tsx:70-71`), sedangkan validasi memakai titik kode, jadi satu emoji dihitung 2 di layar.
 
 Komentar tersedia di fungsi dan komponen baru pada diff yang dibaca; tidak ada `console.log` atau `debugger` di `src/`.
+
+## Langkah manual fase 1 (task 10, belum dijalankan di HP)
+
+- M1 (F-01.1): tambah transaksi 25000 lalu "Simpan". Muncul "Transaksi disimpan" dan barisnya ada di tab Transaksi, "Hari ini".
+- M2 (F-01.3): "Simpan" dengan nominal kosong. "Nominal wajib diisi" terlihat saat keyboard terbuka, juga dengan huruf diperbesar.
+- M3 (F-01.4): pilih jam 1 jam ke depan dengan keyboard terbuka, "Simpan". Keyboard tertutup, pesan tanggal terlihat, tidak ada transaksi baru.
+- M4 (F-01.10): di "Kelola kategori" tambah nama kosong, lalu ganti "Belanja" menjadi "tagihan". Pesan terlihat di atas keyboard, dialog tetap terbuka.
+- M5 (F-01.11): mode pesawat, tutup penuh, buka lagi; catat, ubah, hapus transaksi dan tambah kategori. Paling bersih diuji dengan APK task 11.
+- M6 (M-2): dari tombol tambah sampai "Transaksi disimpan" di bawah 10 detik.

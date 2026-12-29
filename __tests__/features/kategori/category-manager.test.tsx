@@ -160,6 +160,21 @@ it.each([
   expect(screen.queryByText(message)).toBeNull()
 })
 
+it.each([
+  ['   ', 'Nama kategori wajib diisi'],
+  ['tagihan ', 'Nama ini sudah dipakai'],
+])('menolak ganti nama menjadi %j; nama lama tetap (F-01.10)', async (name, message) => {
+  await renderScreen()
+  await press('Ubah Belanja')
+  await typeName(name)
+
+  await press('Simpan')
+
+  expect(screen.getByText(message)).toBeOnTheScreen()
+  expect(screen.getByLabelText('Nama kategori').props.value).toBe(name)
+  expect(await expenseNames()).toContain('Belanja')
+})
+
 it('membatasi isian 30 huruf dan menampilkan hitungannya', async () => {
   await renderScreen()
   await press('Tambah kategori')
