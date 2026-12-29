@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Fase 1 selesai dikodekan di branch `task/fase1-catat-manual`, menunggu Bos cek dan merge. Belum selesai: uji di HP (task 60, 62, langkah manual di QA.md) dan APK harian (task 11, menunggu keystore Bos). Berikutnya: fase 2, satu branch dan satu PR per fase.
+Fase 1 sudah di-merge (PR #14). Belum selesai dari fase 1: uji di HP (task 60, 62, langkah manual di QA.md) dan APK harian (task 11, keystore ditunda Bos). Sedang dikerjakan: fase 2 (task 12-16 dan 64) di branch `task/12-fase2-dashboard`.
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:

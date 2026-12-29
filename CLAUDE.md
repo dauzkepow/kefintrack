@@ -40,6 +40,8 @@ Tahap 1 (Loly) dan 2 (Mity) **selalu dimulai dengan pertanyaan ke Bos**. Teruska
 
 ## Alur satu task (wajib, berlaku juga untuk tahap dokumen)
 
+**Mulai fase 2: satu branch dan satu PR per fase** (keputusan Bos). Branch `task/<nomor-task-pertama>-fase<n>-<nama>`. Langkah 1-10 tetap dijalankan untuk tiap task (satu commit per task), tanpa menunggu Bos di antaranya. Langkah 11-12 dijalankan sekali setelah semua task fase itu selesai. Berhenti lebih awal hanya jika butuh keputusan atau tindakan Bos, atau pemeriksaan tetap gagal setelah 3 putaran. Tahap dokumen tetap satu dokumen per PR.
+
 1. Pilih **satu** task dari `docs/TASK.md` (tahap dokumen: satu dokumen).
 2. Buat branch dari main terbaru: `bash scripts/branch-baru.sh <nomor> <nama-singkat>` (tahap dokumen: `bash scripts/branch-baru.sh dokumen <nama>` menghasilkan `dokumen/<nama>`).
 3. Panggil agent yang sesuai. Agent menulis kode, komentar, dan test. Agent **tidak** menjalankan git commit, push, atau merge.
@@ -94,7 +96,7 @@ Setelah dicek: merge di GitHub, lalu ketik "sudah merge".
 
 - Semua perubahan lewat branch `task/<nomor>-<nama>` (atau `dokumen/<nama>`) lalu Pull Request.
 - **Jangan** commit atau push langsung ke `main`. **Jangan** merge. **Jangan** force push. **Jangan** `--no-verify`. Hanya Bos yang merge.
-- Satu branch = satu task. Task berikutnya hanya dimulai setelah Bos mengetik `sudah merge`.
+- Satu branch = satu fase (tahap dokumen: satu dokumen). Fase berikutnya hanya dimulai setelah Bos mengetik `sudah merge`.
 - Tag rilis hanya dibuat atas perintah Bos.
 - Jangan commit `.env`, kunci, atau password. Gunakan `.env.example` tanpa nilai asli.
 
