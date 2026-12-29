@@ -72,3 +72,14 @@ export function toNameKey(name: string): string {
     .join('')
   return visible.replace(/\s+/g, ' ').trim().toLowerCase()
 }
+
+/**
+ * Memeriksa teks punya minimal satu karakter yang tampak. Dipakai juga untuk toko dan
+ * keterangan transaksi.
+ *
+ * @param text teks apa adanya.
+ * @returns `false` bila kosong, hanya spasi, atau hanya karakter tak tampak.
+ */
+export function hasVisibleText(text: string): boolean {
+  return toNameKey(text) !== ''
+}

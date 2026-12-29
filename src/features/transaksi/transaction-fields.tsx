@@ -1,6 +1,6 @@
 /** Deretan isian form transaksi, berurutan sesuai DESIGN L-07. */
 import type { Ref } from 'react'
-import type { TextInput } from 'react-native'
+import { View, type LayoutChangeEvent, type TextInput } from 'react-native'
 
 import { Button } from '@/components/button'
 import { SegmentedControl } from '@/components/segmented-control'
@@ -25,10 +25,11 @@ type FieldProps = {
   update: (changes: Partial<FormValues>) => void
 }
 
-/** Prop TransactionFields: isi form, error, dan rujukan isian nominal. */
+/** Prop TransactionFields: isi form, error, rujukan nominal, dan letak isian tanggal. */
 type TransactionFieldsProps = FieldProps & {
   errorCode: ErrorCode | null
   amountRef: Ref<TextInput>
+  onDateLayout: (event: LayoutChangeEvent) => void
 }
 
 /**
@@ -50,7 +51,7 @@ function FeeField({ values, update }: FieldProps) {
       label={FORM_TEXT.fee}
       prefix={FORM_TEXT.currencyPrefix}
       value={formatThousands(values.feeDigits)}
-      onChangeText={(text) => update({ feeDigits: toAmountDigits(text) })}
+      onChangeText={(text) => update({ feeDigits: toAmountDigits(text, values.feeDigits) })}
       keyboardType="number-pad"
     />
   )
@@ -60,7 +61,8 @@ function FeeField({ values, update }: FieldProps) {
  * Menampilkan semua isian form.
  *
  * @param props `values` isi form; `update` pengubah; `errorCode` untuk pesan di bawah isian
- *   yang salah; `amountRef` agar layar bisa membuka keyboard nominal.
+ *   yang salah; `amountRef` agar layar bisa membuka keyboard nominal; `onDateLayout`
+ *   melaporkan letak isian tanggal agar layar bisa menggulir ke sana.
  * @returns isian berurutan.
  */
 export function TransactionFields({
@@ -68,6 +70,7 @@ export function TransactionFields({
   update,
   errorCode,
   amountRef,
+  onDateLayout,
 }: TransactionFieldsProps) {
   const { type, note } = values
   /** Pesan untuk satu kode, hanya bila itu error yang sedang berlaku. */
@@ -87,7 +90,7 @@ export function TransactionFields({
         variant="amount"
         prefix={FORM_TEXT.currencyPrefix}
         value={formatThousands(values.amountDigits)}
-        onChangeText={(text) => update({ amountDigits: toAmountDigits(text) })}
+        onChangeText={(text) => update({ amountDigits: toAmountDigits(text, values.amountDigits) })}
         keyboardType="number-pad"
         errorMessage={messageFor('AMOUNT_REQUIRED')}
       />
@@ -113,11 +116,13 @@ export function TransactionFields({
         onChangeText={(store) => update({ store })}
         maxLength={STORE_MAX_LENGTH}
       />
-      <DateTimeField
-        value={values.occurredAt}
-        errorMessage={messageFor('DATE_IN_FUTURE')}
-        onChange={(occurredAt) => update({ occurredAt })}
-      />
+      <View testID="date-field" onLayout={onDateLayout}>
+        <DateTimeField
+          value={values.occurredAt}
+          errorMessage={messageFor('DATE_IN_FUTURE')}
+          onChange={(occurredAt) => update({ occurredAt })}
+        />
+      </View>
       <FeeField values={values} update={update} />
     </>
   )

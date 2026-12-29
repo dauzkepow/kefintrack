@@ -27,7 +27,8 @@ import {
  * @param transaction transaksi yang diubah; kosong berarti menambah.
  * @returns `values` isian; `update` mengubah sebagian isian dan menghapus pesan error;
  *   `errorCode` kesalahan terakhir; `isDirty` ada isian yang belum disimpan; `isSaving`
- *   sedang menyimpan; `isSaved` sudah tersimpan; `save` menyimpan sekali. Efek samping
+ *   sedang menyimpan; `isSaved` sudah tersimpan; `save` menyimpan sekali dan mengembalikan
+ *   kode isian yang ditolak (selain itu `undefined`). Efek samping
  *   `save`: menulis database, menggetarkan HP, dan menampilkan toast.
  */
 export function useTransactionForm(transaction?: TransactionWithCategory) {
@@ -55,7 +56,7 @@ export function useTransactionForm(transaction?: TransactionWithCategory) {
     const invalidCode = validateTransaction(input, Date.now())
     if (invalidCode) {
       setErrorCode(invalidCode)
-      return
+      return invalidCode
     }
     isSaveLocked.current = true
     setIsSaving(true)

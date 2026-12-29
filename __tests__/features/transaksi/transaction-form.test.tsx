@@ -5,7 +5,7 @@ import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { router } from 'expo-router'
-import { Vibration, type TextInput } from 'react-native'
+import { Keyboard, ScrollView, Vibration, type TextInput } from 'react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { ToastProvider } from '@/components/toast'
@@ -228,6 +228,36 @@ it('menolak waktu di masa depan yang dipilih lewat pemilih', async () => {
 
   expect(screen.getByText('Tanggal tidak boleh lebih dari waktu sekarang')).toBeOnTheScreen()
   expect(await listTransactions(db)).toHaveLength(0)
+})
+
+it('menutup keyboard dan menggulir ke pesan tanggal setiap "Simpan" ditolak', async () => {
+  const dismiss = jest.spyOn(Keyboard, 'dismiss')
+  const scrollTo = jest.spyOn(ScrollView.prototype, 'scrollTo').mockImplementation(() => {})
+  const open = jest.mocked(DateTimePickerAndroid.open)
+  await type('Nominal', '1000')
+  await fireEvent.press(screen.getByRole('button', { name: /Tanggal dan jam/ }))
+  await act(async () => open.mock.calls[0][0].onValueChange?.({} as never, new Date(2026, 11, 29)))
+  await fireEvent(screen.getByTestId('date-field'), 'layout', {
+    nativeEvent: { layout: { y: 480 } },
+  })
+
+  await tap('Simpan')
+  await tap('Simpan')
+
+  expect(dismiss).toHaveBeenCalledTimes(2)
+  expect(scrollTo).toHaveBeenCalledTimes(2)
+  expect(scrollTo).toHaveBeenLastCalledWith({ y: 480 })
+  dismiss.mockRestore()
+  scrollTo.mockRestore()
+})
+
+it('menyimpan 1500, bukan 150050, saat "1.500,50" ditempel', async () => {
+  await type('Nominal', '1.500,50')
+  expect(screen.getByLabelText('Nominal').props.value).toBe('1.500,')
+
+  await tap('Simpan')
+
+  expect((await listTransactions(db))[0]).toMatchObject({ amount: 1500 })
 })
 
 it('tetap menyimpan isian saat database gagal, dan bisa dicoba lagi', async () => {

@@ -68,7 +68,7 @@ it('menampilkan "Belum ada transaksi" dan tombol Tambah yang membuka form', asyn
   expect(await screen.findByText('Belum ada transaksi')).toBeOnTheScreen()
   await fireEvent.press(screen.getByRole('button', { name: 'Tambah' }))
 
-  expect(router.push).toHaveBeenCalledWith('/transaksi-form')
+  expect(router.navigate).toHaveBeenCalledWith('/transaksi-form')
 })
 
 it('mengelompokkan per hari dan menulis judul, rincian, serta jumlah tiap jenis', async () => {

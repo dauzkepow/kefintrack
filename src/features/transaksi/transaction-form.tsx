@@ -1,5 +1,4 @@
 /** Layar form tambah dan ubah transaksi (DESIGN L-07). */
-import { useEffect, useRef } from 'react'
 import { KeyboardAvoidingView, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -15,6 +14,7 @@ import {
   useAmountFocus,
   useDiscardGuard,
 } from '@/features/transaksi/use-form-navigation'
+import { useRevealError } from '@/features/transaksi/use-reveal-error'
 import { useTransactionForm } from '@/features/transaksi/use-transaction-form'
 import type { ErrorCode } from '@/lib/errors'
 import type { TransactionWithCategory } from '@/services/transactions'
@@ -60,14 +60,12 @@ export function TransactionForm({ transaction }: { transaction?: TransactionWith
   const insets = useSafeAreaInsets()
   const { values, update, errorCode, isDirty, isSaving, isSaved, save } =
     useTransactionForm(transaction)
+  const { scrollRef, onDateLayout, revealError } = useRevealError()
   const amountRef = useAmountFocus(!transaction)
   const { isConfirming, discard, keepEditing } = useDiscardGuard(isDirty, isSaved)
-  const scrollRef = useRef<ScrollView>(null)
 
-  // Nominal ada di paling atas; di layar kecil pesannya bisa berada di luar pandangan.
-  useEffect(() => {
-    if (errorCode === 'AMOUNT_REQUIRED') scrollRef.current?.scrollTo({ y: 0 })
-  }, [errorCode])
+  /** Menyimpan; bila ada isian yang ditolak, pesannya digulirkan ke layar. */
+  const saveAndReveal = async () => revealError(await save())
 
   return (
     <View className="flex-1 bg-bg" style={{ paddingTop: insets.top }}>
@@ -90,9 +88,10 @@ export function TransactionForm({ transaction }: { transaction?: TransactionWith
             update={update}
             errorCode={errorCode}
             amountRef={amountRef}
+            onDateLayout={onDateLayout}
           />
         </ScrollView>
-        <SaveFooter errorCode={errorCode} isSaving={isSaving} onSave={save} />
+        <SaveFooter errorCode={errorCode} isSaving={isSaving} onSave={saveAndReveal} />
       </KeyboardAvoidingView>
       <ConfirmDialog
         isVisible={isConfirming}

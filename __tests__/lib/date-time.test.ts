@@ -1,5 +1,11 @@
 /** Test penulisan tanggal dan jam serta penggabungan hasil pemilih. */
-import { formatDate, formatTime, withDate, withTime } from '@/lib/date-time'
+import {
+  formatDate,
+  formatTime,
+  withDate,
+  withTime,
+  millisecondsUntilNextDay,
+} from '@/lib/date-time'
 
 const NOW = new Date(2026, 11, 28, 0, 30).getTime()
 
@@ -22,4 +28,11 @@ it('mengganti tanggal tanpa mengubah jam, dan sebaliknya', () => {
   expect(withTime(base, new Date(2000, 0, 1, 9, 7, 50))).toBe(
     new Date(2026, 11, 28, 9, 7).getTime(),
   )
+})
+
+it.each([
+  [new Date(2026, 11, 31, 23, 59, 59), 1000],
+  [new Date(2026, 11, 29, 0, 0), 24 * 60 * 60 * 1000],
+])('menghitung sisa waktu dari %s sampai tengah malam', (now, expected) => {
+  expect(millisecondsUntilNextDay(now.getTime())).toBe(expected)
 })

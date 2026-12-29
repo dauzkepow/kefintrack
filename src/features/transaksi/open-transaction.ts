@@ -23,6 +23,15 @@ export function openTransactionDetail(id: number): void {
 }
 
 /**
+ * Membuka form tambah. `navigate`, bukan `push`, agar ketuk ganda tidak menumpuk dua form.
+ *
+ * @returns tanpa nilai. Efek samping: navigasi.
+ */
+export function openTransactionForm(): void {
+  router.navigate('/transaksi-form')
+}
+
+/**
  * Membuka form ubah; ketuk ganda tidak menumpuk dua form.
  *
  * @param id transaksi.

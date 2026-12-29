@@ -1,11 +1,11 @@
 /** Isian tanggal dan jam yang membuka pemilih bawaan Android. */
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
-import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 
 import { AppText } from '@/components/app-text'
 import { FieldError } from '@/components/field-error'
 import { FORM_TEXT } from '@/constants/texts'
+import { useNow } from '@/features/transaksi/use-now'
 import { formatDate, formatTime, withDate, withTime } from '@/lib/date-time'
 
 /** Prop DateTimeField: waktu terpilih, pesan error, dan aksi ubah. */
@@ -46,8 +46,7 @@ function openPickers(value: number, onChange: (value: number) => void): void {
  * @returns label, kotak isian, dan pesan error.
  */
 export function DateTimeField({ value, errorMessage, onChange }: DateTimeFieldProps) {
-  // Dibaca sekali saat form dibuka, karena render harus murni.
-  const [now] = useState(() => Date.now())
+  const now = useNow()
   const text = `${formatDate(value, now)}, ${formatTime(value)}`
 
   return (

@@ -1,4 +1,6 @@
 /** Isi form transaksi dan pengubahannya menjadi input service. Fungsi murni. */
+import { hasVisibleText } from '@/lib/category-name'
+import { toAmountValue } from '@/lib/money'
 import type { Source, TransactionInput, TransactionType } from '@/lib/transaction-types'
 import type { TransactionWithCategory } from '@/services/transactions'
 
@@ -70,6 +72,16 @@ export function hasChanges(values: FormValues, initial: FormValues): boolean {
 }
 
 /**
+ * Mengosongkan teks yang tidak tampak sama sekali, misalnya hanya karakter lebar nol.
+ *
+ * @param text isi isian.
+ * @returns teks apa adanya, atau kosong.
+ */
+function keepVisible(text: string): string {
+  return hasVisibleText(text) ? text : ''
+}
+
+/**
  * Mengubah isi form menjadi input transaksi. Nominal kosong menjadi 0 agar ditolak validasi.
  *
  * @param values isi form.
@@ -84,11 +96,11 @@ export function toTransactionInput(
   return {
     type,
     occurredAt,
-    amount: Number(values.amountDigits),
-    fee: type === 'income' ? undefined : Number(values.feeDigits) || undefined,
+    amount: toAmountValue(values.amountDigits),
+    fee: type === 'income' ? undefined : toAmountValue(values.feeDigits) || undefined,
     categoryId: type === 'transfer' ? undefined : values.categoryId,
-    store: values.store,
-    note: values.note,
+    store: keepVisible(values.store),
+    note: keepVisible(values.note),
     source,
   }
 }

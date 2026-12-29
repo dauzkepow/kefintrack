@@ -1,5 +1,4 @@
 /** Isi layar Transaksi: daftar per hari beserta keadaan memuat, kosong, dan gagal (L-05). */
-import { router } from 'expo-router'
 import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise'
 import { ListBulletsIcon } from 'phosphor-react-native/src/icons/ListBullets'
 import { PlusIcon } from 'phosphor-react-native/src/icons/Plus'
@@ -12,7 +11,7 @@ import { StateMessage } from '@/components/state-message'
 import colors from '@/constants/colors'
 import { ADD_TEXT, DATABASE_TEXT, TRANSACTION_LIST_TEXT } from '@/constants/texts'
 import { groupByDay } from '@/features/transaksi/group-by-day'
-import { openTransactionDetail } from '@/features/transaksi/open-transaction'
+import { openTransactionDetail, openTransactionForm } from '@/features/transaksi/open-transaction'
 import { TransactionRow } from '@/features/transaksi/transaction-row'
 import { TransactionSkeleton } from '@/features/transaksi/transaction-skeleton'
 import { useNow } from '@/features/transaksi/use-now'
@@ -58,7 +57,7 @@ function TransactionListContent({ onRetry }: TransactionListContentProps) {
         title={TRANSACTION_LIST_TEXT.empty}
         actionLabel={ADD_TEXT.add}
         actionIcon={PlusIcon}
-        onAction={() => router.push('/transaksi-form')}
+        onAction={openTransactionForm}
       />
     )
   }

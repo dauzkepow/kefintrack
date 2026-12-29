@@ -1,5 +1,11 @@
 /** Test format rupiah (DESIGN bagian 2.5). */
-import { formatRupiah, formatSignedRupiah, toAmountDigits } from '@/lib/money'
+import {
+  formatRupiah,
+  formatThousands,
+  formatSignedRupiah,
+  toAmountDigits,
+  toAmountValue,
+} from '@/lib/money'
 
 describe('formatRupiah', () => {
   it.each([
@@ -32,8 +38,41 @@ it.each([
   ['', ''],
   ['0', '0'],
   ['007', '7'],
-  ['1.500,a', '1500'],
+  ['1.500,a', '1500,'],
   ['9999999999999', '999999999999'],
 ])('membersihkan ketikan "%s" menjadi "%s"', (text, expected) => {
   expect(toAmountDigits(text)).toBe(expected)
+})
+
+it.each([
+  ['1.500,50', 1500],
+  ['Rp1.500.000,00', 1_500_000],
+  ['Rp 1.500,-', 1500],
+  ['Rp.1.500', 1500],
+  ['IDR 25.000', 25_000],
+  ['1500.50', 1500],
+  ['1500.5', 1500],
+  // Format Inggris dibaca sebagai koma desimal: mengecil, tidak pernah membesar.
+  ['1,500.50', 1],
+  [',50', 0],
+])('membaca tempelan "%s" sebagai %d, sen tidak membesarkan jumlah', (text, expected) => {
+  expect(toAmountValue(toAmountDigits(text))).toBe(expected)
+})
+
+it.each([',', '.'])('menolak angka yang diketik sesudah "%s"', (separator) => {
+  let digits = ''
+  for (const key of ['1', '5', '0', '0', separator, '5', '0']) {
+    digits = toAmountDigits(formatThousands(digits) + key, digits)
+  }
+
+  expect(digits).toBe('1500,')
+})
+
+it.each([
+  ['1.50', '1500', '150'],
+  ['1.5', '1500', '15'],
+  ['1.00', '1500', '100'],
+  ['1.500', '1500,', '1500'],
+])('menganggap "%s" sesudah menghapus sebagai titik ribuan', (text, previous, expected) => {
+  expect(toAmountDigits(text, previous)).toBe(expected)
 })

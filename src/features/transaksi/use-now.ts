@@ -2,11 +2,14 @@
 import { useEffect, useState } from 'react'
 import { AppState } from 'react-native'
 
+import { millisecondsUntilNextDay } from '@/lib/date-time'
+
 /**
- * Mengambil waktu sekarang, diperbarui setiap aplikasi kembali ke depan. Tanpa ini layar
- * yang tetap terpasang semalaman masih menyebut transaksi kemarin "Hari ini".
+ * Mengambil waktu sekarang, diperbarui setiap aplikasi kembali ke depan dan setiap tengah
+ * malam. Tanpa ini layar yang tetap terpasang masih menyebut transaksi kemarin "Hari ini".
  *
- * @returns epoch ms. Efek samping: mendengarkan perubahan status aplikasi.
+ * @returns epoch ms. Efek samping: mendengarkan perubahan status aplikasi
+ *   dan memasang timer.
  */
 export function useNow(): number {
   const [now, setNow] = useState(() => Date.now())
@@ -17,6 +20,12 @@ export function useNow(): number {
     })
     return () => subscription.remove()
   }, [])
+
+  // Dipasang ulang setiap `now` berubah, sehingga selalu menunggu tengah malam berikutnya.
+  useEffect(() => {
+    const timer = setTimeout(() => setNow(Date.now()), millisecondsUntilNextDay(Date.now()))
+    return () => clearTimeout(timer)
+  }, [now])
 
   return now
 }

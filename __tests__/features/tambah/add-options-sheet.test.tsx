@@ -5,7 +5,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 import { AddOptionsSheet } from '@/features/tambah/add-options-sheet'
 
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }))
+jest.mock('expo-router', () => ({ router: { navigate: jest.fn() } }))
 
 const METRICS = {
   frame: { x: 0, y: 0, width: 360, height: 800 },
@@ -37,5 +37,5 @@ it('menutup sheet lalu membuka form lewat "Ketik"', async () => {
   await fireEvent.press(screen.getByRole('button', { name: 'Ketik' }))
 
   expect(onClose).toHaveBeenCalledTimes(1)
-  expect(router.push).toHaveBeenCalledWith('/transaksi-form')
+  expect(router.navigate).toHaveBeenCalledWith('/transaksi-form')
 })

@@ -1,5 +1,6 @@
 /** Isi teks satu baris daftar transaksi (DESIGN L-05). */
 import { TRANSACTION_LIST_TEXT, TYPE_TEXT } from '@/constants/texts'
+import { hasVisibleText } from '@/lib/category-name'
 import { formatTime } from '@/lib/date-time'
 import { formatRupiah, formatSignedRupiah } from '@/lib/money'
 import type { TransactionWithCategory } from '@/services/transactions'
@@ -21,7 +22,8 @@ export function describeTransaction(transaction: TransactionWithCategory) {
   if (fee > 0) details.push(`${TRANSACTION_LIST_TEXT.feeIncluded} ${formatRupiah(fee)}`)
 
   return {
-    title: store ?? note ?? category,
+    // Data lama bisa berisi teks tak tampak, yang akan membuat judul baris kosong.
+    title: [store, note].find((text) => text && hasVisibleText(text)) ?? category,
     detail: details.join(DETAIL_SEPARATOR),
     amount: formatSignedRupiah(amount + fee, type),
   }
