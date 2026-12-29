@@ -215,7 +215,11 @@ Logo, "Masukkan PIN", 6 titik, **tombol angka** (tombol sidik jari di kiri bawah
 
 ### L-03 Lupa PIN
 - Biometrik aktif: **"Buka dengan sidik jari atau wajah"**, lalu L-01. Di bawahnya tautan merah "Hapus data".
-- Biometrik tidak aktif: penjelasan dan tombol merah **"Hapus data"**, dengan "Kembali" di atasnya.
+- Biometrik tidak aktif: penjelasan dan tombol merah **"Hapus data"**, dengan "Kembali" di atasnya. Penjelasan: "PIN tidak bisa dilihat atau dikirim ulang. Untuk masuk lagi, semua data di HP harus dihapus."
+- Tombol Kembali HP di layar ini kembali ke L-02.
+
+### PIN tidak bisa dibaca
+Tampil bila PIN pernah dibuat tetapi datanya hilang atau rusak. Ikon gembok, judul "PIN tidak bisa dibaca", teks "Data tetap aman. Buat PIN baru untuk membuka aplikasi. Bila HP punya kunci layar, kamu diminta membukanya dulu." Tombol: "Coba lagi" (teks), lalu **"Buat PIN baru"**. "Buat PIN baru" memunculkan jendela biometrik atau kunci layar HP (judul "Buat PIN baru"); bila lolos, lanjut L-01. Gagal: "Gagal. Coba lagi."
 
 ### L-04 Beranda
 | Urutan | Isi |
@@ -328,7 +332,7 @@ Memuat: kerangka abu (tanpa kilau) muncul hanya bila lebih dari 0,3 detik. "-" b
 |---|---|---|---|
 | L-01 | 6 titik kosong | "Menyimpan PIN..." | "PIN tidak sama. Ulangi dari awal." / "PIN gagal disimpan. Coba lagi." |
 | L-02 | 6 titik kosong | "Memeriksa..." | "PIN salah" / "Salah 5 kali. Coba lagi dalam 30 detik." (hitung mundur, tombol nonaktif) / "Sidik jari atau wajah tidak dikenali. Pakai PIN." |
-| L-03 | - | "Menghapus data..." | "Data gagal dihapus. Coba lagi." |
+| L-03 | - | "Menghapus data..." | "Data gagal dihapus. Coba lagi." / "Data sudah dihapus, tetapi kunci belum bersih. Tekan "Hapus data" lagi." |
 | L-04 | `Rp0` dan `Rp0`, lingkaran abu, "Belum ada transaksi" | kerangka kartu dan grafik | "Data tidak bisa dibaca" + "Coba lagi". Angka **tidak** ditampilkan |
 | L-05 | "Belum ada transaksi" + "Tambah" | kerangka 5 baris | "Transaksi tidak bisa dibaca" + "Coba lagi" |
 | L-06 | - | - | ditangani di L-10 |
@@ -389,7 +393,7 @@ Gaya: pendek, langsung, tanpa sapaan (kecuali Beranda). Bila terpaksa menyebut o
 - "<n> transaksi menunggu dicek" + "Cek"
 - "Baca notifikasi tidak aktif" + "Buka pengaturan"
 - "Backup terakhir lebih dari 3 hari" (di Pengaturan)
-- Saklar biometrik: "HP ini tidak mendukung sidik jari atau wajah" / "Daftarkan sidik jari atau wajah di pengaturan HP dulu"
+- Saklar biometrik: "HP ini tidak mendukung sidik jari atau wajah" / "Daftarkan sidik jari atau wajah di pengaturan HP dulu" / "Kunci wajah di HP ini kurang aman. Daftarkan sidik jari di pengaturan HP dulu"
 - Notifikasi HP: "Ada transaksi menunggu dicek" (tanpa nominal)
 
 **Chatbot**

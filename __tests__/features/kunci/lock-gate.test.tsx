@@ -9,6 +9,7 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { useState } from 'react'
 import { AppState, BackHandler, Pressable, Text, type AppStateStatus } from 'react-native'
 
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { ToastProvider } from '@/components/toast'
 import { getDatabase } from '@/db/client'
 import { settings } from '@/db/schema'
@@ -19,10 +20,19 @@ import { saveNewPin, verifyPin } from '@/services/auth'
 const mockStore = new Map<string, string>()
 const mockGetItem = jest.fn()
 const mockSetItem = jest.fn()
+const mockAuthenticate = jest.fn()
+const mockLevel = jest.fn()
+let mockIsDialogOpen = false
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: (key: string) => mockGetItem(key),
   setItemAsync: (key: string, value: string) => mockSetItem(key, value),
+}))
+jest.mock('expo-local-authentication', () => ({
+  authenticateAsync: () => mockAuthenticate(),
+  getEnrolledLevelAsync: () => mockLevel(),
+  hasHardwareAsync: async () => false,
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
 }))
 jest.mock('expo-crypto', () => {
   const nodeCrypto = jest.requireActual('node:crypto')
@@ -54,9 +64,19 @@ let changeAppState: (state: AppStateStatus) => void
 function FakeApp() {
   const [count, setCount] = useState(0)
   return (
-    <Pressable accessibilityRole="button" onPress={() => setCount(count + 1)}>
-      <Text>Saldo rahasia {count}</Text>
-    </Pressable>
+    <>
+      <Pressable accessibilityRole="button" onPress={() => setCount(count + 1)}>
+        <Text>Saldo rahasia {count}</Text>
+      </Pressable>
+      <ConfirmDialog
+        isVisible={mockIsDialogOpen}
+        title="Buang isian?"
+        dangerLabel="Buang"
+        safeLabel="Lanjut mengisi"
+        onDanger={() => {}}
+        onSafe={() => {}}
+      />
+    </>
   )
 }
 
@@ -86,6 +106,12 @@ async function leaveFor(ms: number) {
   await act(async () => changeAppState('active'))
 }
 
+/** Mengetuk "Buat PIN baru" dan menunggu verifikasi selesai. */
+async function pressCreatePin() {
+  await fireEvent.press(screen.getByRole('button', { name: 'Buat PIN baru' }))
+  await act(async () => {})
+}
+
 const secret = () => screen.queryByText(/Saldo rahasia/)
 const marker = () => db.select().from(settings).all()
 
@@ -102,6 +128,9 @@ beforeEach(() => {
     mockStore.set(key, value)
   })
   wallClock = START
+  mockIsDialogOpen = false
+  mockAuthenticate.mockReset().mockResolvedValue({ success: true })
+  mockLevel.mockReset().mockResolvedValue(1)
   jest.spyOn(Date, 'now').mockImplementation(() => wallClock)
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
     changeAppState = listener
@@ -224,6 +253,19 @@ describe('layar kunci (F-03.2, F-03.4)', () => {
     expect(screen.queryByText('Masukkan PIN')).toBeNull()
   })
 
+  it('menyembunyikan dialog konfirmasi selama terkunci (F3-03)', async () => {
+    mockIsDialogOpen = true
+    await openApp()
+    await typePin(PIN)
+    expect(screen.getByText('Buang isian?')).toBeTruthy()
+
+    await leaveFor(60_000)
+
+    expect(screen.queryByText('Buang isian?')).toBeNull()
+    await typePin(PIN)
+    expect(screen.getByText('Buang isian?')).toBeTruthy()
+  })
+
   it('tombol kembali menaruh aplikasi di belakang tanpa membuka kunci', async () => {
     const exitApp = jest.spyOn(BackHandler, 'exitApp').mockImplementation(() => {})
     const view = await openApp()
@@ -295,11 +337,55 @@ describe('PIN pernah dibuat tetapi datanya hilang atau rusak', () => {
     expect(screen.getByText('PIN tidak bisa dibaca')).toBeTruthy()
     expect(secret()).toBeNull()
     expect(marker()).toHaveLength(2)
-    await fireEvent.press(screen.getByRole('button', { name: 'Buat PIN baru' }))
+    await pressCreatePin()
+    expect(mockAuthenticate).toHaveBeenCalledTimes(1)
     await typePin('111222')
     await typePin('111222')
 
     expect(secret()).toBeTruthy()
+  })
+
+  it.each([
+    [
+      'dibatalkan',
+      () => mockAuthenticate.mockResolvedValue({ success: false, error: 'user_cancel' }),
+      0,
+    ],
+    ['gagal', () => mockAuthenticate.mockResolvedValue({ success: false, error: 'lockout' }), 1],
+    ['galat', () => mockLevel.mockRejectedValue(new Error('native')), 1],
+  ])('tetap terkunci bila verifikasi pemilik HP %s (F3-01)', async (_label, arrange, messages) => {
+    mockStore.clear()
+    arrange()
+    await openApp()
+
+    await pressCreatePin()
+
+    expect(screen.getByText('PIN tidak bisa dibaca')).toBeTruthy()
+    expect(screen.queryByText('Buat PIN')).toBeNull()
+    expect(screen.queryAllByText('Gagal. Coba lagi.')).toHaveLength(messages)
+    expect(secret()).toBeNull()
+  })
+
+  it('langsung boleh membuat PIN baru bila HP tidak punya kunci layar', async () => {
+    mockStore.clear()
+    mockLevel.mockResolvedValue(0)
+    await openApp()
+
+    await pressCreatePin()
+
+    expect(screen.getByText('Buat PIN')).toBeTruthy()
+    expect(mockAuthenticate).not.toHaveBeenCalled()
+  })
+
+  it('meminta verifikasi lagi bila ditinggal saat membuat PIN baru', async () => {
+    mockStore.clear()
+    await openApp()
+    await pressCreatePin()
+
+    await leaveFor(60_000)
+
+    expect(screen.getByText('PIN tidak bisa dibaca')).toBeTruthy()
+    expect(screen.queryByText('Buat PIN')).toBeNull()
   })
 
   it('pindah ke layar PIN hilang bila data hilang saat terkunci', async () => {

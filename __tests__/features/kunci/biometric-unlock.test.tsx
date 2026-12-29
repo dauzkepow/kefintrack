@@ -20,6 +20,8 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('expo-local-authentication', () => ({
   hasHardwareAsync: async () => true,
   isEnrolledAsync: () => mockIsEnrolled(),
+  getEnrolledLevelAsync: async () => 3,
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
   authenticateAsync: () => mockAuthenticate(),
 }))
 jest.mock('expo-crypto', () => {
@@ -201,4 +203,24 @@ it('tetap terkunci bila benar-benar ditinggal selagi dialog verifikasi terbuka',
   await sendState('active')
 
   expect(screen.getByText('Masukkan PIN')).toBeTruthy()
+})
+
+it('menutupi isi bila masih di belakang setelah dialog selesai (F3-04)', async () => {
+  await openApp()
+  const finish = holdPrompt()
+  let enabling: Promise<unknown> = Promise.resolve()
+  await act(async () => {
+    enabling = setBiometricEnabled(true)
+  })
+  await sendState('background')
+  expect(screen.queryByRole('button', { name: /Saldo rahasia/ })).toBeTruthy()
+
+  await finish(CANCELLED)
+  await act(async () => {
+    await enabling
+  })
+
+  expect(screen.queryByRole('button', { name: /Saldo rahasia/ })).toBeNull()
+  await sendState('active')
+  expect(screen.queryByRole('button', { name: /Saldo rahasia/ })).toBeTruthy()
 })

@@ -1,16 +1,12 @@
 /** Layar saat PIN pernah dibuat tetapi datanya hilang atau rusak (kunci Keystore hilang). */
-import { ArrowClockwise, LockKey } from 'phosphor-react-native'
-import { ScrollView, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise'
+import { View } from 'react-native'
 
-import { AppText } from '@/components/app-text'
 import { Button } from '@/components/button'
-import colors from '@/constants/colors'
-import { FOOTER_GAP, ICON_SIZE } from '@/constants/layout'
+import { FieldError } from '@/components/field-error'
 import { DATABASE_TEXT, PIN_TEXT } from '@/constants/texts'
-
-// Lewat `style`, karena `className` akan menimpa gaya token milik AppText.
-const CENTERED_TEXT = { textAlign: 'center' } as const
+import { LockNotice, LockScreenFrame } from '@/features/kunci/lock-screen-frame'
+import { usePinRecovery } from '@/features/kunci/use-pin-recovery'
 
 /** Prop LostPinScreen: dua jalan keluar. */
 type LostPinScreenProps = {
@@ -19,42 +15,31 @@ type LostPinScreenProps = {
 }
 
 /**
- * Memberi tahu bahwa PIN lama tidak bisa dibaca. Data tidak dihapus dan tidak ditampilkan
- * sebelum PIN baru dibuat.
+ * Memberi tahu bahwa PIN lama tidak bisa dibaca. Data tidak dihapus, dan PIN baru hanya bisa
+ * dibuat setelah lolos biometrik atau kunci layar HP.
  *
- * @param props `onCreate` membuat PIN baru; `onRetry` membaca ulang.
+ * @param props `onCreate` pemilik HP lolos verifikasi; `onRetry` membaca ulang.
  * @returns layar penuh.
  */
 export function LostPinScreen({ onCreate, onRetry }: LostPinScreenProps) {
-  const insets = useSafeAreaInsets()
+  const { errorMessage, authorize } = usePinRecovery(onCreate)
 
   return (
-    <ScrollView
-      className="flex-1 bg-bg"
-      contentContainerClassName="grow justify-between gap-6 px-4"
-      contentContainerStyle={{
-        paddingTop: insets.top + FOOTER_GAP,
-        paddingBottom: insets.bottom + FOOTER_GAP,
-      }}
-    >
-      <View className="flex-1 items-center justify-center gap-4">
-        <LockKey size={ICON_SIZE.state} color={colors.warning.DEFAULT} />
-        <AppText variant="title" accessibilityRole="header" style={CENTERED_TEXT}>
-          {PIN_TEXT.lostTitle}
-        </AppText>
-        <AppText tone="muted" style={CENTERED_TEXT}>
-          {PIN_TEXT.lostMessage}
-        </AppText>
-      </View>
+    <LockScreenFrame>
+      <LockNotice title={PIN_TEXT.lostTitle} message={PIN_TEXT.lostMessage}>
+        <View accessibilityLiveRegion="polite">
+          <FieldError message={errorMessage} />
+        </View>
+      </LockNotice>
       <View className="gap-3">
         <Button
           label={DATABASE_TEXT.retry}
-          icon={ArrowClockwise}
+          icon={ArrowClockwiseIcon}
           variant="text"
           onPress={onRetry}
         />
-        <Button label={PIN_TEXT.lostCreate} onPress={onCreate} />
+        <Button label={PIN_TEXT.lostCreate} onPress={authorize} />
       </View>
-    </ScrollView>
+    </LockScreenFrame>
   )
 }

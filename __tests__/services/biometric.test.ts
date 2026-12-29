@@ -1,11 +1,13 @@
 /** Test biometrik di service kunci, dengan SecureStore dan sensor tiruan. */
 import {
   authenticateBiometric,
+  authorizePinRecovery,
   canUnlockWithBiometric,
   isBiometricAvailable,
   isBiometricPromptOpen,
   setBiometricEnabled,
   setPin,
+  subscribeBiometricPromptClose,
   unlockWithBiometric,
   verifyPin,
 } from '@/services/auth'
@@ -16,6 +18,7 @@ const mockSetItem = jest.fn()
 const mockHasHardware = jest.fn()
 const mockIsEnrolled = jest.fn()
 const mockAuthenticate = jest.fn()
+const mockLevel = jest.fn()
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: (key: string) => mockGetItem(key),
@@ -24,6 +27,8 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('expo-local-authentication', () => ({
   hasHardwareAsync: () => mockHasHardware(),
   isEnrolledAsync: () => mockIsEnrolled(),
+  getEnrolledLevelAsync: () => mockLevel(),
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
   authenticateAsync: (options: object) => mockAuthenticate(options),
 }))
 jest.mock('expo-crypto', () => {
@@ -53,6 +58,7 @@ beforeEach(async () => {
   })
   mockHasHardware.mockReset().mockResolvedValue(true)
   mockIsEnrolled.mockReset().mockResolvedValue(true)
+  mockLevel.mockReset().mockResolvedValue(3)
   mockAuthenticate.mockReset().mockResolvedValue({ success: true })
   jest.spyOn(console, 'warn').mockImplementation(() => {})
   await setPin(PIN)
@@ -90,6 +96,7 @@ describe('authenticateBiometric', () => {
       promptMessage: 'Judul',
       cancelLabel: 'Pakai PIN',
       disableDeviceFallback: true,
+      biometricsSecurityLevel: 'strong',
     })
   })
 
@@ -223,4 +230,83 @@ describe('unlockWithBiometric (F-03.3, F-03.4)', () => {
 
     expect(await canUnlockWithBiometric()).toBe(false)
   })
+})
+
+describe('hanya biometrik kelas kuat (F3-02)', () => {
+  beforeEach(async () => {
+    await setBiometricEnabled(true)
+    mockAuthenticate.mockClear()
+    mockLevel.mockResolvedValue(2)
+  })
+
+  it('melaporkan biometrik lemah sebagai tidak bisa dipakai', async () => {
+    expect(await isBiometricAvailable()).toEqual({ available: false, reason: 'not_strong' })
+  })
+
+  it('tidak membuka kunci atau mengaktifkan saklar, tanpa menampilkan dialog', async () => {
+    expect(await canUnlockWithBiometric()).toBe(false)
+    expect(await unlockWithBiometric(PROMPT)).toEqual({ status: 'failed' })
+    expect(await setBiometricEnabled(true)).toBe('failed')
+    expect(mockAuthenticate).not.toHaveBeenCalled()
+  })
+})
+
+describe('authorizePinRecovery (F3-01)', () => {
+  it('mengizinkan kunci layar HP sebagai cadangan biometrik kuat', async () => {
+    expect(await authorizePinRecovery('Judul')).toBe('success')
+    expect(mockAuthenticate).toHaveBeenCalledWith({
+      promptMessage: 'Judul',
+      disableDeviceFallback: false,
+      biometricsSecurityLevel: 'strong',
+    })
+  })
+
+  it('tetap meminta kunci layar bila HP tanpa biometrik', async () => {
+    mockLevel.mockResolvedValue(1)
+
+    await authorizePinRecovery('Judul')
+
+    expect(mockAuthenticate).toHaveBeenCalledTimes(1)
+  })
+
+  it('lolos tanpa dialog hanya bila HP tidak punya kunci layar', async () => {
+    mockLevel.mockResolvedValue(0)
+
+    expect(await authorizePinRecovery('Judul')).toBe('success')
+    expect(mockAuthenticate).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['user_cancel', 'cancelled'],
+    ['lockout', 'failed'],
+    ['not_enrolled', 'failed'],
+  ])('tidak lolos bila dialog berakhir %s', async (error, expected) => {
+    mockAuthenticate.mockResolvedValue({ success: false, error })
+
+    expect(await authorizePinRecovery('Judul')).toBe(expected)
+  })
+
+  it('tidak lolos bila tingkat kunci HP gagal dibaca', async () => {
+    mockLevel.mockRejectedValue(new Error('native'))
+
+    expect(await authorizePinRecovery('Judul')).toBe('failed')
+    expect(mockAuthenticate).not.toHaveBeenCalled()
+  })
+
+  it('tidak lolos bila modul native melempar', async () => {
+    mockAuthenticate.mockRejectedValue(new Error('activity'))
+
+    expect(await authorizePinRecovery('Judul')).toBe('failed')
+  })
+})
+
+it('memberi tahu pendengar saat dialog selesai, sampai dilepas', async () => {
+  const listener = jest.fn()
+  const unsubscribe = subscribeBiometricPromptClose(listener)
+
+  await authenticateBiometric(PROMPT)
+  unsubscribe()
+  await authenticateBiometric(PROMPT)
+
+  expect(listener).toHaveBeenCalledTimes(1)
 })

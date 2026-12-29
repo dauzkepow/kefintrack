@@ -1,12 +1,11 @@
 /** Susunan bersama layar PIN: logo, judul, 6 titik, pesan, dan tombol angka. */
 import { useState, type ReactNode } from 'react'
-import { ScrollView, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/app-text'
-import { FOOTER_GAP } from '@/constants/layout'
 import { PIN_TEXT } from '@/constants/texts'
 import { AppLogo } from '@/features/kunci/app-logo'
+import { LockScreenFrame } from '@/features/kunci/lock-screen-frame'
 import { PinKeypad } from '@/features/kunci/pin-keypad'
 import { PIN_LENGTH } from '@/lib/validate-pin'
 
@@ -62,7 +61,6 @@ function PinDots({ filledCount }: PinDotsProps) {
 export function PinPadScreen(props: PinPadScreenProps) {
   const { title, message, isError = false, isDisabled, onBiometric, onComplete } = props
   const { header, footer } = props
-  const insets = useSafeAreaInsets()
   const [pin, setPin] = useState('')
   const isFull = pin.length === PIN_LENGTH
 
@@ -77,14 +75,7 @@ export function PinPadScreen(props: PinPadScreenProps) {
   }
 
   return (
-    <ScrollView
-      className="flex-1 bg-bg"
-      contentContainerClassName="grow justify-between gap-6 px-4"
-      contentContainerStyle={{
-        paddingTop: insets.top + FOOTER_GAP,
-        paddingBottom: insets.bottom + FOOTER_GAP,
-      }}
-    >
+    <LockScreenFrame>
       {header}
       <View className="flex-1 items-center justify-center gap-4">
         <AppLogo />
@@ -104,6 +95,6 @@ export function PinPadScreen(props: PinPadScreenProps) {
         onDelete={() => setPin((current) => current.slice(0, -1))}
       />
       {footer}
-    </ScrollView>
+    </LockScreenFrame>
   )
 }

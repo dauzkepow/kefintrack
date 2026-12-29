@@ -9,7 +9,14 @@
  * adalah SecureStore dan pembatasan percobaan.
  */
 import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytesAsync } from 'expo-crypto'
-import { authenticateAsync, hasHardwareAsync, isEnrolledAsync } from 'expo-local-authentication'
+import {
+  authenticateAsync,
+  getEnrolledLevelAsync,
+  hasHardwareAsync,
+  isEnrolledAsync,
+  SecurityLevel,
+  type LocalAuthenticationOptions,
+} from 'expo-local-authentication'
 import { deleteItemAsync, getItemAsync, setItemAsync } from 'expo-secure-store'
 import { eq, sql } from 'drizzle-orm'
 
@@ -54,7 +61,7 @@ export type PinState = 'missing' | 'ready' | 'damaged'
 export type StartupState = 'create' | 'locked' | 'lost'
 
 /** Alasan biometrik tidak bisa dipakai di HP ini (F-03.5). */
-export type BiometricUnavailableReason = 'unsupported' | 'not_enrolled'
+export type BiometricUnavailableReason = 'unsupported' | 'not_enrolled' | 'not_strong'
 
 /** Kemampuan biometrik HP. */
 export type BiometricAvailability =
@@ -71,6 +78,7 @@ export type BiometricUnlockResult =
   { status: BiometricResult } | { status: 'held'; lockedUntil: number }
 
 let isPromptOpen = false
+const promptCloseListeners = new Set<() => void>()
 
 // Batas tahan diukur dengan jam monoton `performance.now()`, bukan jam HP, agar memajukan atau
 // memundurkan jam tidak berpengaruh. Nilainya hilang saat aplikasi ditutup; karena hitungan
@@ -348,7 +356,8 @@ export async function verifyPin(pin: string): Promise<VerifyPinResult> {
 }
 
 /**
- * Memeriksa apakah HP punya sensor biometrik yang sudah didaftari.
+ * Memeriksa apakah HP punya biometrik kelas kuat yang sudah didaftari. Kelas lemah (misalnya
+ * wajah lewat kamera biasa) lebih mudah ditipu daripada PIN, jadi tidak diterima.
  *
  * @returns `available`, atau alasannya. Pemeriksaan yang gagal dianggap tidak mendukung,
  *   sehingga PIN tetap jadi satu-satunya jalan. Efek samping: mencatat kode error.
@@ -357,6 +366,9 @@ export async function isBiometricAvailable(): Promise<BiometricAvailability> {
   try {
     if (!(await hasHardwareAsync())) return { available: false, reason: 'unsupported' }
     if (!(await isEnrolledAsync())) return { available: false, reason: 'not_enrolled' }
+    if ((await getEnrolledLevelAsync()) !== SecurityLevel.BIOMETRIC_STRONG) {
+      return { available: false, reason: 'not_strong' }
+    }
     return { available: true }
   } catch (error) {
     console.warn(toErrorCode(error))
@@ -385,21 +397,30 @@ export function isBiometricPromptOpen(): boolean {
 }
 
 /**
- * Menampilkan dialog biometrik bawaan HP, tanpa cadangan PIN atau pola HP.
+ * Mendaftarkan pendengar yang dipanggil setiap dialog verifikasi selesai.
  *
- * @param prompt judul dialog dan label tombol tutupnya.
- * @returns `success`, `cancelled` (juga bila dialog lain masih terbuka), atau `failed`.
- *   Efek samping: menampilkan dialog; tidak mengubah hitungan salah PIN.
+ * @param listener dipanggil setelah dialog tertutup.
+ * @returns fungsi untuk melepas pendengar. Efek samping: menyimpan `listener`.
  */
-export async function authenticateBiometric(prompt: BiometricPromptText): Promise<BiometricResult> {
+export function subscribeBiometricPromptClose(listener: () => void): () => void {
+  promptCloseListeners.add(listener)
+  return () => {
+    promptCloseListeners.delete(listener)
+  }
+}
+
+/**
+ * Menampilkan satu dialog verifikasi bawaan HP.
+ *
+ * @param options opsi `authenticateAsync`.
+ * @returns `success`, `cancelled` (juga bila dialog lain masih terbuka), atau `failed`.
+ *   Efek samping: menampilkan dialog dan memberi tahu pendengar saat tertutup.
+ */
+async function showPrompt(options: LocalAuthenticationOptions): Promise<BiometricResult> {
   if (isPromptOpen) return 'cancelled'
   isPromptOpen = true
   try {
-    const result = await authenticateAsync({
-      promptMessage: prompt.title,
-      cancelLabel: prompt.cancelLabel,
-      disableDeviceFallback: true,
-    })
+    const result = await authenticateAsync(options)
     if (result.success) return 'success'
     return CANCEL_ERRORS.includes(result.error) ? 'cancelled' : 'failed'
   } catch (error) {
@@ -407,7 +428,48 @@ export async function authenticateBiometric(prompt: BiometricPromptText): Promis
     return 'failed'
   } finally {
     isPromptOpen = false
+    promptCloseListeners.forEach((listener) => listener())
   }
+}
+
+/**
+ * Menampilkan dialog biometrik kelas kuat, tanpa cadangan PIN atau pola HP.
+ *
+ * @param prompt judul dialog dan label tombol tutupnya.
+ * @returns lihat `showPrompt`. Tidak mengubah hitungan salah PIN.
+ */
+export function authenticateBiometric(prompt: BiometricPromptText): Promise<BiometricResult> {
+  return showPrompt({
+    promptMessage: prompt.title,
+    cancelLabel: prompt.cancelLabel,
+    disableDeviceFallback: true,
+    biometricsSecurityLevel: 'strong',
+  })
+}
+
+/**
+ * Meminta bukti pemilik HP sebelum PIN baru boleh dibuat saat data PIN hilang atau rusak:
+ * biometrik, atau kunci layar HP. Tanpa ini siapa pun bisa membuat PIN baru dan melihat data.
+ *
+ * HP tanpa kunci layar langsung diloloskan, karena tidak ada yang bisa dibuktikan dan
+ * menolaknya mengunci pemilik dari datanya selamanya.
+ *
+ * @param title judul dialog.
+ * @returns `success`, atau `cancelled`/`failed` yang berarti harus tetap terkunci.
+ *   Efek samping: menampilkan dialog.
+ */
+export async function authorizePinRecovery(title: string): Promise<BiometricResult> {
+  try {
+    if ((await getEnrolledLevelAsync()) === SecurityLevel.NONE) return 'success'
+  } catch (error) {
+    console.warn(toErrorCode(error))
+    return 'failed'
+  }
+  return showPrompt({
+    promptMessage: title,
+    disableDeviceFallback: false,
+    biometricsSecurityLevel: 'strong',
+  })
 }
 
 /**
@@ -533,13 +595,18 @@ async function deleteSecure(key: string): Promise<void> {
  *
  * @param db database aplikasi.
  * @returns selesai bila semuanya terhapus; efek samping: mengosongkan database dan SecureStore.
- * @throws `AppError('DB_WRITE_FAILED')`.
+ * @throws `AppError('DB_WRITE_FAILED')` bila database tidak terhapus, atau
+ *   `AppError('ERASE_INCOMPLETE')` bila database sudah kosong tetapi SecureStore belum.
  */
 export function eraseAllData(db: AppDatabase): Promise<void> {
   // Diantrekan agar pemeriksaan PIN yang sedang berjalan tidak menulis ulang sesudahnya.
   return serialize(async () => {
     eraseDatabase(db)
-    for (const key of ERASED_SECURE_KEYS) await deleteSecure(key)
+    try {
+      for (const key of ERASED_SECURE_KEYS) await deleteSecure(key)
+    } catch {
+      throw new AppError('ERASE_INCOMPLETE')
+    }
     lockDeadline = null
   })
 }

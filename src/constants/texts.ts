@@ -173,6 +173,7 @@ export const BIOMETRIC_TEXT = {
   unavailable: {
     unsupported: 'HP ini tidak mendukung sidik jari atau wajah',
     not_enrolled: 'Daftarkan sidik jari atau wajah di pengaturan HP dulu',
+    not_strong: 'Kunci wajah di HP ini kurang aman. Daftarkan sidik jari di pengaturan HP dulu',
   },
 } as const
 
@@ -194,7 +195,8 @@ export const PIN_TEXT = {
   failed: 'Gagal. Coba lagi.',
   // Belum ada di DESIGN; menunggu persetujuan Bos.
   lostTitle: 'PIN tidak bisa dibaca',
-  lostMessage: 'Data tetap aman. Buat PIN baru untuk membuka aplikasi.',
+  lostMessage:
+    'Data tetap aman. Buat PIN baru untuk membuka aplikasi. Bila HP punya kunci layar, kamu diminta membukanya dulu.',
   lostCreate: 'Buat PIN baru',
   change: 'Ganti PIN',
   enterOld: 'Masukkan PIN lama',
@@ -211,6 +213,7 @@ export const FORGOT_PIN_TEXT = {
   erase: 'Hapus data',
   erasing: 'Menghapus data...',
   eraseFailed: 'Data gagal dihapus. Coba lagi.',
+  eraseIncomplete: 'Data sudah dihapus, tetapi kunci belum bersih. Tekan "Hapus data" lagi.',
   cancel: 'Batal',
   confirmTitle: 'Hapus semua data?',
   confirmMessage: 'Semua transaksi dan foto di HP akan hilang.',

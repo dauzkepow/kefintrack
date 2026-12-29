@@ -10,6 +10,7 @@ const mockSetItem = jest.fn()
 const mockHasHardware = jest.fn()
 const mockIsEnrolled = jest.fn()
 const mockAuthenticate = jest.fn()
+const mockLevel = jest.fn()
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: (key: string) => mockGetItem(key),
@@ -18,6 +19,8 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('expo-local-authentication', () => ({
   hasHardwareAsync: () => mockHasHardware(),
   isEnrolledAsync: () => mockIsEnrolled(),
+  getEnrolledLevelAsync: () => mockLevel(),
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
   authenticateAsync: () => mockAuthenticate(),
 }))
 
@@ -48,6 +51,7 @@ beforeEach(() => {
   })
   mockHasHardware.mockReset().mockResolvedValue(true)
   mockIsEnrolled.mockReset().mockResolvedValue(true)
+  mockLevel.mockReset().mockResolvedValue(3)
   mockAuthenticate.mockReset().mockResolvedValue({ success: true })
   jest.spyOn(console, 'warn').mockImplementation(() => {})
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
@@ -130,5 +134,16 @@ it('menampilkan pesan bila gagal menyimpan', async () => {
   await flip(true)
 
   expect(screen.getByText('Gagal menyimpan. Coba lagi.')).toBeTruthy()
+  expect(toggle().props.value).toBe(false)
+})
+
+it('mati dengan alasan bila hanya ada biometrik lemah (F3-02)', async () => {
+  mockStore.set('biometric_enabled', '1')
+  mockLevel.mockResolvedValue(2)
+
+  await openSection()
+
+  expect(screen.getByText(/Kunci wajah di HP ini kurang aman/)).toBeTruthy()
+  expect(toggle().props.disabled).toBe(true)
   expect(toggle().props.value).toBe(false)
 })

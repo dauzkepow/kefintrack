@@ -44,7 +44,8 @@ export function useEraseData(onErased: () => void) {
       onErased()
     } catch (error) {
       console.warn(toErrorCode(error))
-      setErrorMessage(FORGOT_PIN_TEXT.eraseFailed)
+      const isIncomplete = toErrorCode(error) === 'ERASE_INCOMPLETE'
+      setErrorMessage(isIncomplete ? FORGOT_PIN_TEXT.eraseIncomplete : FORGOT_PIN_TEXT.eraseFailed)
       setIsErasing(false)
       isRunning.current = false
     }

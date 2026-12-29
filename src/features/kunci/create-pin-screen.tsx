@@ -1,5 +1,5 @@
 /** Layar Buat PIN (DESIGN L-01, PRD F-03.1). */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { useToast } from '@/components/toast'
 import { PIN_TEXT } from '@/constants/texts'
@@ -15,9 +15,26 @@ type CreatePinScreenProps = {
 }
 
 /**
+ * Melaporkan apakah komponen masih terpasang, untuk hasil yang datang setelah layar ditutup.
+ *
+ * @returns rujukan bernilai `false` setelah dilepas. Tanpa efek samping lain.
+ */
+function useIsMounted() {
+  const isMounted = useRef(true)
+  useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
+  return isMounted
+}
+
+/**
  * Meminta PIN dua kali, lalu menyimpannya.
  *
- * @param props `onCreated` dipanggil setelah tersimpan; `header` di atas logo.
+ * @param props `onCreated` dipanggil setelah tersimpan, kecuali layar sudah ditutup;
+ *   `header` di atas logo.
  * @returns layar PIN. Efek samping: menyimpan PIN dan menampilkan toast.
  */
 export function CreatePinScreen({ onCreated, header }: CreatePinScreenProps) {
@@ -25,6 +42,7 @@ export function CreatePinScreen({ onCreated, header }: CreatePinScreenProps) {
   const [errorMessage, setErrorMessage] = useState<string>()
   const [isSaving, setIsSaving] = useState(false)
   const showToast = useToast()
+  const isMounted = useIsMounted()
 
   /** Kembali ke langkah pertama dengan pesan penyebabnya. */
   const restart = (message: string) => {
@@ -45,7 +63,9 @@ export function CreatePinScreen({ onCreated, header }: CreatePinScreenProps) {
     try {
       await saveNewPin(getDatabase(), pin)
       showToast(PIN_TEXT.saved)
-      onCreated()
+      // Layar bisa ditutup atau terkunci selagi menyimpan; hasilnya tidak boleh menutup
+      // layar lain atau membuka kunci.
+      if (isMounted.current) onCreated()
     } catch (error) {
       console.warn(toErrorCode(error))
       setIsSaving(false)

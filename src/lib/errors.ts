@@ -12,6 +12,7 @@ export type ErrorCode =
   | 'QUEUE_INCOMPLETE'
   | 'DB_READ_FAILED'
   | 'DB_WRITE_FAILED'
+  | 'ERASE_INCOMPLETE'
   | 'PIN_WRONG'
   | 'PIN_LOCKED'
   | 'PIN_MISMATCH'

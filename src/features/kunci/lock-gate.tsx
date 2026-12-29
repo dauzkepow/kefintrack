@@ -5,13 +5,15 @@
  * isian form tidak hilang, dan kunci menutupinya dengan `Modal`: lapisan biasa akan berada
  * di bawah sheet dan dialog yang sedang terbuka.
  */
-import { ArrowClockwise } from 'phosphor-react-native'
+import { ArrowClockwiseIcon } from 'phosphor-react-native/src/icons/ArrowClockwise'
 import type { ReactNode } from 'react'
 import { BackHandler, Modal, View } from 'react-native'
 
+import { CoveredContext } from '@/components/covered-context'
 import { ErrorState } from '@/components/error-state'
 import { DATABASE_TEXT } from '@/constants/texts'
 import { CreatePinScreen } from '@/features/kunci/create-pin-screen'
+import { LockBackContext, useLockBackTarget } from '@/features/kunci/lock-back'
 import { LostPinScreen } from '@/features/kunci/lost-pin-screen'
 import { UnlockScreen } from '@/features/kunci/unlock-screen'
 import { useLockGate } from '@/features/kunci/use-lock-gate'
@@ -36,6 +38,7 @@ function LockContent({ gate }: LockContentProps) {
   switch (gate.phase) {
     case 'create':
     case 'reset':
+    case 'recover':
       return <CreatePinScreen onCreated={gate.open} />
     case 'locked':
       return (
@@ -53,7 +56,7 @@ function LockContent({ gate }: LockContentProps) {
         <ErrorState
           title={DATABASE_TEXT.readFailed}
           actionLabel={DATABASE_TEXT.retry}
-          actionIcon={ArrowClockwise}
+          actionIcon={ArrowClockwiseIcon}
           onAction={gate.retry}
         />
       )
@@ -64,13 +67,15 @@ function LockContent({ gate }: LockContentProps) {
 
 /**
  * Menahan isi aplikasi sampai PIN benar, dan menutupinya lagi saat terkunci atau di
- * belakang. Tombol kembali pada kunci menaruh aplikasi di belakang, tidak membukanya.
+ * belakang. Tombol kembali pada kunci tidak membuka aplikasi: dari Lupa PIN kembali ke layar
+ * PIN, selain itu menaruh aplikasi di belakang.
  *
  * @param props `children` isi aplikasi.
  * @returns layar kunci, atau isi aplikasi dengan penutup bila perlu.
  */
 export function LockGate({ children }: LockGateProps) {
   const gate = useLockGate()
+  const back = useLockBackTarget()
   const isCovered = gate.isAway || gate.phase !== 'unlocked'
 
   if (!gate.hasOpened) return <LockContent gate={gate} />
@@ -81,7 +86,7 @@ export function LockGate({ children }: LockGateProps) {
         className="flex-1"
         importantForAccessibility={isCovered ? 'no-hide-descendants' : 'auto'}
       >
-        {children}
+        <CoveredContext.Provider value={isCovered}>{children}</CoveredContext.Provider>
       </View>
       {/* Dipasang hanya saat perlu, agar menjadi jendela teratas. */}
       {isCovered && (
@@ -89,9 +94,13 @@ export function LockGate({ children }: LockGateProps) {
           statusBarTranslucent
           navigationBarTranslucent
           animationType="none"
-          onRequestClose={() => BackHandler.exitApp()}
+          onRequestClose={() => {
+            if (!back.goBack()) BackHandler.exitApp()
+          }}
         >
-          <LockContent gate={gate} />
+          <LockBackContext.Provider value={back.register}>
+            <LockContent gate={gate} />
+          </LockBackContext.Provider>
         </Modal>
       )}
     </View>

@@ -118,7 +118,7 @@ it.each(['gemini_api_key', 'biometric_enabled', 'pin_failed_count', 'pin_hash'])
       mockStore.delete(key)
     })
 
-    await expect(eraseAllData(db)).rejects.toMatchObject({ code: 'DB_WRITE_FAILED' })
+    await expect(eraseAllData(db)).rejects.toMatchObject({ code: 'ERASE_INCOMPLETE' })
 
     expect(countTransactions()).toBe(0)
     await expect(getStartupState(db)).resolves.toBe('locked')

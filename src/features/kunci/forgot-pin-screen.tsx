@@ -1,20 +1,14 @@
 /** Layar Lupa PIN (DESIGN L-03, PRD F-03.6 dan F-03.7). */
-import { LockKey } from 'phosphor-react-native'
-import { ScrollView, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { View } from 'react-native'
 
-import { AppText } from '@/components/app-text'
 import { Button } from '@/components/button'
 import { FieldError } from '@/components/field-error'
-import colors from '@/constants/colors'
-import { FOOTER_GAP, ICON_SIZE } from '@/constants/layout'
 import { BIOMETRIC_TEXT, FORGOT_PIN_TEXT, PIN_TEXT } from '@/constants/texts'
 import { EraseConfirmDialogs } from '@/features/kunci/erase-confirm-dialogs'
+import { useLockBack } from '@/features/kunci/lock-back'
+import { LockNotice, LockScreenFrame } from '@/features/kunci/lock-screen-frame'
 import { useEraseData } from '@/features/kunci/use-erase-data'
 import { usePinReset } from '@/features/kunci/use-pin-reset'
-
-// Lewat `style`, karena `className` akan menimpa gaya token milik AppText.
-const CENTERED_TEXT = { textAlign: 'center' } as const
 
 /** Prop ForgotPinScreen: kembali ke layar kunci, buat PIN baru, atau data sudah dihapus. */
 type ForgotPinScreenProps = {
@@ -62,36 +56,27 @@ function ForgotPinActions({ onBack, onBiometric, onErase, isErasing }: ForgotPin
  *
  * @param props `onBack` kembali ke layar kunci; `onPinReset` biometrik lolos; `onErased`
  *   semua data sudah dihapus.
- * @returns layar penuh beserta dialog konfirmasi.
+ * @returns layar penuh beserta dialog konfirmasi. Efek samping: tombol Kembali HP kembali ke
+ *   layar PIN.
  */
 export function ForgotPinScreen({ onBack, onPinReset, onErased }: ForgotPinScreenProps) {
-  const insets = useSafeAreaInsets()
   const reset = usePinReset(onPinReset)
   const erase = useEraseData(onErased)
+  // Tombol Kembali HP ditahan selama menghapus, sejalan dengan tombol layar yang disembunyikan.
+  useLockBack(() => {
+    if (!erase.isErasing) onBack()
+  })
 
   return (
-    <ScrollView
-      className="flex-1 bg-bg"
-      contentContainerClassName="grow justify-between gap-6 px-4"
-      contentContainerStyle={{
-        paddingTop: insets.top + FOOTER_GAP,
-        paddingBottom: insets.bottom + FOOTER_GAP,
-      }}
-    >
-      <View className="flex-1 items-center justify-center gap-4">
-        <LockKey size={ICON_SIZE.state} color={colors.warning.DEFAULT} />
-        <AppText variant="title" accessibilityRole="header" style={CENTERED_TEXT}>
-          {FORGOT_PIN_TEXT.title}
-        </AppText>
-        {reset.isOffered === false && (
-          <AppText tone="muted" style={CENTERED_TEXT}>
-            {FORGOT_PIN_TEXT.explanation}
-          </AppText>
-        )}
+    <LockScreenFrame>
+      <LockNotice
+        title={FORGOT_PIN_TEXT.title}
+        message={reset.isOffered === false ? FORGOT_PIN_TEXT.explanation : undefined}
+      >
         <View accessibilityLiveRegion="polite">
           <FieldError message={erase.errorMessage ?? reset.message} />
         </View>
-      </View>
+      </LockNotice>
       {/* Ditahan sampai kemampuan biometrik terbaca, agar tombol tidak berganti di bawah jari. */}
       {reset.isOffered !== undefined && (
         <ForgotPinActions
@@ -102,6 +87,6 @@ export function ForgotPinScreen({ onBack, onPinReset, onErased }: ForgotPinScree
         />
       )}
       <EraseConfirmDialogs erase={erase} />
-    </ScrollView>
+    </LockScreenFrame>
   )
 }

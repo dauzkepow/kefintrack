@@ -4,7 +4,7 @@ import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { useState } from 'react'
-import { AppState, Pressable, Text, type AppStateStatus } from 'react-native'
+import { AppState, BackHandler, Pressable, Text, type AppStateStatus } from 'react-native'
 
 import { ToastProvider } from '@/components/toast'
 import { getDatabase } from '@/db/client'
@@ -17,10 +17,12 @@ import { saveNewPin, verifyPin } from '@/services/auth'
 const mockStore = new Map<string, string>()
 const mockDeleteItem = jest.fn()
 const mockAuthenticate = jest.fn()
+let mockSaveGate: Promise<unknown> = Promise.resolve()
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: async (key: string) => mockStore.get(key) ?? null,
   setItemAsync: async (key: string, value: string) => {
+    await mockSaveGate
     mockStore.set(key, value)
   },
   deleteItemAsync: (key: string) => mockDeleteItem(key),
@@ -38,6 +40,8 @@ jest.mock('expo-local-authentication', () => ({
   authenticateAsync: () => mockAuthenticate(),
   hasHardwareAsync: async () => true,
   isEnrolledAsync: async () => true,
+  getEnrolledLevelAsync: async () => 3,
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
 }))
 jest.mock('@/db/client', () => ({ getDatabase: jest.fn() }))
 jest.mock('react-native-safe-area-context', () => ({
@@ -56,6 +60,8 @@ let db: AppDatabase
 let wallClock: number
 let monotonicNow: number
 let changeAppState: (state: AppStateStatus) => void
+let view: Awaited<ReturnType<typeof render>>
+let backListeners: (() => unknown)[]
 
 /** Isi aplikasi tiruan dengan isian yang harus hilang setelah data dihapus. */
 function FakeApp() {
@@ -79,9 +85,20 @@ async function typePin(pin: string) {
   await act(async () => {})
 }
 
+/** Menekan tombol Kembali HP seperti di luar Modal: pendengar terbaru lebih dulu. */
+function pressHardwareBack() {
+  backListeners.at(-1)?.()
+}
+
+/** Menekan tombol Kembali HP saat Modal kunci tampil. */
+function requestCloseLock() {
+  const modals = view.container.queryAll((node) => node.props.onRequestClose !== undefined)
+  modals[0].props.onRequestClose()
+}
+
 /** Memasang gerbang dan menunggu PIN terbaca. */
 async function openApp() {
-  await render(
+  view = await render(
     <ToastProvider>
       <LockGate>
         <FakeApp />
@@ -132,6 +149,12 @@ beforeEach(async () => {
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
     changeAppState = listener
     return { remove: jest.fn() }
+  })
+  backListeners = []
+  jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
+    const onBack = () => listener({} as never)
+    backListeners.push(onBack)
+    return { remove: () => void backListeners.splice(backListeners.indexOf(onBack), 1) }
   })
   await saveNewPin(db, PIN)
 })
@@ -188,18 +211,51 @@ describe('lupa PIN tanpa biometrik (F-03.7)', () => {
     expect(secret()).toBeNull()
   })
 
-  it('tetap terkunci dengan pesan gagal, lalu bisa diulang', async () => {
+  it('tidak mengaku gagal bila data sudah terhapus tetapi kunci belum bersih (P3-5)', async () => {
     mockDeleteItem.mockRejectedValueOnce(new Error('keystore'))
 
     await confirmErase()
 
-    expect(screen.getByText('Data gagal dihapus. Coba lagi.')).toBeTruthy()
+    expect(countTransactions()).toBe(0)
+    expect(screen.getByText(/Data sudah dihapus, tetapi kunci belum bersih/)).toBeTruthy()
     expect(secret()).toBeNull()
     await expect(verifyPin(PIN)).resolves.toEqual({ ok: true })
 
     await confirmErase()
     expect(screen.getByText('Buat PIN')).toBeTruthy()
   })
+
+  it('menampilkan gagal hapus bila database tidak terhapus', async () => {
+    sqlite.exec(
+      "CREATE TRIGGER block_erase BEFORE DELETE ON transactions BEGIN SELECT RAISE(ABORT, 'x'); END",
+    )
+
+    await confirmErase()
+
+    expect(screen.getByText('Data gagal dihapus. Coba lagi.')).toBeTruthy()
+    expect(countTransactions()).toBe(1)
+  })
+
+  it('kembali ke layar PIN lewat tombol Kembali HP saat baru dibuka (P3-4)', async () => {
+    await act(async () => pressHardwareBack())
+
+    expect(screen.getByText('Masukkan PIN')).toBeTruthy()
+  })
+})
+
+it('tombol Kembali HP di Lupa PIN saat terkunci ulang kembali ke PIN, bukan keluar (P3-4)', async () => {
+  const exitApp = jest.spyOn(BackHandler, 'exitApp').mockImplementation(() => {})
+  await openApp()
+  await typePin(PIN)
+  await leaveFor(60_000)
+  await press('Lupa PIN?')
+
+  await act(async () => requestCloseLock())
+
+  expect(screen.getByText('Masukkan PIN')).toBeTruthy()
+  expect(exitApp).not.toHaveBeenCalled()
+  await act(async () => requestCloseLock())
+  expect(exitApp).toHaveBeenCalledTimes(1)
 })
 
 it('melepas isian lama setelah data dihapus dari aplikasi yang sedang terkunci', async () => {
@@ -294,5 +350,56 @@ describe('ganti PIN (F-03.8)', () => {
 
     expect(onClose).toHaveBeenCalled()
     await expect(verifyPin(PIN)).resolves.toEqual({ ok: true })
+  })
+})
+
+describe('ganti PIN ditutup saat menyimpan (P3-3)', () => {
+  const onClose = jest.fn()
+
+  /** Mengisi sampai PIN baru sedang disimpan, tanpa menunggu selesai. */
+  async function startSaving() {
+    onClose.mockClear()
+    view = await render(
+      <ToastProvider>
+        <ChangePinScreen onClose={onClose} />
+      </ToastProvider>,
+    )
+    await act(async () => {})
+    await typePin(PIN)
+    await typePin(NEW_PIN)
+    let release: () => void = () => {}
+    mockSaveGate = new Promise<void>((resolve) => (release = resolve))
+    const lastDigit = NEW_PIN.at(-1)!
+    for (const digit of NEW_PIN.slice(0, -1)) {
+      await fireEvent.press(screen.getByRole('button', { name: digit }))
+    }
+    // Bukan `fireEvent.press`: ia menunggu penyimpanan selesai, padahal sedang ditahan.
+    const key = screen.getByRole('button', { name: lastDigit })
+    await act(async () => {
+      key.props.onClick({ nativeEvent: {} })
+    })
+    return async () => {
+      release()
+      await act(async () => {})
+      mockSaveGate = Promise.resolve()
+    }
+  }
+
+  it('menutup sekali saja bila "Kembali" diketuk sebelum selesai', async () => {
+    const finishSaving = await startSaving()
+
+    await press('Kembali')
+    await finishSaving()
+
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('tidak menutup layar lain bila sudah dilepas sebelum selesai', async () => {
+    const finishSaving = await startSaving()
+
+    await view.unmount()
+    await finishSaving()
+
+    expect(onClose).not.toHaveBeenCalled()
   })
 })

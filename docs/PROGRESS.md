@@ -154,6 +154,13 @@ Fase 2 selesai di branch `task/12-fase2-dashboard`, menunggu Bos merge. Sisa: da
 - Belum selesai: Bos cek asumsi B-1 sampai B-17 (PRD bagian 9b); kirim screenshot notifikasi Livin' asli sebelum F-05.
 - PR: https://github.com/dauzkepow/kefintrack/pull/1
 
+## Perbaikan temuan tinjauan fase 3 (Mbot)
+
+- Dikerjakan: F3-01/P2-1, F3-02, F3-03, F3-04/P3-2, P3-3 sampai P3-7, 3 temuan Wajib Miku, pembaruan API, ARCHITECTURE, DESIGN.
+- Tidak diubah: F3-05 (tahanan tetap 30 detik, keputusan Bos).
+- Risiko tersisa: P3-1. HP tidur membuat jam monoton berhenti; bila jam HP lalu dimundurkan hingga selisihnya di bawah 1 menit, aplikasi tidak terkunci. Perbaikan andal butuh `SystemClock.elapsedRealtime` lewat kode native.
+- Belum: uji di HP (perlu build ulang Kefintrack Dev), task 21.
+
 ## Fase 3 (sementara) — task 17-19
 
 Branch `task/17-fase3-kunci`, belum di-push.

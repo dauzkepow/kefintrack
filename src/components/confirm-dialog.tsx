@@ -1,8 +1,10 @@
 /** Modal konfirmasi aksi berbahaya (DESIGN bagian 5 dan 7). */
+import { useContext } from 'react'
 import { Modal, View } from 'react-native'
 
 import { AppText } from '@/components/app-text'
 import { Button } from '@/components/button'
+import { CoveredContext } from '@/components/covered-context'
 import { useReduceMotion } from '@/components/use-reduce-motion'
 
 /** Prop ConfirmDialog: judul, dua tombol, dan status buka. */
@@ -18,7 +20,8 @@ type ConfirmDialogProps = {
 
 /**
  * Menampilkan pertanyaan dengan tombol bertumpuk; tombol aman di bawah, dekat jempol.
- * Tombol kembali Android sama dengan tombol aman.
+ * Tombol kembali Android sama dengan tombol aman. Selama isi aplikasi tertutup kunci dialog
+ * disembunyikan, karena Modal yang dibuka belakangan tampil di atas Modal kunci.
  *
  * @param props `isVisible`; `title` pertanyaan; `message` akibatnya, bila perlu;
  *   `dangerLabel`, `onDanger` aksi berbahaya; `safeLabel`, `onSafe` batal.
@@ -34,13 +37,14 @@ export function ConfirmDialog({
   onSafe,
 }: ConfirmDialogProps) {
   const isMotionReduced = useReduceMotion()
+  const isCovered = useContext(CoveredContext)
 
   return (
     <Modal
       transparent
       statusBarTranslucent
       navigationBarTranslucent
-      visible={isVisible}
+      visible={isVisible && !isCovered}
       animationType={isMotionReduced ? 'none' : 'fade'}
       onRequestClose={onSafe}
     >

@@ -1,5 +1,5 @@
 /** Ganti PIN (PRD F-03.8): PIN lama, lalu layar Buat PIN (DESIGN L-01). */
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 
 import { ScreenHeader } from '@/components/screen-header'
 import { PIN_TEXT } from '@/constants/texts'
@@ -38,8 +38,16 @@ function OldPinStep({ header, onCorrect }: OldPinStepProps) {
  */
 export function ChangePinScreen({ onClose }: ChangePinScreenProps) {
   const [isVerified, setIsVerified] = useState(false)
-  const header = <ScreenHeader title={PIN_TEXT.change} backLabel={PIN_TEXT.back} onBack={onClose} />
+  const isClosed = useRef(false)
 
-  if (isVerified) return <CreatePinScreen header={header} onCreated={onClose} />
+  /** Menutup layar sekali saja: "Kembali" dan PIN tersimpan bisa terjadi berdekatan. */
+  const close = () => {
+    if (isClosed.current) return
+    isClosed.current = true
+    onClose()
+  }
+  const header = <ScreenHeader title={PIN_TEXT.change} backLabel={PIN_TEXT.back} onBack={close} />
+
+  if (isVerified) return <CreatePinScreen header={header} onCreated={close} />
   return <OldPinStep header={header} onCorrect={() => setIsVerified(true)} />
 }
