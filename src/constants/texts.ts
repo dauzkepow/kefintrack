@@ -18,6 +18,19 @@ export const ADD_TEXT = {
   scan: 'Scan nota',
 } as const
 
+/** Teks ringkasan periode di Beranda (DESIGN L-04 dan bagian 9). */
+export const HOME_TEXT = {
+  periods: [
+    { value: 'day', label: 'Harian' },
+    { value: 'week', label: 'Mingguan' },
+    { value: 'month', label: 'Bulanan' },
+    { value: 'year', label: 'Tahunan' },
+  ],
+  previousPeriod: 'Periode sebelumnya',
+  nextPeriod: 'Periode berikutnya',
+  empty: 'Belum ada transaksi',
+} as const
+
 /** Teks saat database gagal disiapkan (DESIGN bagian 6). */
 export const DATABASE_TEXT = {
   readFailed: 'Data tidak bisa dibaca',
@@ -114,4 +127,18 @@ export const DATE_TEXT = {
   yesterday: 'Kemarin',
   weekdays: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+  fullMonths: [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+  ],
 } as const

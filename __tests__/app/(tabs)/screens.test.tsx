@@ -7,7 +7,8 @@ import SettingsScreen from '@/app/(tabs)/pengaturan'
 import AskScreen from '@/app/(tabs)/tanya'
 import TransactionsScreen from '@/app/(tabs)/transaksi'
 
-// Isi daftar transaksi dites terpisah; di sini database tidak dibuka.
+// Isi daftar transaksi dan ringkasan Beranda dites terpisah; di sini database tidak dibuka.
+jest.mock('@/features/beranda/period-summary', () => ({ PeriodSummary: () => null }))
 jest.mock('@/features/transaksi/transaction-list', () => ({ TransactionList: () => null }))
 
 const METRICS = {

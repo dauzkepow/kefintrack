@@ -12,6 +12,12 @@ export const SHEET_DURATION = { open: 220, close: 160 } as const
 /** Lama gerak tekan tombol dalam milidetik. */
 export const PRESS_DURATION = 100
 
+/** Lama isi pudar-muncul saat periode diganti, dalam milidetik (DESIGN bagian 8). */
+export const PERIOD_FADE_DURATION = 160
+
+/** Jarak usap ke samping (dp) yang dianggap permintaan ganti periode. */
+export const PERIOD_SWIPE_DISTANCE = 48
+
 /** Skala tombol selama ditekan. */
 export const PRESSED_SCALE = 0.97
 

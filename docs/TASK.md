@@ -213,7 +213,7 @@ Aturan untuk semua task:
   - Selesai bila: test batas tengah malam dan akhir bulan lulus; rincian = total
   - Belajar: `Date` dan epoch | hitung di kertas minggu yang memuat hari ini
 
-- [ ] 13. [mobile] Beranda: periode dan kartu total (F-02.1, F-02.2, F-02.4, F-02.5) — cek: ganti periode dan geser, angka cocok dengan daftar
+- [x] 13. [mobile] Beranda: periode dan kartu total (F-02.1, F-02.2, F-02.4, F-02.5) — cek: ganti periode dan geser, angka cocok dengan daftar
   - File: `src/app/(tabs)/index.tsx`, `src/features/beranda/`
   - Langkah: L-04 urutan 3-5; kosong dan gagal
   - Selesai bila: mulai di Bulanan; gagal baca menampilkan "Coba lagi", bukan `Rp0`

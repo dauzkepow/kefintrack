@@ -185,6 +185,17 @@ export function selectTransactionList(db: AppDatabase, range?: Range) {
 }
 
 /**
+ * Menyusun query ringan penanda perubahan tabel transaksi, untuk dipantau `useLiveQuery` oleh
+ * layar yang angkanya dihitung lewat service (misalnya total per periode).
+ *
+ * @param db database aplikasi.
+ * @returns query yang belum dijalankan, paling banyak satu baris.
+ */
+export function selectTransactionChanges(db: AppDatabase) {
+  return db.select({ id: transactions.id }).from(transactions).limit(1)
+}
+
+/**
  * Mengambil daftar transaksi, terbaru dulu.
  *
  * @param db database aplikasi.
