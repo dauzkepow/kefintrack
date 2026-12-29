@@ -5,6 +5,13 @@ Task 53 (tampilan menu) selesai dikerjakan, menunggu Bos cek dan merge. Berikutn
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
+### [2026-12-29] Task 11 (sebagian) — Persiapan APK harian (Kiki)
+- Dikerjakan: tiga izin diblokir di varian production (S-01); `npm run apk` membangun, menandatangani, dan memeriksa APK (S-02); langkah keystore, pemasangan, dan rollback di DEPLOY.md.
+- File diubah: app.config.ts, package.json, tools/, __tests__/, docs/DEPLOY.md, docs/PROJECT.md
+- Keputusan: script build diletakkan di `tools/`; S-03 menunggu keputusan Bos.
+- Hasil uji: `bash scripts/cek.sh` hijau (376 test); prebuild production dan manifest release gabungan hanya meminta INTERNET, VIBRATE, dan izin internal aplikasi.
+- Belum selesai: keystore (Bos), APK bertanda tangan, pemasangan di HP, uji rollback. Jalur tanda tangan di script belum pernah dijalankan.
+
 ### [tanggal] Task <nomor> — <nama> (<agent>)
 - Dikerjakan:
 - File diubah:

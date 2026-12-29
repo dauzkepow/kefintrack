@@ -18,7 +18,7 @@ Diisi saat awal proyek (Loly menanyakan, Mika melengkapi setelah arsitektur dise
 ## Struktur folder
 Proyek Node di root repo (supaya `scripts/cek.sh` mendeteksi). Aturan lapisan di ARCHITECTURE bagian 3.
 - `src/app/` layar, `src/components/`, `src/features/`, `src/services/`, `src/db/`, `src/lib/`, `src/constants/`
-- `__tests__/` test, `drizzle/` migrasi, `modules/livin-listener/` modul Kotlin, `assets/`
+- `__tests__/` test, `drizzle/` migrasi, `modules/livin-listener/` modul Kotlin, `assets/`, `tools/` script build
 - `android/` dibuat otomatis, tidak di-commit
 
 ## Perintah
@@ -28,7 +28,7 @@ Berlaku setelah task 0 dan 1 (belum ada kode).
 - Test: `npm test`
 - Lint: `npm run lint`
 - Build: `npm run build` (cek tipe TypeScript, dipakai `cek.sh`)
-- APK harian: `npm run apk`, lalu tanda tangani dengan `apksigner` (langkah di `docs/DEPLOY.md`, dibuat di task 11)
+- APK harian: `npm run apk` di PowerShell, membangun, menandatangani, dan memeriksa (perlu keystore Bos; langkah di `docs/DEPLOY.md`)
 - Migrasi database: `npx drizzle-kit generate`
 
 > `scripts/cek.sh` mendeteksi otomatis Laravel/CI3 (PHP), Node/React, Flutter, dan Go.

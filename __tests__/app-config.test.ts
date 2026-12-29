@@ -20,6 +20,25 @@ describe('createConfig', () => {
     },
   )
 
+  it('membuang tiga izin yang tidak dipakai dari varian production', () => {
+    expect(createConfig('production').android?.blockedPermissions).toEqual([
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+    ])
+  })
+
+  it.each([undefined, 'development'])('tidak memblokir izin pada varian %p', (variant) => {
+    expect(createConfig(variant).android?.blockedPermissions).toEqual([])
+  })
+
+  it.each(['production', 'development'])('memberi versionCode bulat positif pada %s', (variant) => {
+    const versionCode = createConfig(variant).android?.versionCode
+
+    expect(Number.isInteger(versionCode)).toBe(true)
+    expect(versionCode).toBeGreaterThan(0)
+  })
+
   it('memberi skema tautan berbeda untuk tiap varian', () => {
     expect(createConfig('production').scheme).toBe('kefintrack')
     expect(createConfig('development').scheme).toBe('kefintrack-dev')
