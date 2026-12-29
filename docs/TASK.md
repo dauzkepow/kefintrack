@@ -175,7 +175,7 @@ Aturan untuk semua task:
   - Selesai bila: tiap kasus punya test; pesan jam dicek di HP
   - Belajar: membersihkan input | tambah satu kasus di test money
 
-- [ ] 63. [refaktor] Daftar transaksi dimuat bertahap (boleh ditunda sampai data banyak)
+- [ ] 63. [refaktor] Daftar transaksi dimuat bertahap (di HP 10.001 baris: 1.352 ms, target 1 detik)
   - File: `src/services/transactions.ts`, `docs/API.md`
   - Langkah: atur paginasi di API.md lewat persetujuan Bos, lalu terapkan
   - Selesai bila: daftar tidak memuat semua baris sekaligus
@@ -231,7 +231,7 @@ Aturan untuk semua task:
   - Selesai bila: periode kosong menampilkan lingkaran abu dan "Belum ada transaksi"
   - Belajar: SVG dasar | ubah ketebalan cincin
 
-- [ ] 16. [mobile] Test, security, dan performa fase 2 (F-02.1 sampai F-02.8) — cek: isi 10.000 transaksi di varian dev, Beranda dan daftar maksimal 1 detik
+- [x] 16. [mobile] Test, security, dan performa fase 2 (F-02.1 sampai F-02.8) — cek: isi 10.000 transaksi di varian dev, Beranda dan daftar maksimal 1 detik
   - File: `src/db/seed-dev.ts`, `__tests__/`
   - Langkah: skrip data uji (tidak bisa jalan di varian produksi); test tidak normal; cek tidak ada data di log
   - Selesai bila: target waktu tercapai atau temuan dicatat sebagai task

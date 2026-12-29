@@ -556,3 +556,8 @@ Tidak ada temuan kritis.
 | P3 | ringan, dari kode | boleh ditunda | `src/features/beranda/period-selection.ts` (`shiftAnchor`) | Bulanan sebelumnya, pilih Tahunan (2026, tahun berjalan), biarkan sampai 2027 | Ikut pindah ke 2027 | Jangkar 1 Nov masih tersimpan, tetap 2026 |
 | P4 | ringan, dari kode | boleh ditunda (cek di HP) | `src/features/beranda/category-breakdown.tsx` (`CategoryRow`) | Total kategori `−Rp999.999.999.999`, huruf HP terbesar, lebar 360 dp | Nama dan jumlah terbaca | Jumlah tidak boleh mengecil atau turun baris, kolom nama diperkirakan tinggal sangat sempit |
 | P5 | ringan, dari kode | boleh ditunda (masukkan ke task 16) | `src/features/beranda/use-period-report.ts:66-86` | Sisipkan ribuan transaksi (seed atau pulihkan) saat Beranda terpasang | Baca ulang sekali atau beberapa kali | Pendengar terpanggil per baris, tiap kali membaca total dan dua rincian secara sinkron; layar bisa membeku |
+
+## Hasil ukur di HP fase 2 (task 16, build dev, 29 Des 2026)
+
+10.001 transaksi. Baca daftar: **1.352 ms (lewat target 1 detik, task 63)**. Beranda bulan ini: 12 ms; tahun ini: 41 ms. Beranda tampil sekitar 1 detik setelah dibuka. Hapus 10.000 data uji: 851 ms; transaksi asli tetap ada.
+Belum diukur: waktu tampil layar Transaksi setelah dibuka ulang, dan hapus kategori "Data uji" (task 64).

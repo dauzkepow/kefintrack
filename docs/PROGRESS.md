@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Fase 2 selesai dikodekan di branch `task/12-fase2-dashboard`; menunggu hasil ukur kecepatan di HP (task 16 dan 64) sebelum PR. Sisa fase 1: uji HP (task 60, 62) dan APK harian (task 11, keystore ditunda Bos).
+Fase 2 selesai di branch `task/12-fase2-dashboard`, menunggu Bos merge. Sisa: daftar 10.000 baris lewat target (task 63), ukur hapus kategori massal (task 64), uji HP fase 1 (task 60, 62), APK harian (task 11, keystore ditunda Bos). Berikutnya: fase 3.
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
