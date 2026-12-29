@@ -54,6 +54,8 @@ export function createConfig(variant: string | undefined): ExpoConfig {
     },
     plugins: [
       'expo-router',
+      // Melarang cadangan awan dan salinan saat pindah HP di Android 12+ (SECURITY S-03).
+      './plugins/with-data-extraction-rules',
       ['expo-font', { fonts: FONT_FILES }],
       // Skema bawaan `exp+kefintrack` sama di kedua varian, jadi hanya varian uji yang memakainya.
       ['expo-dev-client', { addGeneratedScheme: !isProduction }],

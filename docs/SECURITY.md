@@ -12,7 +12,7 @@ Label: **Terbukti** = terlihat di file atau keluaran perintah. **Dugaan** = kesi
 |---|---|---|---|
 | S-01 | Sedang | Tiga izin tidak perlu akan ikut ke APK harian | **Ya** |
 | S-02 | Tinggi | Jalur build bisa menghasilkan APK harian berkunci debug atau beridentitas dev | **Ya** |
-| S-03 | Sedang | Transfer antar-HP (Android 12+) belum ditutup | Disarankan, Bos memutuskan |
+| S-03 | Sedang | Transfer antar-HP (Android 12+) | Ditutup di konfigurasi; cek di APK harian |
 | S-04 | Rendah | Aplikasi lain atau situs bisa membuka layar lewat tautan | Tidak (wajib di task kunci, fase 3) |
 | S-05 | Rendah | Layar `_sitemap` dan "Unmatched Route" bawaan ikut ke release | Tidak |
 | S-06 | Rendah | Dependensi rentan | Tidak |
@@ -41,7 +41,12 @@ Tidak ada temuan kritis.
   4. Periksa APK: package `id.kefintrack.app`, skema `kefintrack` saja, tanpa `debuggable`, tanpa `usesCleartextTraffic="true"`, `allowBackup="false"`, izin sesuai S-01.
   5. Sesudah selesai, hapus env `APP_VARIANT` dan jalankan prebuild dev lagi bila perlu.
 
-### S-03 (Sedang) Transfer antar-HP belum ditutup
+### S-03 (Sedang) Transfer antar-HP. DITUTUP DI KONFIGURASI
+
+**Status 2026-12-29:** Bos memutuskan data tidak boleh ikut tersalin saat pindah HP. `plugins/with-data-extraction-rules.js` memasang `android:dataExtractionRules` yang mengecualikan semua domain (termasuk penyimpanan terlindung perangkat, `device_*`) pada `cloud-backup` dan `device-transfer`, di kedua varian. `allowBackup` tetap `false`. Dijaga test, dan `npm run apk` menolak APK tanpa atribut itu (isi file aturannya tidak diperiksa script). Belum diuji: APK bertanda tangan dan perilaku pindah data di Infinix.
+
+Temuan awal (sebelum ditutup):
+
 - **Lokasi:** `app.config.ts:48`; manifest tidak punya `android:dataExtractionRules`.
 - **Terbukti:** `allowBackup="false"` ada; aturan ekstraksi data tidak ada.
 - **Dugaan:** menurut dokumentasi Android, pada Android 12+ `allowBackup=false` mematikan cadangan awan tetapi sebagian pabrikan tetap menyalin data saat pindah HP. Belum diuji di Infinix.
@@ -86,4 +91,4 @@ Tidak berlaku di fase 1: login, sesi, hak akses, upload file, CORS, header serve
 
 ## Usulan untuk task 11
 
-Daftar file task 11 perlu ditambah `app.config.ts`, `__tests__/app-config.test.ts`, dan (bila S-03 disetujui) file config plugin. Urutan: S-01, S-03, lalu S-02 (build, tanda tangan, verifikasi). Setelah APK jadi, pemeriksaan APK (izin, manifest, sertifikat) dicatat di bagian ini.
+S-03 sudah disetujui dan dikerjakan. Daftar file task 11 perlu ditambah `app.config.ts`, `__tests__/app-config.test.ts`, dan (bila S-03 disetujui) file config plugin. Urutan: S-01, S-03, lalu S-02 (build, tanda tangan, verifikasi). Setelah APK jadi, pemeriksaan APK (izin, manifest, sertifikat) dicatat di bagian ini.

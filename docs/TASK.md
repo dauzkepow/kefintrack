@@ -236,6 +236,7 @@ Aturan untuk semua task:
 - [ ] 17. [mobile] Service PIN (F-03.1, F-03.4, F-03.8) — cek: `npm test`
   - File: `src/services/auth.ts`
   - Langkah: hash + salt di SecureStore; 5 kali salah tahan 30 detik
+  - Catatan S-03: plugin `expo-secure-store` juga mengisi `dataExtractionRules`; pasang dengan `configureAndroidBackup: false`, lalu prebuild dan cek manifest
   - Selesai bila: hitungan bertahan setelah mulai ulang (test)
   - Belajar: hash vs teks asli | ubah PIN di test, lihat hash berubah
 
@@ -371,6 +372,7 @@ Aturan untuk semua task:
   - File: `src/services/backup-file.ts`
   - Langkah: buat JSON; validasi seluruhnya; ganti data dalam satu transaksi
   - Selesai bila: file rusak/terpotong tidak mengubah data; backup tanpa kategori "Lainnya" ditolak; nama panggilan ikut
+  - Catatan S-03: backup Drive adalah satu-satunya jalan memindahkan data ke HP baru, jadi pulihkan harus jalan pada database kosong di pemasangan baru; data SecureStore dan foto nota tidak ikut (DEPLOY.md "Pindah HP")
   - Belajar: validasi sebelum menulis | rusak satu karakter file di test
 
 - [ ] 39. [mobile] Backup sekarang (F-06.1, F-06.3) — cek: file muncul di Drive; mode pesawat

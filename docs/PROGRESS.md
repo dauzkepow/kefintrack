@@ -20,6 +20,13 @@ Task 53 (tampilan menu) selesai dikerjakan, menunggu Bos cek dan merge. Berikutn
 - Belum selesai:
 - PR:
 -->
+### [2026-12-29] Task 11 (sebagian) — Menutup salinan data saat pindah HP, S-03 (Kiki)
+- Dikerjakan: config plugin `dataExtractionRules` (cadangan awan dan transfer antar-HP, semua domain); pemeriksaan atribut di `npm run apk`.
+- File diubah: plugins/, app.config.ts, tools/apk-checks.js, __tests__/, docs/
+- Keputusan: data tidak ikut pindah HP; di HP baru dipulihkan dari Drive, fase 6 (Bos).
+- Hasil uji: `bash scripts/cek.sh` hijau (386 test); prebuild production dan resource release diverifikasi tanpa keystore.
+- Belum selesai: APK bertanda tangan, pemasangan, uji pindah data di HP.
+
 ### [2026-12-28] Task 53 — Mode terang dan tampilan menu (Mbot)
 - Dikerjakan: aplikasi selalu mode terang; lebar menu mengikuti label; gerak tekan 100 ms dan garis fokus tombol; "Scan nota" berubah warna saat ditekan.
 - File diubah: app.config.ts, package.json, package-lock.json, src/components/, src/constants/layout.ts, tailwind.config.js, __tests__/, docs/

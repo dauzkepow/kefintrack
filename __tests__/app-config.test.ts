@@ -55,6 +55,10 @@ describe('createConfig', () => {
     ])
   })
 
+  it.each(['production', 'development'])('memasang larangan salin data pada %s', (variant) => {
+    expect(createConfig(variant).plugins).toContain('./plugins/with-data-extraction-rules')
+  })
+
   it.each(['production', 'development'])('mengunci mode terang pada varian %s', (variant) => {
     expect(createConfig(variant).userInterfaceStyle).toBe('light')
   })

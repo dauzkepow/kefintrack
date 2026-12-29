@@ -24,6 +24,7 @@ function manifestTree({ scheme = 'kefintrack', application = [] as string[] } = 
     '          A: android:scheme(0x01010027)="https" (Raw: "https")',
     '    E: application (line=46)',
     '      A: android:allowBackup(0x01010280)=(type 0x12)0x0',
+    '      A: android:dataExtractionRules(0x0101063e)=@0x7f130000',
     ...application,
     '      E: activity (line=72)',
     '        E: data (line=91)',
@@ -77,6 +78,14 @@ describe('findManifestProblems', () => {
 
     expect(findManifestProblems({ badging: GOOD_BADGING, manifestTree: tree })).toEqual([
       'allowBackup bukan false',
+    ])
+  })
+
+  it('menolak APK tanpa dataExtractionRules', () => {
+    const tree = manifestTree().replace('android:dataExtractionRules', 'android:lain')
+
+    expect(findManifestProblems({ badging: GOOD_BADGING, manifestTree: tree })).toEqual([
+      'dataExtractionRules tidak ada',
     ])
   })
 

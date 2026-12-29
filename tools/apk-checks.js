@@ -1,5 +1,5 @@
 /**
- * Pemeriksaan APK harian sebagai fungsi murni (SECURITY S-01 dan S-02).
+ * Pemeriksaan APK harian sebagai fungsi murni (SECURITY S-01 sampai S-03).
  * Masukannya teks keluaran `aapt` dan `apksigner`, supaya bisa dites tanpa APK.
  */
 const path = require('node:path')
@@ -13,6 +13,8 @@ const FORBIDDEN_PERMISSIONS = [
 ]
 const DEBUG_CERTIFICATE_NAME = /CN=Android Debug\b/
 const SIGNER_NAME = /certificate DN: .+/
+// Di APK nilainya berupa referensi resource, misalnya `=@0x7f130000`.
+const DATA_EXTRACTION_RULES = /android:dataExtractionRules\([^)]*\)=@0x[0-9a-f]+/
 
 /**
  * Membaca nilai atribut boolean manifest dari keluaran `aapt dump xmltree`.
@@ -81,6 +83,9 @@ function findManifestProblems({ badging, manifestTree }) {
   // Atribut yang hilang berarti cadangan menyala, jadi hanya `false` yang lolos.
   if (readBooleanAttribute(manifestTree, 'allowBackup') !== false) {
     problems.push('allowBackup bukan false')
+  }
+  if (!DATA_EXTRACTION_RULES.test(manifestTree)) {
+    problems.push('dataExtractionRules tidak ada')
   }
   if (schemes.length !== 1 || schemes[0] !== APP_SCHEME) {
     problems.push(`skema tautan [${schemes.join(', ')}], seharusnya hanya "${APP_SCHEME}"`)

@@ -40,6 +40,7 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-29] Data tidak ikut tersalin ke cadangan awan atau saat pindah HP; di HP baru data diambil dari backup Google Drive, fase 6 (Bos)
 - [2026-12-28] Paket `@react-native-community/datetimepicker` untuk pemilih tanggal bawaan Android (task 6, disetujui bila di-merge)
 - [2026-12-28] Id transaksi yang dihapus tidak dipakai ulang (`AUTOINCREMENT`, task 59) (Bos)
 - [2026-12-28] Komentar `eslint-disable` diabaikan (`noInlineConfig`); pengecualian lint hanya lewat `eslint.config.js` (task 52, disetujui bila di-merge)

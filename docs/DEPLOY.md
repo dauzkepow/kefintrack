@@ -102,7 +102,7 @@ Prasyarat: PR sudah di-merge, `docs/QA.md` dan `docs/SECURITY.md` tanpa temuan k
    $env:KEFINTRACK_KEYSTORE = "$HOME\kunci-kefintrack\kefintrack.jks"
    npm run apk
    ```
-   Script menjalankan `prebuild --clean` dan `assembleRelease` sebagai production, lalu `apksigner` bertanya kata sandi (tidak tampil saat diketik). APK hanya disimpan sebagai `dist\kefintrack-<versi>-<versionCode>.apk` bila lolos semua pemeriksaan: bukan kunci debug, package `id.kefintrack.app`, skema `kefintrack` saja, tidak debuggable, tanpa cleartext, `allowBackup=false`, tanpa tiga izin S-01.
+   Script menjalankan `prebuild --clean` dan `assembleRelease` sebagai production, lalu `apksigner` bertanya kata sandi (tidak tampil saat diketik). APK hanya disimpan sebagai `dist\kefintrack-<versi>-<versionCode>.apk` bila lolos semua pemeriksaan: bukan kunci debug, package `id.kefintrack.app`, skema `kefintrack` saja, tidak debuggable, tanpa cleartext, `allowBackup=false`, ada `dataExtractionRules` (S-03), tanpa tiga izin S-01.
 
    **Pasang hanya file di `dist\`.** APK di `android\app\build\outputs\` masih bertanda tangan debug.
 4. Salin APK itu ke folder cadangan di luar repo (`prebuild --clean` tidak menghapus `dist\`, tetapi folder itu tidak di-commit).
@@ -112,6 +112,14 @@ Prasyarat: PR sudah di-merge, `docs/QA.md` dan `docs/SECURITY.md` tanpa temuan k
 - Keystore dan kata sandi sudah dicadangkan (lihat atas).
 - APK versi sebelumnya disimpan, beserta tag dan `versionCode`-nya.
 - **Data transaksi belum bisa dicadangkan**: backup Drive baru ada di fase 6, export di fase 7, dan APK release tidak bisa dibaca lewat adb. Satu-satunya pelindung data adalah tidak pernah uninstall atau menghapus data.
+
+### Pindah HP
+
+Data **tidak ikut** tersalin, baik lewat cadangan Google maupun "pindahkan data dari HP lama" (keputusan Bos, SECURITY S-03).
+
+- **Sebelum fase 6 selesai tidak ada cara memindahkan data.** Jangan reset, jual, atau lepas HP lama selama datanya masih diperlukan.
+- Setelah fase 6: di HP lama jalankan "Backup sekarang" dan pastikan filenya ada di Drive. Di HP baru pasang APK (keystore yang sama), hubungkan akun Google yang sama, lalu pulihkan. Baru sesudah jumlah datanya cocok, hapus HP lama.
+- PIN, sidik jari, dan API key Gemini tidak ada di backup: isi ulang di HP baru. Foto nota juga tidak termasuk dalam rancangan file backup.
 
 ### Memasang
 
