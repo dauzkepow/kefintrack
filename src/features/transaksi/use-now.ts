@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { AppState } from 'react-native'
 
-import { millisecondsUntilNextDay } from '@/lib/date-time'
+import { getMillisecondsUntilNextDay } from '@/lib/date-time'
 
 /**
  * Mengambil waktu sekarang, diperbarui setiap aplikasi kembali ke depan dan setiap tengah
@@ -23,7 +23,7 @@ export function useNow(): number {
 
   // Dipasang ulang setiap `now` berubah, sehingga selalu menunggu tengah malam berikutnya.
   useEffect(() => {
-    const timer = setTimeout(() => setNow(Date.now()), millisecondsUntilNextDay(Date.now()))
+    const timer = setTimeout(() => setNow(Date.now()), getMillisecondsUntilNextDay(Date.now()))
     return () => clearTimeout(timer)
   }, [now])
 

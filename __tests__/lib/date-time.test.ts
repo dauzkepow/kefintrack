@@ -4,7 +4,7 @@ import {
   formatTime,
   withDate,
   withTime,
-  millisecondsUntilNextDay,
+  getMillisecondsUntilNextDay,
 } from '@/lib/date-time'
 
 const NOW = new Date(2026, 11, 28, 0, 30).getTime()
@@ -34,5 +34,5 @@ it.each([
   [new Date(2026, 11, 31, 23, 59, 59), 1000],
   [new Date(2026, 11, 29, 0, 0), 24 * 60 * 60 * 1000],
 ])('menghitung sisa waktu dari %s sampai tengah malam', (now, expected) => {
-  expect(millisecondsUntilNextDay(now.getTime())).toBe(expected)
+  expect(getMillisecondsUntilNextDay(now.getTime())).toBe(expected)
 })

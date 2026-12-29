@@ -120,9 +120,20 @@ it('memberi titik ribuan dan membatasi nominal', async () => {
   await type('Nominal', '1500000')
   expect(screen.getByLabelText('Nominal').props.value).toBe('1.500.000')
 
+  // Di atas batas ditolak, bukan dipotong, agar jumlah tidak berubah diam-diam.
   await type('Nominal', '99999999999999')
-  expect(screen.getByLabelText('Nominal').props.value).toBe('999.999.999.999')
+  expect(screen.getByLabelText('Nominal').props.value).toBe('1.500.000')
 })
+
+it.each(['1,500,000', 'Total 2 item Rp50.000'])(
+  'mempertahankan nominal lama saat "%s" ditempel',
+  async (pasted) => {
+    await type('Nominal', '7000')
+    await type('Nominal', pasted)
+
+    expect(screen.getByLabelText('Nominal').props.value).toBe('7.000')
+  },
+)
 
 it.each(['', '0'])('menolak nominal "%s"', async (amount) => {
   await type('Nominal', amount)

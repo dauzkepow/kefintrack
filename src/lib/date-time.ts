@@ -32,7 +32,7 @@ export function formatDate(time: number, now: number): string {
  * Parameter: `now` epoch ms.
  * Kembali: milidetik, selalu lebih dari 0.
  */
-export function millisecondsUntilNextDay(now: number): number {
+export function getMillisecondsUntilNextDay(now: number): number {
   // Jam 24 dibaca kalender sebagai 00.00 besok, juga di akhir bulan dan tahun.
   return new Date(now).setHours(24, 0, 0, 0) - now
 }

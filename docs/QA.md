@@ -453,3 +453,38 @@ Komentar tersedia di fungsi dan komponen baru pada diff yang dibaca; tidak ada `
 - M4 (F-01.10): di "Kelola kategori" tambah nama kosong, lalu ganti "Belanja" menjadi "tagihan". Pesan terlihat di atas keyboard, dialog tetap terbuka.
 - M5 (F-01.11): mode pesawat, tutup penuh, buka lagi; catat, ubah, hapus transaksi dan tambah kategori. Paling bersih diuji dengan APK task 11.
 - M6 (M-2): dari tombol tambah sampai "Transaksi disimpan" di bawah 10 detik.
+
+## QA task 62 dan test task 10 (4c25ddb..HEAD), 2026-12-29
+
+### Hasil uji
+- `bash scripts/cek.sh`: `Test Suites: 33 passed, 33 total`, `Tests: 330 passed, 330 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- `toAmountDigits` dijalankan langsung dengan script di luar repo (ditranspilasi dari `src/lib/money.ts`). Tidak ada test sementara di repo.
+- Ketuk ganda, pergantian hari, teks lebar nol, gulir error: diperiksa dari kode dan test proyek yang lulus, tanpa skenario tambahan.
+- Tidak dijalankan: HP, adb, Metro, expo-sqlite asli, keyboard asli, mode pesawat.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.3 Nominal kosong/0 ditolak | Lulus (jest) |
+| F-01.4 Tanggal masa depan ditolak | Lulus (jest). Pesan terlihat di layar belum diuji di HP (M3) |
+| F-01.11 Tanpa internet | Lulus di lapisan service (jest, `fetch`/XHR ditiru). Belum diuji di HP (M5) |
+| Task 62: tempel "1.500,50" tidak jadi 150050 | Lulus. Celah lain di N1 dan N2 |
+| Task 62: ketuk ganda satu form | Lulus (jest, navigator asli) |
+| Task 62: "Hari ini" berganti setelah tengah malam | Lulus (jest, timer tiruan) |
+| Task 62: toko lebar nol dianggap kosong | Lulus untuk simpan dan daftar. Data lama di detail: N5 |
+| Task 62: pesan jam masa depan terlihat saat keyboard terbuka | Belum diuji (syarat task: dicek di HP) |
+
+### Temuan
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| N1 | sedang | sekarang | `src/lib/money.ts:61` | Tempel `1,500`, `1,500.50`, atau `Rp1,500,000` ke Nominal, "Simpan" | Ditolak, atau dibaca benar | Isian `1,` dan tersimpan Rp1. Test `money.test.ts` baris `['1,500.50', 1]` mengunci perilaku ini |
+| N2 | sedang | sekarang | `src/lib/money.ts:83-87` | Tempel `Total 2 item Rp50.000`, `Rp50.000 12/12`, `Rp1500.50 (2x)`, atau `1500. 50` | Jumlah tidak pernah membesar | 250.000; 500.001.212; 1.500.502; 150.050 (angka terpisah digabung) |
+| N3 | ringan, dari script | tunda, cek keyboard di HP | `src/lib/money.ts:58-64` | (a) Isi 1500000, taruh kursor sesudah "1", ketik `,`. (b) Ketik `15.000` satu per satu | Ketikan ditolak, angka lama utuh | (a) jadi `1,`, angka sesudahnya hilang. (b) jadi `15,` (Rp15) |
+| N4 | ringan | tunda | `src/lib/money.ts:45-50` | Isian 1.500, blok semua, tempel `1.50` | 1 (sen dibuang) | 150, dikira hasil hapus |
+| N5 | ringan | tunda | `src/features/transaksi/describe-detail.ts:23-24` | Buka detail data lama yang tokonya hanya U+200B | Baris "Toko" tidak tampil | Dari kode: baris tampil kosong |
+| N6 | ringan | tunda | `src/lib/money.ts:80` | Tempel `25rb`, `1,5 juta`, `-5000` | Ditolak | 25; 1; 5000 |
+| N7 | ringan (proses) | sekarang, sebelum PR | `docs/PROGRESS.md:4` | Baca "Status saat ini" | Task terbaru tercatat | Masih "Task 53 ... Berikutnya: task 6" |
+
+Saran arah N1 dan N2 (bukan perbaikan): bila tempelan berisi lebih dari satu kelompok angka atau pemisah yang tidak cocok format Indonesia, pertahankan isi lama.

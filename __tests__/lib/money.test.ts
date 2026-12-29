@@ -38,9 +38,9 @@ it.each([
   ['', ''],
   ['0', '0'],
   ['007', '7'],
-  ['1.500,a', '1500,'],
-  ['9999999999999', '999999999999'],
-])('membersihkan ketikan "%s" menjadi "%s"', (text, expected) => {
+  ['1500000', '1500000'],
+  ['999.999.999.999', '999999999999'],
+])('membaca isian "%s" menjadi "%s"', (text, expected) => {
   expect(toAmountDigits(text)).toBe(expected)
 })
 
@@ -50,13 +50,53 @@ it.each([
   ['Rp 1.500,-', 1500],
   ['Rp.1.500', 1500],
   ['IDR 25.000', 25_000],
-  ['1500.50', 1500],
-  ['1500.5', 1500],
-  // Format Inggris dibaca sebagai koma desimal: mengecil, tidak pernah membesar.
-  ['1,500.50', 1],
-  [',50', 0],
-])('membaca tempelan "%s" sebagai %d, sen tidak membesarkan jumlah', (text, expected) => {
-  expect(toAmountValue(toAmountDigits(text))).toBe(expected)
+  [' Rp50.000\n', 50_000],
+])('menerima tempelan "%s" sebagai %d, sen dibuang', (text, expected) => {
+  expect(toAmountValue(toAmountDigits(text, '7000'))).toBe(expected)
+})
+
+it.each([
+  // QA N1: pemisah format Inggris.
+  '1,500',
+  '1,500.50',
+  'Rp1,500,000',
+  '1,500,000',
+  '1500.50',
+  '1500.5',
+  // QA N2: lebih dari satu kelompok angka.
+  'Total 2 item Rp50.000',
+  'Rp50.000 12/12',
+  'Rp1500.50 (2x)',
+  '1500. 50',
+  // Pengelompokan salah, bukan satu jumlah utuh, atau di atas batas.
+  '1.50',
+  '15.00.000',
+  '0.500',
+  ',50',
+  '25rb',
+  '1,5 juta',
+  '-5000',
+  '9999999999999',
+])('menolak tempelan "%s" dan mempertahankan isian lama', (text) => {
+  expect(toAmountDigits(text, '7000')).toBe('7000')
+  expect(toAmountDigits(text)).toBe('')
+})
+
+it('menolak tempelan yang disisipkan ke isian lama', () => {
+  expect(toAmountDigits('1.5002.000', '1500')).toBe('1500')
+})
+
+it('menolak ketikan yang melewati batas tanpa membuang angka lain', () => {
+  expect(toAmountDigits('1999.999.999.999', '999999999999')).toBe('999999999999')
+})
+
+it('membaca angka yang diketik satu per satu', () => {
+  let digits = ''
+  for (const key of '1500000') {
+    digits = toAmountDigits(formatThousands(digits) + key, digits)
+  }
+
+  expect(digits).toBe('1500000')
 })
 
 it.each([',', '.'])('menolak angka yang diketik sesudah "%s"', (separator) => {
@@ -70,9 +110,16 @@ it.each([',', '.'])('menolak angka yang diketik sesudah "%s"', (separator) => {
 
 it.each([
   ['1.50', '1500', '150'],
-  ['1.5', '1500', '15'],
   ['1.00', '1500', '100'],
   ['1.500', '1500,', '1500'],
-])('menganggap "%s" sesudah menghapus sebagai titik ribuan', (text, previous, expected) => {
-  expect(toAmountDigits(text, previous)).toBe(expected)
+])(
+  'menganggap "%s" sesudah menghapus satu karakter sebagai titik ribuan',
+  (text, previous, expected) => {
+    expect(toAmountDigits(text, previous)).toBe(expected)
+  },
+)
+
+// QA N4: beberapa karakter hilang sekaligus berarti blok lalu tempel, bukan tombol hapus.
+it('tidak mengira "1.5" yang menimpa "1.500" sebagai penghapusan', () => {
+  expect(toAmountDigits('1.5', '1500')).toBe('1500')
 })
