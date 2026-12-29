@@ -260,7 +260,9 @@ it('menampilkan gagal baca tanpa tombol tambah, lalu membaca ulang', async () =>
 it('dibuka dari Pengaturan', async () => {
   await render(
     <SafeAreaProvider initialMetrics={METRICS}>
-      <SettingsScreen />
+      <ToastProvider>
+        <SettingsScreen />
+      </ToastProvider>
     </SafeAreaProvider>,
   )
 

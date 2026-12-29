@@ -18,6 +18,22 @@ export const ADD_TEXT = {
   scan: 'Scan nota',
 } as const
 
+/** Sapaan kepala Beranda; hanya di sini teks menyapa dan beremoji (DESIGN D-1 dan L-04). */
+export const GREETING_TEXT = {
+  morning: 'Selamat pagi',
+  midday: 'Selamat siang',
+  afternoon: 'Selamat sore',
+  evening: 'Selamat malam',
+  full: (greeting: string, nickname: string) => `${greeting}, ${nickname} 👋`,
+} as const
+
+/** Teks kelompok "Profil" di Pengaturan (DESIGN L-14 dan bagian 7). */
+export const PROFILE_TEXT = {
+  group: 'Profil',
+  nickname: 'Nama panggilan',
+  saved: 'Nama disimpan',
+} as const
+
 /** Teks ringkasan periode di Beranda (DESIGN L-04 dan bagian 9). */
 export const HOME_TEXT = {
   periods: [
@@ -119,6 +135,7 @@ export const FIELD_ERROR_TEXT: Partial<Record<ErrorCode, string>> = {
   DATE_IN_FUTURE: 'Tanggal tidak boleh lebih dari waktu sekarang',
   CATEGORY_NAME_REQUIRED: 'Nama kategori wajib diisi',
   CATEGORY_NAME_TAKEN: 'Nama ini sudah dipakai',
+  NICKNAME_REQUIRED: 'Nama panggilan wajib diisi',
 }
 
 /** Kata dan singkatan untuk menulis tanggal (DESIGN bagian 2.5). */

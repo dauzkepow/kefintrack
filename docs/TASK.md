@@ -219,7 +219,7 @@ Aturan untuk semua task:
   - Selesai bila: mulai di Bulanan; gagal baca menampilkan "Coba lagi", bukan `Rp0`
   - Belajar: `useState` untuk pilihan | ubah periode awal ke Harian lalu kembalikan
 
-- [ ] 14. [mobile] Sapaan dan nama panggilan (F-02.6, F-02.7, F-02.8) — cek: ubah nama di Pengaturan, Beranda ikut berubah
+- [x] 14. [mobile] Sapaan dan nama panggilan (F-02.6, F-02.7, F-02.8) — cek: ubah nama di Pengaturan, Beranda ikut berubah
   - File: `src/services/settings.ts`, `src/app/(tabs)/pengaturan.tsx`, `src/features/beranda/`
   - Langkah: avatar + sapaan sesuai jam; isian "Nama panggilan" (awal "Bayu", maks 20)
   - Selesai bila: nama kosong ditolak; nama bertahan setelah aplikasi ditutup

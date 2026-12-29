@@ -6,6 +6,9 @@ export const MAX_FONT_SCALE = 1.3
 /** Ukuran ikon Phosphor dalam dp. */
 export const ICON_SIZE = { inline: 20, button: 24, add: 32, state: 48 } as const
 
+/** Sisi avatar di kepala Beranda dalam dp (DESIGN 2.6). */
+export const AVATAR_SIZE = 48
+
 /** Lama gerak sheet dalam milidetik. */
 export const SHEET_DURATION = { open: 220, close: 160 } as const
 
