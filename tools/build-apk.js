@@ -61,12 +61,11 @@ function toBuildEnv(env) {
  * Menjalankan program dengan keluaran dan masukan langsung ke terminal.
  *
  * @param {BuildContext} context konteks.
- * @param {string} program path program.
- * @param {string[]} args argumen.
- * @param {string} [cwd] folder kerja.
+ * @param {{program: string, args: string[], cwd?: string}} command path program,
+ *   argumen, dan folder kerja.
  * @throws bila program keluar dengan kode bukan nol.
  */
-function run(context, program, args, cwd = context.root) {
+function run(context, { program, args, cwd = context.root }) {
   context.execute(program, args, { cwd, env: toBuildEnv(context.env), stdio: 'inherit' })
 }
 
@@ -90,8 +89,10 @@ function read(context, program, args) {
  */
 function runGradle(context, args) {
   const androidDir = path.join(context.root, 'android')
-  if (IS_WINDOWS) run(context, 'cmd.exe', ['/d', '/c', 'gradlew.bat', ...args], androidDir)
-  else run(context, './gradlew', args, androidDir)
+  const command = IS_WINDOWS
+    ? { program: 'cmd.exe', args: ['/d', '/c', 'gradlew.bat', ...args] }
+    : { program: './gradlew', args }
+  run(context, { ...command, cwd: androidDir })
 }
 
 /**
@@ -157,7 +158,10 @@ function buildReleaseApk(context) {
     runGradle(context, ['--stop'])
   }
   const expoCli = require.resolve('expo/bin/cli')
-  run(context, process.execPath, [expoCli, 'prebuild', '--clean', '-p', 'android'])
+  run(context, {
+    program: process.execPath,
+    args: [expoCli, 'prebuild', '--clean', '-p', 'android'],
+  })
   runGradle(context, ['--no-daemon', ':app:assembleRelease'])
 }
 
@@ -176,10 +180,13 @@ function signApk(context, tools, { keystore, output }) {
     'android/app/build/outputs/apk/release/app-release.apk',
   )
 
-  run(context, tools.java, [
-    ...['-jar', tools.apksignerJar, 'sign', '--ks', keystore, ...aliasArgs],
-    ...['--v4-signing-enabled', 'false', '--out', output, unsignedApk],
-  ])
+  run(context, {
+    program: tools.java,
+    args: [
+      ...['-jar', tools.apksignerJar, 'sign', '--ks', keystore, ...aliasArgs],
+      ...['--v4-signing-enabled', 'false', '--out', output, unsignedApk],
+    ],
+  })
 }
 
 /**

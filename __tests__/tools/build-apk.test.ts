@@ -91,8 +91,11 @@ const listOutput = () =>
 /** @returns {boolean} apakah folder android/ uji masih ada. */
 const hasAndroidDir = () => fs.existsSync(path.join(root, 'android'))
 
-/** @returns {string} semua teks yang ditampilkan. */
-const spoken = (context: { say: jest.Mock }) => context.say.mock.calls.flat().join('\n')
+/**
+ * @param {{say: jest.Mock}} context konteks uji.
+ * @returns {string} semua teks yang ditampilkan.
+ */
+const readMessages = (context: { say: jest.Mock }) => context.say.mock.calls.flat().join('\n')
 
 beforeEach(() => {
   sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'kefintrack-apk-'))
@@ -151,6 +154,8 @@ describe('terminal', () => {
     })
     const previousEnv = process.env
     process.env = createContext().env as unknown as NodeJS.ProcessEnv
+    // `main()` menghapus sisa APK di repo asli sebelum memeriksa apa pun.
+    jest.spyOn(fs, 'rmSync').mockImplementation(() => {})
 
     try {
       // Konteks asli dipakai; berhenti di pemeriksaan terminal, sebelum program apa pun.
@@ -173,7 +178,7 @@ describe('build', () => {
 
     expect(listOutput()).toEqual(['kefintrack-1.0.0-7.apk'])
     expect(hasAndroidDir()).toBe(false)
-    expect(spoken(context)).toContain('APK lolos pemeriksaan')
+    expect(readMessages(context)).toContain('APK lolos pemeriksaan')
   })
 
   it('memasang APP_VARIANT production untuk prebuild, Gradle, dan tanda tangan', () => {
@@ -218,7 +223,7 @@ describe('build', () => {
 
     expect(() => main(context)).toThrow('kunci debug')
     expect(listOutput()).toEqual([])
-    expect(spoken(context)).not.toContain('APK lolos pemeriksaan')
+    expect(readMessages(context)).not.toContain('APK lolos pemeriksaan')
   })
 
   it('memperingatkan bila android/ production gagal dihapus, tanpa menutupi error asli', () => {
@@ -230,7 +235,7 @@ describe('build', () => {
     const context = createContext({ execute: createExecute({ failAt: 'sign' }) })
 
     expect(() => main(context)).toThrow('gagal di sign')
-    expect(spoken(context)).toContain('android/ sekarang varian production')
-    expect(spoken(context)).toContain('prebuild --clean')
+    expect(readMessages(context)).toContain('android/ sekarang varian production')
+    expect(readMessages(context)).toContain('prebuild --clean')
   })
 })

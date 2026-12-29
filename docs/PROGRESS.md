@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Task 53 (tampilan menu) selesai dikerjakan, menunggu Bos cek dan merge. Berikutnya: task 6 (form tambah transaksi). Sisa fase 1 satu task satu PR; mulai fase 2 per fase.
+Fase 1 selesai dikodekan di branch `task/fase1-catat-manual`, menunggu Bos cek dan merge. Belum selesai: uji di HP (task 60, 62, langkah manual di QA.md) dan APK harian (task 11, menunggu keystore Bos). Berikutnya: fase 2, satu branch dan satu PR per fase.
 
 ## Riwayat
 <!-- Entri terbaru di atas. Format:
@@ -20,6 +20,13 @@ Task 53 (tampilan menu) selesai dikerjakan, menunggu Bos cek dan merge. Berikutn
 - Belum selesai:
 - PR:
 -->
+### [2026-12-29] Fase 1 — task 52, 54, 57-59, 6-10, 62, 11 (Mbot, Kiki)
+- Dikerjakan: aturan lint lapisan (52); rapikan komponen (54, 58); test service (57); id transaksi dan kategori tidak dipakai ulang (59 dan temuan QA); form tambah (6); daftar (7); detail, ubah, hapus (8); kelola kategori (9); temuan QA isian dan daftar (62); test kasus tidak normal (10); persiapan APK harian dan penutupan salinan data (11).
+- File diubah: src/, drizzle/ (migrasi 0001-0003), __tests__/, tools/, plugins/, app.config.ts, package.json, docs/
+- Keputusan: lihat "Keputusan penting" di docs/PROJECT.md.
+- Hasil uji: `bash scripts/cek.sh` hijau, 404 test lulus. Belum dicoba di HP.
+- Belum selesai: task 60, cek HP task 62, APK bertanda tangan (task 11), task 61 dan 63-67.
+
 ### [2026-12-29] Task 11 — Perbaikan temuan tinjauan (Kiki)
 - Dikerjakan: batas keluaran alat jadi konstanta; `android/` production dihapus di akhir `npm run apk` (Q1); sisa `dist/belum-diperiksa.apk` dihapus di awal (Q2); stdout/stderr bukan terminal ditolak (Q3); test perilaku script (Q4); perintah DEPLOY.md (Q6, Q7).
 - File diubah: tools/build-apk.js, __tests__/tools/build-apk.test.ts, docs/DEPLOY.md, docs/PROGRESS.md

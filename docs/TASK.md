@@ -199,6 +199,12 @@ Aturan untuk semua task:
   - Selesai bila: `cek.sh` hijau
   - Belajar: komponen bersama | pindahkan satu komponen
 
+- [ ] 67. [refaktor] Sisa tinjauan script APK (boleh ditunda)
+  - File: `tools/`
+  - Langkah: keystore/kata sandi salah diketahui sebelum build penuh (QA Q5); pemeriksa APK menolak `networkSecurityConfig` dan skema berupa referensi resource (Q8); pecah `findManifestProblems`; `verifyApk` mengembalikan versi sebagai data
+  - Selesai bila: tiap perubahan punya test
+  - Belajar: validasi di awal | baca satu test di __tests__/tools
+
 ## Fase 2: Dashboard (F-02)
 
 - [ ] 12. [mobile] Perhitungan periode dan total (F-02.1, F-02.3, F-01.5, F-01.6) — cek: `npm test`
