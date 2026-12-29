@@ -264,7 +264,7 @@ Aturan untuk semua task:
   - Selesai bila: tanpa data sebelum PIN benar; isian form tidak hilang setelah buka kunci; tampil maksimal 2 detik
   - Belajar: AppState | ubah batas jadi 10 detik untuk uji, kembalikan
 
-- [ ] 19. [mobile] Sidik jari/wajah (F-03.3, F-03.5) — cek: aktifkan di Pengaturan, buka dengan sidik jari
+- [x] 19. [mobile] Sidik jari/wajah (F-03.3, F-03.5) — cek: aktifkan di Pengaturan, buka dengan sidik jari
   - File: `src/services/auth.ts`, pengaturan, layar kunci
   - Langkah: saklar dengan alasan bila tidak bisa; jendela biometrik otomatis
   - Selesai bila: gagal biometrik tetap bisa PIN

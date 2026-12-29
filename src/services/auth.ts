@@ -1,5 +1,5 @@
 /**
- * Kunci aplikasi dengan PIN (API.md bagian 3, PRD F-03).
+ * Kunci aplikasi dengan PIN dan biometrik (API.md bagian 3, PRD F-03).
  *
  * PIN tidak pernah disimpan atau dicatat sebagai teks asli. Yang disimpan di SecureStore
  * (terenkripsi lewat Android Keystore) hanya `salt:SHA-256(salt + PIN)` dan hitungan salah.
@@ -9,9 +9,11 @@
  * adalah SecureStore dan pembatasan percobaan.
  */
 import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytesAsync } from 'expo-crypto'
+import { authenticateAsync, hasHardwareAsync, isEnrolledAsync } from 'expo-local-authentication'
 import { getItemAsync, setItemAsync } from 'expo-secure-store'
 import { eq } from 'drizzle-orm'
 
+import { BIOMETRIC_TEXT } from '@/constants/texts'
 import { settings } from '@/db/schema'
 import type { AppDatabase } from '@/db/types'
 import { AppError, toErrorCode } from '@/lib/errors'
@@ -29,6 +31,9 @@ const PIN_HASH_KEY = 'pin_hash'
 const PIN_MARKER_KEY = 'pin_created'
 const FAILED_COUNT_KEY = 'pin_failed_count'
 const SALT_BYTES = 16
+const BIOMETRIC_KEY = 'biometric_enabled'
+// Kode dari expo-local-authentication yang berarti dialog ditutup, bukan sidik jari ditolak.
+const CANCEL_ERRORS = ['user_cancel', 'system_cancel', 'app_cancel']
 const RECORD_PATTERN = /^([0-9a-f]{32}):([0-9a-f]{64})$/
 const COUNT_PATTERN = /^[0-9]+$/
 
@@ -43,6 +48,25 @@ export type PinState = 'missing' | 'ready' | 'damaged'
  * datanya sudah hilang atau rusak.
  */
 export type StartupState = 'create' | 'locked' | 'lost'
+
+/** Alasan biometrik tidak bisa dipakai di HP ini (F-03.5). */
+export type BiometricUnavailableReason = 'unsupported' | 'not_enrolled'
+
+/** Kemampuan biometrik HP. */
+export type BiometricAvailability =
+  { available: true } | { available: false; reason: BiometricUnavailableReason }
+
+/** Teks dialog biometrik bawaan HP. */
+export type BiometricPromptText = { title: string; cancelLabel: string }
+
+/** Hasil dialog biometrik. `cancelled` berarti ditutup, bukan ditolak. */
+export type BiometricResult = 'success' | 'cancelled' | 'failed'
+
+/** Hasil membuka kunci dengan biometrik; `held` berarti masih ditahan karena salah PIN. */
+export type BiometricUnlockResult =
+  { status: BiometricResult } | { status: 'held'; lockedUntil: number }
+
+let isPromptOpen = false
 
 // Batas tahan diukur dengan jam monoton `performance.now()`, bukan jam HP, agar memajukan atau
 // memundurkan jam tidak berpengaruh. Nilainya hilang saat aplikasi ditutup; karena hitungan
@@ -317,4 +341,145 @@ export async function verifyPin(pin: string): Promise<VerifyPinResult> {
   if (errorCode) throw new AppError(errorCode, 'pin')
 
   return serialize(() => attemptPin(pin))
+}
+
+/**
+ * Memeriksa apakah HP punya sensor biometrik yang sudah didaftari.
+ *
+ * @returns `available`, atau alasannya. Pemeriksaan yang gagal dianggap tidak mendukung,
+ *   sehingga PIN tetap jadi satu-satunya jalan. Efek samping: mencatat kode error.
+ */
+export async function isBiometricAvailable(): Promise<BiometricAvailability> {
+  try {
+    if (!(await hasHardwareAsync())) return { available: false, reason: 'unsupported' }
+    if (!(await isEnrolledAsync())) return { available: false, reason: 'not_enrolled' }
+    return { available: true }
+  } catch (error) {
+    console.warn(toErrorCode(error))
+    return { available: false, reason: 'unsupported' }
+  }
+}
+
+/**
+ * Membaca pilihan saklar biometrik.
+ *
+ * @returns `true` bila pernah diaktifkan; belum tentu HP masih bisa memakainya.
+ * @throws `AppError('DB_READ_FAILED')`.
+ */
+export async function isBiometricEnabled(): Promise<boolean> {
+  return (await readSecure(BIOMETRIC_KEY)) === '1'
+}
+
+/**
+ * Melaporkan apakah dialog biometrik sedang terbuka. Dipakai gerbang kunci, karena dialog
+ * itu bisa menjeda aplikasi walau pengguna tidak meninggalkannya.
+ *
+ * @returns `true` selama dialog terbuka. Tanpa efek samping.
+ */
+export function isBiometricPromptOpen(): boolean {
+  return isPromptOpen
+}
+
+/**
+ * Menampilkan dialog biometrik bawaan HP, tanpa cadangan PIN atau pola HP.
+ *
+ * @param prompt judul dialog dan label tombol tutupnya.
+ * @returns `success`, `cancelled` (juga bila dialog lain masih terbuka), atau `failed`.
+ *   Efek samping: menampilkan dialog; tidak mengubah hitungan salah PIN.
+ */
+export async function authenticateBiometric(prompt: BiometricPromptText): Promise<BiometricResult> {
+  if (isPromptOpen) return 'cancelled'
+  isPromptOpen = true
+  try {
+    const result = await authenticateAsync({
+      promptMessage: prompt.title,
+      cancelLabel: prompt.cancelLabel,
+      disableDeviceFallback: true,
+    })
+    if (result.success) return 'success'
+    return CANCEL_ERRORS.includes(result.error) ? 'cancelled' : 'failed'
+  } catch (error) {
+    console.warn(toErrorCode(error))
+    return 'failed'
+  } finally {
+    isPromptOpen = false
+  }
+}
+
+/**
+ * Menyimpan saklar biometrik. Mengaktifkan harus lolos verifikasi biometrik lebih dulu;
+ * mematikan tidak, karena hanya memperketat kunci.
+ *
+ * @param on keadaan yang diminta.
+ * @returns `success` bila tersimpan; `cancelled` atau `failed` bila verifikasi tidak lolos
+ *   sehingga tidak ada yang berubah.
+ * @throws `AppError('DB_WRITE_FAILED')`.
+ */
+export async function setBiometricEnabled(on: boolean): Promise<BiometricResult> {
+  if (on) {
+    if (!(await isBiometricAvailable()).available) return 'failed'
+    const result = await authenticateBiometric({
+      title: BIOMETRIC_TEXT.label,
+      cancelLabel: BIOMETRIC_TEXT.cancel,
+    })
+    if (result !== 'success') return result
+  }
+  await writeSecure(BIOMETRIC_KEY, on ? '1' : '0')
+  return 'success'
+}
+
+/**
+ * Menentukan apakah layar kunci boleh menawarkan biometrik.
+ *
+ * @returns `true` bila diaktifkan dan HP masih bisa memakainya. Gagal baca berarti `false`,
+ *   sehingga PIN tetap bisa dipakai. Efek samping: mencatat kode error.
+ */
+export async function canUnlockWithBiometric(): Promise<boolean> {
+  try {
+    return (await isBiometricEnabled()) && (await isBiometricAvailable()).available
+  } catch (error) {
+    console.warn(toErrorCode(error))
+    return false
+  }
+}
+
+/**
+ * Mengakhiri deretan salah PIN setelah biometrik lolos, kecuali tahanan sedang berjalan.
+ *
+ * @returns `success`, atau `held`. Efek samping: mengembalikan hitungan salah ke nol.
+ * @throws `AppError('DB_READ_FAILED' | 'DB_WRITE_FAILED')`.
+ */
+function acceptBiometric(): Promise<BiometricUnlockResult> {
+  return serialize<BiometricUnlockResult>(async () => {
+    const lock = await checkLock()
+    if ('remainingMs' in lock) {
+      return { status: 'held', lockedUntil: Date.now() + Math.ceil(lock.remainingMs) }
+    }
+    await writeSecure(FAILED_COUNT_KEY, '0')
+    return { status: 'success' }
+  })
+}
+
+/**
+ * Membuka kunci dengan biometrik (F-03.3). Selama ditahan karena salah PIN dialog tidak
+ * ditampilkan, agar biometrik tidak menjadi jalan memutar tahanan (F-03.4).
+ *
+ * @param prompt teks dialog.
+ * @returns lihat `BiometricUnlockResult`. Efek samping: menampilkan dialog; bila lolos,
+ *   hitungan salah kembali nol.
+ * @throws `AppError('DB_READ_FAILED')` bila data PIN hilang atau rusak, atau
+ *   `AppError('DB_READ_FAILED' | 'DB_WRITE_FAILED')`; aplikasi harus tetap terkunci.
+ */
+export async function unlockWithBiometric(
+  prompt: BiometricPromptText,
+): Promise<BiometricUnlockResult> {
+  if (!(await canUnlockWithBiometric())) return { status: 'failed' }
+  if ((await getPinState()) !== 'ready') throw new AppError('DB_READ_FAILED')
+
+  const lockedUntil = await getPinLockedUntil()
+  if (lockedUntil !== null) return { status: 'held', lockedUntil }
+
+  // Dialog di luar antrean PIN: dialog yang tidak pernah selesai tidak boleh memacetkan PIN.
+  const result = await authenticateBiometric(prompt)
+  return result === 'success' ? acceptBiometric() : { status: result }
 }

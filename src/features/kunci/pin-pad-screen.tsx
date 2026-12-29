@@ -16,6 +16,7 @@ type PinPadScreenProps = {
   message?: string
   isError?: boolean
   isDisabled: boolean
+  onBiometric?: () => void
   onComplete: (pin: string) => Promise<void> | void
 }
 
@@ -52,11 +53,12 @@ function PinDots({ filledCount }: PinDotsProps) {
  * selesai diproses. Bisa digulir untuk layar pendek dengan huruf besar.
  *
  * @param props `title`; `message` di bawah titik; `isError` pesan merah; `isDisabled`
- *   tombol angka mati; `onComplete` menerima PIN 6 angka.
+ *   tombol angka mati; `onBiometric` menampilkan tombol sidik jari; `onComplete` menerima
+ *   PIN 6 angka.
  * @returns layar penuh.
  */
 export function PinPadScreen(props: PinPadScreenProps) {
-  const { title, message, isError = false, isDisabled, onComplete } = props
+  const { title, message, isError = false, isDisabled, onBiometric, onComplete } = props
   const insets = useSafeAreaInsets()
   const [pin, setPin] = useState('')
   const isFull = pin.length === PIN_LENGTH
@@ -94,6 +96,7 @@ export function PinPadScreen(props: PinPadScreenProps) {
       <PinKeypad
         isDisabled={isDisabled || isFull}
         onDigit={addDigit}
+        onBiometric={onBiometric}
         onDelete={() => setPin((current) => current.slice(0, -1))}
       />
     </ScrollView>

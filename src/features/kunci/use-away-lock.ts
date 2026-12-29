@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { AppState, Keyboard } from 'react-native'
 
 import { isAwayTooLong, type TimeMark } from '@/lib/lock-timing'
+import { isBiometricPromptOpen } from '@/services/auth'
 
 /**
  * Membaca kedua jam sekarang.
@@ -27,6 +28,9 @@ export function useAwayLock(onAwayTooLong: () => void): boolean {
     const subscription = AppState.addEventListener('change', (appState) => {
       if (appState !== 'active') {
         leftAt ??= markNow()
+        // Dialog biometrik bisa menjeda aplikasi, jadi tidak ditutupi. Waktunya tetap dicatat
+        // agar pengguna yang benar-benar pergi saat dialog terbuka tetap terkunci.
+        if (isBiometricPromptOpen()) return
         Keyboard.dismiss()
         setIsAway(true)
         return

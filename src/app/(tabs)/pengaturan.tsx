@@ -1,4 +1,4 @@
-/** Layar Pengaturan (L-14); baru kelompok "Profil" dan "Catatan", sisanya dikerjakan di task lain. */
+/** Layar Pengaturan (L-14); baru kelompok "Profil", "Keamanan", dan "Catatan", sisanya dikerjakan di task lain. */
 import { CaretRightIcon } from 'phosphor-react-native/src/icons/CaretRight'
 import { Pressable, ScrollView, View } from 'react-native'
 
@@ -10,9 +10,10 @@ import { CATEGORY_TEXT, MENU_TEXT } from '@/constants/texts'
 import { DevDataSection } from '@/features/dev/dev-data-section'
 import { openCategories } from '@/features/kategori/open-categories'
 import { ProfileSection } from '@/features/pengaturan/profile-section'
+import { SecuritySection } from '@/features/pengaturan/security-section'
 
 /**
- * Menampilkan judul, isian nama panggilan, dan baris "Kelola kategori". Tanpa props.
+ * Menampilkan judul, isian nama panggilan, saklar biometrik, dan baris "Kelola kategori". Tanpa props.
  *
  * @returns layar Pengaturan.
  */
@@ -22,6 +23,7 @@ export default function SettingsScreen() {
       {/* Tetap bisa digulir dan diketuk saat keyboard terbuka atau huruf diperbesar. */}
       <ScrollView contentContainerClassName="gap-6 pb-4" keyboardShouldPersistTaps="handled">
         <ProfileSection />
+        <SecuritySection />
         <View>
           <AppText variant="caption" tone="muted">
             {CATEGORY_TEXT.settingsGroup}

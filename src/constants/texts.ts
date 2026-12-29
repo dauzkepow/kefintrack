@@ -161,6 +161,21 @@ export const DATE_TEXT = {
   ],
 } as const
 
+/** Teks biometrik di Pengaturan dan layar kunci (DESIGN L-02, L-03, L-14, bagian 6 dan 7). */
+export const BIOMETRIC_TEXT = {
+  group: 'Keamanan',
+  label: 'Sidik jari atau wajah',
+  unlock: 'Buka dengan sidik jari atau wajah',
+  usePin: 'Pakai PIN',
+  cancel: 'Batal',
+  notRecognized: 'Sidik jari atau wajah tidak dikenali. Pakai PIN.',
+  verifyFailed: 'Gagal. Coba lagi.',
+  unavailable: {
+    unsupported: 'HP ini tidak mendukung sidik jari atau wajah',
+    not_enrolled: 'Daftarkan sidik jari atau wajah di pengaturan HP dulu',
+  },
+} as const
+
 /** Teks layar PIN (DESIGN L-01, L-02, dan bagian 6, 7, 9). */
 export const PIN_TEXT = {
   create: 'Buat PIN',

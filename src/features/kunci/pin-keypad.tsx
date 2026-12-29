@@ -1,5 +1,6 @@
 /** Tombol angka PIN (DESIGN L-01): tidak memakai keyboard HP. */
 import { BackspaceIcon } from 'phosphor-react-native/src/icons/Backspace'
+import { FingerprintIcon } from 'phosphor-react-native/src/icons/Fingerprint'
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
@@ -7,7 +8,7 @@ import { AppText } from '@/components/app-text'
 import { PressableScale } from '@/components/pressable-scale'
 import colors from '@/constants/colors'
 import { ICON_SIZE } from '@/constants/layout'
-import { PIN_TEXT } from '@/constants/texts'
+import { BIOMETRIC_TEXT, PIN_TEXT } from '@/constants/texts'
 
 const DIGIT_ROWS = [
   ['1', '2', '3'],
@@ -20,6 +21,7 @@ type PinKeypadProps = {
   isDisabled: boolean
   onDigit: (digit: string) => void
   onDelete: () => void
+  onBiometric?: () => void
 }
 
 /** Prop KeypadKey: label pembaca layar, status, aksi, dan isi tombol. */
@@ -57,10 +59,11 @@ function KeypadKey({ label, isDisabled, onPress, children }: KeypadKeyProps) {
 /**
  * Menampilkan angka 0-9 dan tombol hapus.
  *
- * @param props `isDisabled` semua tombol menolak ketukan; `onDigit`; `onDelete`.
+ * @param props `isDisabled` semua tombol menolak ketukan; `onDigit`; `onDelete`;
+ *   `onBiometric` bila diisi menampilkan tombol sidik jari di kiri bawah.
  * @returns empat baris tombol.
  */
-export function PinKeypad({ isDisabled, onDigit, onDelete }: PinKeypadProps) {
+export function PinKeypad({ isDisabled, onDigit, onDelete, onBiometric }: PinKeypadProps) {
   /** Membuat tombol satu angka. */
   const renderDigit = (digit: string) => (
     <KeypadKey key={digit} label={digit} isDisabled={isDisabled} onPress={() => onDigit(digit)}>
@@ -78,8 +81,14 @@ export function PinKeypad({ isDisabled, onDigit, onDelete }: PinKeypadProps) {
         </View>
       ))}
       <View className="flex-row justify-center gap-6">
-        {/* Ruang kosong agar 0 tepat di tengah; task 19 mengisinya dengan sidik jari. */}
-        <View className="w-pin-key" />
+        {onBiometric ? (
+          <KeypadKey label={BIOMETRIC_TEXT.unlock} isDisabled={isDisabled} onPress={onBiometric}>
+            <FingerprintIcon size={ICON_SIZE.button} color={colors.text.DEFAULT} />
+          </KeypadKey>
+        ) : (
+          // Ruang kosong agar 0 tepat di tengah.
+          <View className="w-pin-key" />
+        )}
         {renderDigit('0')}
         <KeypadKey label={PIN_TEXT.deleteDigit} isDisabled={isDisabled} onPress={onDelete}>
           <BackspaceIcon size={ICON_SIZE.button} color={colors.text.DEFAULT} />

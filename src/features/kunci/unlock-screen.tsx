@@ -10,7 +10,7 @@ type UnlockScreenProps = {
 }
 
 /**
- * Meminta PIN untuk membuka aplikasi.
+ * Meminta PIN atau biometrik untuk membuka aplikasi.
  *
  * @param props `onUnlock` PIN benar; `onPinLost` data PIN hilang atau rusak.
  * @returns layar PIN.

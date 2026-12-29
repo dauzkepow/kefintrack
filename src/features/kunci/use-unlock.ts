@@ -3,11 +3,18 @@ import { useEffect, useState } from 'react'
 import { Vibration } from 'react-native'
 
 import { HAPTIC_DURATION } from '@/constants/layout'
-import { PIN_TEXT } from '@/constants/texts'
+import { BIOMETRIC_TEXT, PIN_TEXT } from '@/constants/texts'
 import { getDatabase } from '@/db/client'
+import { useBiometricUnlock } from '@/features/kunci/use-biometric-unlock'
 import { usePinHold } from '@/features/kunci/use-pin-hold'
 import { toErrorCode } from '@/lib/errors'
-import { getPinLockedUntil, getStartupState, MAX_PIN_ATTEMPTS, verifyPin } from '@/services/auth'
+import {
+  getPinLockedUntil,
+  getStartupState,
+  MAX_PIN_ATTEMPTS,
+  verifyPin,
+  type BiometricUnlockResult,
+} from '@/services/auth'
 
 /**
  * Menyusun pesan layar kunci; tahanan mengalahkan pesan lain.
@@ -23,12 +30,14 @@ function describeState(secondsLeft: number, isChecking: boolean, errorMessage?: 
 }
 
 /**
- * Memeriksa PIN dan menampilkan tahanan, termasuk tahanan sisa sebelum aplikasi ditutup.
+ * Memeriksa PIN atau biometrik dan menampilkan tahanan, termasuk tahanan sisa sebelum aplikasi ditutup.
  *
  * @param onUnlock dipanggil bila PIN benar.
  * @param onPinLost dipanggil bila data PIN ternyata hilang atau rusak.
- * @returns `message`, `isError`, `isDisabled` untuk layar, dan `submit` penerima PIN.
- *   Efek samping: memperbarui hitungan salah dan menggetarkan HP bila salah.
+ * @returns `message`, `isError`, `isDisabled` untuk layar, `submit` penerima PIN, dan
+ *   `onBiometric` (kosong bila biometrik tidak bisa dipakai).
+ *   Efek samping: menampilkan dialog biometrik sekali, memperbarui hitungan salah, dan
+ *   menggetarkan HP bila PIN salah.
  */
 export function useUnlock(onUnlock: () => void, onPinLost: () => void) {
   const [isChecking, setIsChecking] = useState(true)
@@ -69,7 +78,16 @@ export function useUnlock(onUnlock: () => void, onPinLost: () => void) {
     }
   }
 
+  /** Menindaklanjuti dialog biometrik; dialog yang ditutup tidak mengubah apa pun. */
+  const handleBiometric = (result: BiometricUnlockResult) => {
+    if (result.status === 'success') return onUnlock()
+    if (result.status === 'held') return startHold(result.lockedUntil)
+    if (result.status === 'failed') setErrorMessage(BIOMETRIC_TEXT.notRecognized)
+  }
+  const onBiometric = useBiometricUnlock(handleBiometric, handleFailure)
+
   return {
+    onBiometric,
     message: describeState(secondsLeft, isChecking, errorMessage),
     isError: secondsLeft > 0 || !isChecking,
     isDisabled: isChecking || secondsLeft > 0,
