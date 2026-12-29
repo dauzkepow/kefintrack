@@ -237,6 +237,18 @@ Aturan untuk semua task:
   - Selesai bila: target waktu tercapai atau temuan dicatat sebagai task
   - Belajar: indeks database | baca indeks `occurred_at` di skema
 
+- [ ] 68. [mobile] Temuan QA task 12-15 (boleh ditunda, P2 perlu keputusan Bos)
+  - File: `src/features/beranda/`
+  - Langkah: putuskan periode yang dibuka saat ganti jenis periode (P2) lalu pastikan tahun baru ikut pindah (P3); cek di HP jumlah sangat besar tidak mendesak nama kategori (P4)
+  - Selesai bila: tiap perubahan punya test
+  - Belajar: state periode | pindah jenis periode dan catat hasilnya
+
+- [ ] 69. [refaktor] Saran Miku task 12-15 (boleh ditunda)
+  - File: `src/features/`, `src/lib/`, `src/components/`
+  - Langkah: pecah fungsi panjang Beranda dan nama panggilan; satukan `CENTERED_TEXT` dan `READ_ERROR_CODE`; pindahkan `useNow`, `useNickname`, `TABULAR_NUMBERS` ke tempat bersama; `getPeriodBounds`, `HOURS_PER_DAY`; hitungan huruf nama panggilan sama dengan validasi; samakan avatar dan gradasi dengan DESIGN (perlu persetujuan Bos)
+  - Selesai bila: `cek.sh` hijau
+  - Belajar: komponen bersama | pindahkan satu konstanta
+
 ## Fase 3: Kunci keamanan (F-03)
 
 - [ ] 17. [mobile] Service PIN (F-03.1, F-03.4, F-03.8) — cek: `npm test`
