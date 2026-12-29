@@ -11,6 +11,7 @@ import type { AppDatabase } from '@/db/types'
 import { TransactionList } from '@/features/transaksi/transaction-list'
 import type { TransactionInput } from '@/lib/transaction-types'
 import { createCategory, deleteCategory, renameCategory } from '@/services/categories'
+import { CHANGE_QUIET_MS } from '@/services/table-changes'
 import { createTransaction, deleteTransaction, updateTransaction } from '@/services/transactions'
 
 const mockDatabase: { current?: AppDatabase } = {}
@@ -59,6 +60,7 @@ afterEach(() => {
 async function notifyChange(tableName = 'transactions') {
   await act(async () => {
     mockListeners.forEach((listener) => listener({ tableName }))
+    await jest.advanceTimersByTimeAsync(CHANGE_QUIET_MS)
   })
 }
 

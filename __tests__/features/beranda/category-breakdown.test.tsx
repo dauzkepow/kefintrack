@@ -10,6 +10,7 @@ import type { AppDatabase } from '@/db/types'
 import { PeriodSummary } from '@/features/beranda/period-summary'
 import type { TransactionInput } from '@/lib/transaction-types'
 import { createCategory, deleteCategory, renameCategory } from '@/services/categories'
+import { CHANGE_QUIET_MS } from '@/services/table-changes'
 import { createTransaction } from '@/services/transactions'
 
 const mockDatabase: { current?: AppDatabase } = {}
@@ -56,6 +57,7 @@ afterEach(() => {
 async function notifyChange(tableName: string) {
   await act(async () => {
     mockListeners.forEach((listener) => listener({ tableName }))
+    await jest.advanceTimersByTimeAsync(CHANGE_QUIET_MS)
   })
 }
 

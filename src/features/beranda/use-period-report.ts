@@ -1,9 +1,9 @@
 /** Hook total dan rincian kategori satu periode yang ikut berubah saat datanya berubah. */
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { useEffect, useState } from 'react'
 
 import { getDatabase } from '@/db/client'
 import type { AppDatabase } from '@/db/types'
+import { useCoalescedQuery } from '@/features/database/use-coalesced-query'
 import { useCategoryVersion } from '@/features/kategori/use-category-version'
 import type { CategoryType } from '@/lib/category-types'
 import { toErrorCode, type ErrorCode } from '@/lib/errors'
@@ -50,7 +50,7 @@ async function readReport(db: AppDatabase, range: Range): Promise<PeriodReport> 
  * Membaca laporan satu rentang, dan membacanya lagi setiap transaksi atau kategori ditambah,
  * diubah, atau dihapus.
  *
- * `useLiveQuery` tidak pernah menghapus errornya, jadi "Coba lagi" harus memasang ulang
+ * `useCoalescedQuery` tidak pernah menghapus errornya, jadi "Coba lagi" harus memasang ulang
  * komponen yang memakai hook ini.
  *
  * @param range rentang periode.
@@ -59,7 +59,10 @@ async function readReport(db: AppDatabase, range: Range): Promise<PeriodReport> 
  *   kode error.
  */
 export function usePeriodReport({ from, to }: Range) {
-  const { updatedAt, error } = useLiveQuery(selectTransactionChanges(getDatabase()))
+  const { updatedAt, error } = useCoalescedQuery(
+    selectTransactionChanges(getDatabase()),
+    'transactions',
+  )
   const categoryVersion = useCategoryVersion()
   const [result, setResult] = useState<ReadResult>()
 

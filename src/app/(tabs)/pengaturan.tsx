@@ -7,6 +7,7 @@ import { Screen } from '@/components/screen'
 import colors from '@/constants/colors'
 import { ICON_SIZE } from '@/constants/layout'
 import { CATEGORY_TEXT, MENU_TEXT } from '@/constants/texts'
+import { DevDataSection } from '@/features/dev/dev-data-section'
 import { openCategories } from '@/features/kategori/open-categories'
 import { ProfileSection } from '@/features/pengaturan/profile-section'
 
@@ -34,6 +35,8 @@ export default function SettingsScreen() {
             <CaretRightIcon size={ICON_SIZE.inline} color={colors.text.muted} />
           </Pressable>
         </View>
+        {/* Kosong di luar varian dev. */}
+        <DevDataSection />
       </ScrollView>
     </Screen>
   )

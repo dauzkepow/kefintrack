@@ -1,8 +1,8 @@
 /** Hook daftar transaksi yang ikut berubah saat tabel transaksi berubah. */
-import { useLiveQuery } from 'drizzle-orm/expo-sqlite'
 import { useEffect } from 'react'
 
 import { getDatabase } from '@/db/client'
+import { useCoalescedQuery } from '@/features/database/use-coalesced-query'
 import { useCategoryVersion } from '@/features/kategori/use-category-version'
 import type { ErrorCode } from '@/lib/errors'
 import { selectTransactionList } from '@/services/transactions'
@@ -13,7 +13,7 @@ const READ_ERROR_CODE: ErrorCode = 'DB_READ_FAILED'
 /**
  * Memantau daftar transaksi, terbaru dulu, termasuk perubahan nama kategori.
  *
- * `useLiveQuery` tidak pernah menghapus errornya, jadi "Coba lagi" harus memasang ulang
+ * `useCoalescedQuery` tidak pernah menghapus errornya, jadi "Coba lagi" harus memasang ulang
  * komponen yang memakai hook ini.
  *
  * @returns `items` daftar transaksi, `isLoaded` sudah pernah terbaca, dan `isFailed`.
@@ -21,9 +21,12 @@ const READ_ERROR_CODE: ErrorCode = 'DB_READ_FAILED'
  */
 export function useTransactionList() {
   const categoryVersion = useCategoryVersion()
-  const { data, error, updatedAt } = useLiveQuery(selectTransactionList(getDatabase()), [
+  // Digabung: hapus kategori atau pulihkan mengubah ribuan baris sekaligus (task 64).
+  const { data, error, updatedAt } = useCoalescedQuery(
+    selectTransactionList(getDatabase()),
+    'transactions',
     categoryVersion,
-  ])
+  )
 
   useEffect(() => {
     // Hanya kode yang dicatat, karena pesan asli SQLite bisa memuat isi data.
