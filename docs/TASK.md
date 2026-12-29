@@ -251,7 +251,7 @@ Aturan untuk semua task:
 
 ## Fase 3: Kunci keamanan (F-03)
 
-- [ ] 17. [mobile] Service PIN (F-03.1, F-03.4, F-03.8) — cek: `npm test`
+- [x] 17. [mobile] Service PIN (F-03.1, F-03.4, F-03.8) — cek: `npm test`
   - File: `src/services/auth.ts`
   - Langkah: hash + salt di SecureStore; 5 kali salah tahan 30 detik
   - Catatan S-03: plugin `expo-secure-store` juga mengisi `dataExtractionRules`; pasang dengan `configureAndroidBackup: false`, lalu prebuild dan cek manifest
