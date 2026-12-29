@@ -19,6 +19,7 @@ import {
 } from 'expo-local-authentication'
 import { deleteItemAsync, getItemAsync, setItemAsync } from 'expo-secure-store'
 import { eq, sql } from 'drizzle-orm'
+import { Platform } from 'react-native'
 
 import { BIOMETRIC_TEXT } from '@/constants/texts'
 import { categories, settings, transactions } from '@/db/schema'
@@ -40,6 +41,8 @@ const PIN_MARKER_KEY = 'pin_created'
 const FAILED_COUNT_KEY = 'pin_failed_count'
 const SALT_BYTES = 16
 const BIOMETRIC_KEY = 'biometric_enabled'
+// Android 9 dan 10: AndroidX menolak gabungan biometrik kuat dengan kunci layar HP.
+const NO_STRONG_WITH_CREDENTIAL_APIS = [28, 29]
 // SecureStore tidak bisa didaftar isinya, jadi setiap kunci baru wajib ditambahkan di sini.
 // PIN paling akhir: selama penghapusan belum tuntas, aplikasi tetap terkunci.
 const ERASED_SECURE_KEYS = ['gemini_api_key', BIOMETRIC_KEY, FAILED_COUNT_KEY, PIN_HASH_KEY]
@@ -454,6 +457,10 @@ export function authenticateBiometric(prompt: BiometricPromptText): Promise<Biom
  * HP tanpa kunci layar langsung diloloskan, karena tidak ada yang bisa dibuktikan dan
  * menolaknya mengunci pemilik dari datanya selamanya.
  *
+ * Di Android 9 dan 10 kelas biometriknya `weak`: meminta `strong` bersama kunci layar membuat
+ * dialog tidak pernah bisa tampil, sehingga pemilik terkunci selamanya. Buka kunci dan saklar
+ * tetap `strong`.
+ *
  * @param title judul dialog.
  * @returns `success`, atau `cancelled`/`failed` yang berarti harus tetap terkunci.
  *   Efek samping: menampilkan dialog.
@@ -465,10 +472,11 @@ export async function authorizePinRecovery(title: string): Promise<BiometricResu
     console.warn(toErrorCode(error))
     return 'failed'
   }
+  const isStrongUnsupported = NO_STRONG_WITH_CREDENTIAL_APIS.includes(Number(Platform.Version))
   return showPrompt({
     promptMessage: title,
     disableDeviceFallback: false,
-    biometricsSecurityLevel: 'strong',
+    biometricsSecurityLevel: isStrongUnsupported ? 'weak' : 'strong',
   })
 }
 

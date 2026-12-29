@@ -1,9 +1,15 @@
 # Progres
 
 ## Status saat ini
-Fase 2 selesai di branch `task/12-fase2-dashboard`, menunggu Bos merge. Sisa: daftar 10.000 baris lewat target (task 63), ukur hapus kategori massal (task 64), uji HP fase 1 (task 60, 62), APK harian (task 11, keystore ditunda Bos). Berikutnya: fase 3.
+Fase 3 (task 17-20) selesai di branch `task/17-fase3-kunci`, menunggu Bos merge. Task 21: test dan pemeriksaan keamanan selesai, uji HP belum (build ulang Kefintrack Dev). Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Fase 3 — Kunci keamanan (task 17-20, task 21 sebagian)
+- Dikerjakan: PIN 6 digit, layar kunci (terkunci setelah 1 menit ditinggal), sidik jari/wajah kelas kuat, ganti PIN, lupa PIN dan hapus data; temuan Miku, Owik, dan Memeng diperbaiki.
+- Hasil uji: `bash scripts/cek.sh` hijau, 730 test lulus. Belum diuji di HP.
+- Risiko diterima/tersisa: P3-1 (HP tidur lalu jam dimundurkan) belum diperbaiki karena butuh kode native; di Android 9/10 pemulihan PIN hilang juga menerima biometrik lemah.
+- Belum: uji HP (task 21), folder foto belum ikut terhapus (fitur foto belum ada, fase 4), task 70 (refaktor).
+
 <!-- Entri terbaru di atas. Format:
 ### [2026-12-29] Task 11 (sebagian) — Persiapan APK harian (Kiki)
 - Dikerjakan: tiga izin diblokir di varian production (S-01); `npm run apk` membangun, menandatangani, dan memeriksa APK (S-02); langkah keystore, pemasangan, dan rollback di DEPLOY.md.
@@ -160,11 +166,3 @@ Fase 2 selesai di branch `task/12-fase2-dashboard`, menunggu Bos merge. Sisa: da
 - Tidak diubah: F3-05 (tahanan tetap 30 detik, keputusan Bos).
 - Risiko tersisa: P3-1. HP tidur membuat jam monoton berhenti; bila jam HP lalu dimundurkan hingga selisihnya di bawah 1 menit, aplikasi tidak terkunci. Perbaikan andal butuh `SystemClock.elapsedRealtime` lewat kode native.
 - Belum: uji di HP (perlu build ulang Kefintrack Dev), task 21.
-
-## Fase 3 (sementara) — task 17-19
-
-Branch `task/17-fase3-kunci`, belum di-push.
-
-- Task 17 (service PIN), 18 (layar buat PIN dan layar kunci), 19 (sidik jari/wajah): selesai dan di-commit. `bash scripts/cek.sh` terakhir: 663 test lulus, SEMUA AMAN.
-- Task 20 (ganti/lupa PIN): belum dikerjakan. Menunggu Bos: izin membaca kode (sempat ditolak), teks layar Lupa PIN, dan letak layarnya.
-- Belum: task 21, tinjauan Miku dan QA task 17-19, pembaruan API/ARCHITECTURE/DESIGN, cek di HP (Kefintrack Dev perlu build ulang karena ada modul native baru).

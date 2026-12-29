@@ -193,7 +193,7 @@ export const PIN_TEXT = {
   held: (attempts: number, seconds: number) =>
     `Salah ${attempts} kali. Coba lagi dalam ${seconds} detik.`,
   failed: 'Gagal. Coba lagi.',
-  // Belum ada di DESIGN; menunggu persetujuan Bos.
+  // Layar saat data PIN hilang atau rusak (DESIGN "PIN tidak bisa dibaca").
   lostTitle: 'PIN tidak bisa dibaca',
   lostMessage:
     'Data tetap aman. Buat PIN baru untuk membuka aplikasi. Bila HP punya kunci layar, kamu diminta membukanya dulu.',
@@ -207,7 +207,6 @@ export const PIN_TEXT = {
 export const FORGOT_PIN_TEXT = {
   link: 'Lupa PIN?',
   title: 'Lupa PIN',
-  // Belum ada di DESIGN; menunggu persetujuan Bos.
   explanation:
     'PIN tidak bisa dilihat atau dikirim ulang. Untuk masuk lagi, semua data di HP harus dihapus.',
   erase: 'Hapus data',

@@ -89,7 +89,7 @@ Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu 
 | `subscribeBiometricPromptClose(listener)` | fungsi pelepas | - |
 | `eraseAllData(db)` | - | `DB_WRITE_FAILED` (tidak ada yang terhapus), `ERASE_INCOMPLETE` |
 
-`prompt` = `{ title, cancelLabel }`. Biometrik hanya kelas kuat (`biometricsSecurityLevel: 'strong'`). `authorizePinRecovery` menerima biometrik atau kunci layar HP, dan langsung `success` hanya bila HP tanpa kunci layar.
+`prompt` = `{ title, cancelLabel }`. Biometrik hanya kelas kuat (`biometricsSecurityLevel: 'strong'`). `authorizePinRecovery` menerima biometrik atau kunci layar HP (di API 28-29 kelas `weak`, karena `strong` bersama kunci layar tidak didukung AndroidX), dan langsung `success` hanya bila HP tanpa kunci layar.
 
 ### photos
 `preparePhoto(uri) → tempUri` (1280 px, JPEG 70%), `keepPhoto(tempUri) → photoFile`, `deletePhoto(photoFile)`.

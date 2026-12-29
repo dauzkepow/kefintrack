@@ -142,7 +142,7 @@ Tidak ada akun. Satu peran (Pemilik); matriks di PRD bagian 3 diwujudkan begini:
 - **Gerbang kunci** ada di layout paling atas dan membungkus seluruh navigator. Sebelum PIN pertama benar, isi tidak dirender. Sesudahnya isi tetap hidup (isian form tidak hilang) dan ditutup dengan `Modal`, karena lapisan biasa berada di bawah sheet dan dialog. Selama tertutup, dialog konfirmasi disembunyikan.
 - Terkunci saat mulai dingin, atau kembali ke depan setelah 60 detik atau lebih di belakang. Jam monoton dan jam HP sama-sama diperiksa; keterbatasannya ada di `docs/QA.md` (P3-1).
 - PIN: hanya `salt:SHA-256(salt + PIN)` yang disimpan, di SecureStore. Hitungan salah disimpan; batas tahan 30 detik hanya di memori (jam monoton), sehingga tahanan yang belum selesai diulang penuh setelah aplikasi dibuka lagi.
-- Data PIN hilang atau rusak (penanda `pin_created` ada): PIN baru hanya bisa dibuat setelah lolos biometrik atau kunci layar HP, kecuali HP tanpa kunci layar.
+- Data PIN hilang atau rusak (penanda `pin_created` ada): PIN baru hanya bisa dibuat setelah lolos biometrik atau kunci layar HP, kecuali HP tanpa kunci layar. Di Android 9/10 (API 28-29) verifikasi ini menerima biometrik kelas lemah, karena AndroidX tidak mendukung kelas kuat bersama kunci layar.
 - Biometrik: `expo-local-authentication`, hanya kelas kuat. Untuk membuka kunci dan Lupa PIN tanpa cadangan PIN HP (`disableDeviceFallback`).
 - Pratinjau daftar aplikasi terakhir disembunyikan oleh config plugin `plugins/with-hidden-recents-preview.js` (Android 13+; screenshot tetap bisa).
 - Tautan dari luar disaring `src/app/+native-intent.ts`: jalur tak dikenal tidak dibuka; saat aplikasi sudah terbuka, tautan ke Beranda diabaikan agar form tidak lepas.

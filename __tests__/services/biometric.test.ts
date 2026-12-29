@@ -1,4 +1,6 @@
 /** Test biometrik di service kunci, dengan SecureStore dan sensor tiruan. */
+import { Platform } from 'react-native'
+
 import {
   authenticateBiometric,
   authorizePinRecovery,
@@ -259,6 +261,34 @@ describe('authorizePinRecovery (F3-01)', () => {
       disableDeviceFallback: false,
       biometricsSecurityLevel: 'strong',
     })
+  })
+
+  it.each([
+    [26, 'strong'],
+    [27, 'strong'],
+    [28, 'weak'],
+    [29, 'weak'],
+    [30, 'strong'],
+    [36, 'strong'],
+  ])('di API %i meminta kelas %s bersama kunci layar', async (version, level) => {
+    jest.replaceProperty(Platform, 'OS', 'android')
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(version)
+
+    await authorizePinRecovery('Judul')
+
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      expect.objectContaining({ disableDeviceFallback: false, biometricsSecurityLevel: level }),
+    )
+  })
+
+  it.each([28, 29])('di API %i buka kunci tetap hanya kelas kuat', async (version) => {
+    jest.spyOn(Platform, 'Version', 'get').mockReturnValue(version)
+
+    await authenticateBiometric(PROMPT)
+
+    expect(mockAuthenticate).toHaveBeenCalledWith(
+      expect.objectContaining({ biometricsSecurityLevel: 'strong' }),
+    )
   })
 
   it('tetap meminta kunci layar bila HP tanpa biometrik', async () => {

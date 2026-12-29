@@ -239,3 +239,8 @@ Terbukti: hanya `salt:SHA-256(salt+PIN)` (salt acak 16 byte) di SecureStore, yan
 - **Log:** hanya kode error.
 - **Izin:** pustaka biometrik menambah `USE_BIOMETRIC` dan `USE_FINGERPRINT` (izin biasa). Belum terlihat di manifest gabungan yang ada karena belum dibangun ulang. S-01 tetap berlaku untuk production.
 - **Dependensi:** `npm audit --omit=dev` tetap 11 (6 tinggi, 5 sedang), sama dengan S-06.
+
+## Tindak lanjut (Mbot, 2026-12-30)
+
+- F3-01, F3-02, F3-03, dan F3-04 sudah diperbaiki di kode; belum diuji di HP. F3-05 tetap (keputusan Bos).
+- Sisa risiko F3-01: di Android 9/10 (API 28-29) verifikasi pemilik saat data PIN hilang juga menerima biometrik kelas lemah, karena AndroidX tidak mendukung kelas kuat bersama kunci layar. HP Bos (Android 16) tidak terkena.
