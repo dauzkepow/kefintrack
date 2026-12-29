@@ -19,6 +19,7 @@ export type Totals = { income: number; expense: number; transfer: number }
 /** Satu baris rincian kategori. `percent` bilangan bulat; seluruh baris berjumlah 100. */
 export type CategoryTotal = { categoryId: number; name: string; total: number; percent: number }
 
+/** Total satu kategori sebelum persentasenya dihitung. */
 type CategoryAmount = Omit<CategoryTotal, 'percent'>
 
 // Pemasukan tidak punya biaya; biaya pindah uang tetap pengeluaran (F-01.6).

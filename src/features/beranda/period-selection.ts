@@ -1,6 +1,10 @@
 /** Fungsi murni pilihan periode Beranda: label, geser periode, dan arah usapan. */
 import { DATE_TEXT } from '@/constants/texts'
-import { PERIOD_SWIPE_DISTANCE } from '@/constants/layout'
+import {
+  PERIOD_SWIPE_CAPTURE_DISTANCE,
+  PERIOD_SWIPE_DISTANCE,
+  PERIOD_SWIPE_VELOCITY,
+} from '@/constants/layout'
 import { formatDate } from '@/lib/date-time'
 import { periodRange, type PeriodKind } from '@/lib/period'
 import type { Range } from '@/lib/range'
@@ -75,14 +79,39 @@ export function shiftAnchor(
 }
 
 /**
+ * Memeriksa apakah gerak jari jelas mendatar, bukan gulir tegak.
+ *
+ * @param dx jarak mendatar dalam dp.
+ * @param dy jarak tegak dalam dp.
+ * @returns `true` bila mendatarnya dominan. Tanpa efek samping.
+ */
+function isHorizontal(dx: number, dy: number): boolean {
+  return Math.abs(dx) > Math.abs(dy) * HORIZONTAL_DOMINANCE
+}
+
+/**
+ * Menentukan apakah gerak jari sudah boleh diambil alih sebagai usapan ganti periode.
+ *
+ * @param dx jarak mendatar sejak jari menyentuh, dalam dp.
+ * @param dy jarak tegak sejak jari menyentuh, dalam dp.
+ * @returns `true` bila cukup jauh dari ketukan dan jelas mendatar. Tanpa efek samping.
+ */
+export function isSwipeStart(dx: number, dy: number): boolean {
+  return Math.abs(dx) >= PERIOD_SWIPE_CAPTURE_DISTANCE && isHorizontal(dx, dy)
+}
+
+/**
  * Mengubah usapan menjadi arah geser: ke kanan membuka periode sebelumnya.
  *
- * @param dx jarak mendatar usapan dalam dp.
- * @param dy jarak tegak usapan dalam dp.
- * @returns arah geser, atau `null` bila usapannya pendek atau miring. Tanpa efek samping.
+ * @param dx jarak mendatar seluruh usapan dalam dp.
+ * @param dy jarak tegak seluruh usapan dalam dp.
+ * @param vx kecepatan mendatar saat jari diangkat, dp per milidetik.
+ * @returns arah geser, atau `null` bila usapannya miring, atau pendek dan lambat. Tanpa efek samping.
  */
-export function getSwipeStep(dx: number, dy: number): PeriodStep | null {
-  const isHorizontal = Math.abs(dx) > Math.abs(dy) * HORIZONTAL_DOMINANCE
-  if (!isHorizontal || Math.abs(dx) < PERIOD_SWIPE_DISTANCE) return null
+export function getSwipeStep(dx: number, dy: number, vx = 0): PeriodStep | null {
+  // Jentikan harus searah dengan jaraknya; jari yang berbalik berarti batal.
+  const isFlick = Math.abs(vx) >= PERIOD_SWIPE_VELOCITY && Math.sign(vx) === Math.sign(dx)
+  const isFarEnough = Math.abs(dx) >= PERIOD_SWIPE_DISTANCE || isFlick
+  if (!isHorizontal(dx, dy) || !isFarEnough) return null
   return dx > 0 ? -1 : 1
 }

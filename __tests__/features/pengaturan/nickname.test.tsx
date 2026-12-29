@@ -67,8 +67,13 @@ const renderBoth = () =>
 const notifyChange = () =>
   act(async () => mockListeners.forEach((listener) => listener({ tableName: 'settings' })))
 
+/** Mengambil isian nama panggilan. */
 const field = () => screen.getByLabelText('Nama panggilan')
+
+/** Mengisi isian nama panggilan dengan `name`. */
 const type = (name: string) => fireEvent.changeText(field(), name)
+
+/** Mengetuk tombol berlabel `name`. */
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }))
 
 it('awalnya menyapa dan mengisi "Bayu", dan isian dibatasi 20 karakter', async () => {

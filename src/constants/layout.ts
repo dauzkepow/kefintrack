@@ -30,6 +30,12 @@ export const CHART_DRAW_DURATION = 300
 /** Jarak usap ke samping (dp) yang dianggap permintaan ganti periode. */
 export const PERIOD_SWIPE_DISTANCE = 48
 
+/** Jarak mendatar (dp) saat usapan diambil alih dari isi; di bawahnya masih ketukan. */
+export const PERIOD_SWIPE_CAPTURE_DISTANCE = 16
+
+/** Kecepatan (dp per milidetik) jentikan yang mengganti periode walau jaraknya pendek. */
+export const PERIOD_SWIPE_VELOCITY = 0.5
+
 /** Skala tombol selama ditekan. */
 export const PRESSED_SCALE = 0.97
 
