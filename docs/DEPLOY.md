@@ -102,9 +102,9 @@ Prasyarat: PR sudah di-merge, `docs/QA.md` dan `docs/SECURITY.md` tanpa temuan k
    $env:KEFINTRACK_KEYSTORE = "$HOME\kunci-kefintrack\kefintrack.jks"
    npm run apk
    ```
-   Script menjalankan `prebuild --clean` dan `assembleRelease` sebagai production, lalu `apksigner` bertanya kata sandi (tidak tampil saat diketik). APK hanya disimpan sebagai `dist\kefintrack-<versi>-<versionCode>.apk` bila lolos semua pemeriksaan: bukan kunci debug, package `id.kefintrack.app`, skema `kefintrack` saja, tidak debuggable, tanpa cleartext, `allowBackup=false`, ada `dataExtractionRules` (S-03), tanpa tiga izin S-01.
+   Jalankan langsung, tanpa pipa atau pengalihan (mis. `| Tee-Object`); script menolaknya. Script menjalankan `prebuild --clean` dan `assembleRelease` sebagai production, lalu `apksigner` bertanya kata sandi (tidak tampil saat diketik). APK hanya disimpan sebagai `dist\kefintrack-<versi>-<versionCode>.apk` bila lolos semua pemeriksaan: bukan kunci debug, package `id.kefintrack.app`, skema `kefintrack` saja, tidak debuggable, tanpa cleartext, `allowBackup=false`, ada `dataExtractionRules` (S-03), tanpa tiga izin S-01.
 
-   **Pasang hanya file di `dist\`.** APK di `android\app\build\outputs\` masih bertanda tangan debug.
+   **Pasang hanya file di `dist\`.** Folder `android\` dihapus lagi di akhir proses.
 4. Salin APK itu ke folder cadangan di luar repo (`prebuild --clean` tidak menghapus `dist\`, tetapi folder itu tidak di-commit).
 
 ### Backup sebelum memasang
@@ -125,8 +125,11 @@ Data **tidak ikut** tersalin, baik lewat cadangan Google maupun "pindahkan data 
 
 ```powershell
 adb devices                                        # HP tampil sebagai "device"
-adb install -r dist\kefintrack-1.0.0-1.apk
+$apk = 'dist\<nama file>.apk'                      # salin dari baris "APK lolos pemeriksaan"
+adb install -r $apk
 ```
+
+Jangan menebak nama file: APK versi lama tetap ada di `dist\`. Bila `npm run apk` berakhir `GAGAL`, tidak ada APK baru untuk dipasang.
 
 "Kefintrack" terpasang di samping "Kefintrack Dev". Bila gagal, **berhenti, jangan uninstall**:
 
@@ -139,7 +142,7 @@ Setiap APK baru untuk HP menaikkan `VERSION_CODE` di `app.config.ts` lewat PR.
 
 ### Smoke test dan cek manual
 
-1. `& "$env:ANDROID_HOME\build-tools\36.0.0\apksigner.bat" verify --print-certs dist\kefintrack-1.0.0-1.apk`: nama sertifikat adalah isian Bos, bukan `CN=Android Debug`.
+1. `& "$env:ANDROID_HOME\build-tools\36.0.0\apksigner.bat" verify --print-certs $apk` (`$apk` dari bagian "Memasang"): nama sertifikat adalah isian Bos, bukan `CN=Android Debug`.
 2. `adb shell dumpsys package id.kefintrack.app | Select-String versionCode`: nomornya sesuai APK.
 3. Cabut kabel, matikan Metro, nyalakan mode pesawat. Buka "Kefintrack": Beranda tampil.
 4. Catat satu pengeluaran, ubah, tutup penuh dari daftar aplikasi terbaru, buka lagi: datanya masih ada.
@@ -155,14 +158,25 @@ Setiap APK baru untuk HP menaikkan `VERSION_CODE` di `app.config.ts` lewat PR.
   1. `git checkout <tag-lama>` lalu `npm ci`.
   2. Di `app.config.ts`, isi `VERSION_CODE` dengan angka di atas yang sekarang terpasang.
   3. `npm run apk`, lalu `adb install -r dist\<file>.apk` dengan keystore yang sama.
-  4. `git restore app.config.ts; git switch main`, lalu revert PR yang salah (`docs/panduan/06-revert.md`) dan catat `VERSION_CODE` terakhir.
+  4. `git restore app.config.ts; git switch main`, lalu revert PR yang salah (`docs/panduan/06-revert.md`).
+  5. Lewat PR, naikkan `VERSION_CODE` di `main` menjadi **lebih tinggi** dari angka di langkah 2, sebelum membuat APK berikutnya.
 - **Database:** kode lama membaca database yang sudah dimigrasi versi baru. Migrasi yang hanya menambah biasanya aman; bila migrasi baru mengubah atau menghapus kolom, jangan rollback, perbaiki maju (versi baru).
 
-Latihan rollback setelah APK pertama terpasang: catat satu transaksi, bangun tag yang sama dengan `VERSION_CODE` 2, `adb install -r`, pastikan transaksi masih ada. Setelah lulus, ganti tanda "BELUM DIUJI" dengan tanggalnya.
+Latihan rollback setelah APK pertama (`VERSION_CODE` 1) terpasang:
+
+1. Catat satu transaksi.
+2. `git checkout <tag yang sama>`, ubah `VERSION_CODE` menjadi 2 di `app.config.ts`, lalu `npm run apk`.
+3. `adb install -r` file yang baru, pastikan transaksi masih ada.
+4. `git restore app.config.ts; git switch main`.
+5. HP sekarang di `VERSION_CODE` 2, sedangkan `main` masih 1. Lewat PR, naikkan `VERSION_CODE` di `main` minimal menjadi 3; bila tidak, APK rilis berikutnya ditolak `INSTALL_FAILED_VERSION_DOWNGRADE`.
+
+Setelah lulus, ganti tanda "BELUM DIUJI" dengan tanggalnya.
 
 ### Kembali ke development
 
-Setelah `npm run apk`, folder `android/` berisi **varian production**. Sebelum `npm run android`:
+`npm run apk` menghapus folder `android/` (varian production) saat selesai, baik sukses maupun gagal, sehingga `npm run android` berikutnya membuat ulang varian uji.
+
+Bila proses dihentikan paksa (`Ctrl+C`, terminal ditutup) atau muncul peringatan gagal hapus, `android/` masih **varian production**. Sebelum `npm run android`:
 
 ```powershell
 Remove-Item Env:APP_VARIANT -ErrorAction SilentlyContinue

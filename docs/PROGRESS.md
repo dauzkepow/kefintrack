@@ -20,6 +20,13 @@ Task 53 (tampilan menu) selesai dikerjakan, menunggu Bos cek dan merge. Berikutn
 - Belum selesai:
 - PR:
 -->
+### [2026-12-29] Task 11 — Perbaikan temuan tinjauan (Kiki)
+- Dikerjakan: batas keluaran alat jadi konstanta; `android/` production dihapus di akhir `npm run apk` (Q1); sisa `dist/belum-diperiksa.apk` dihapus di awal (Q2); stdout/stderr bukan terminal ditolak (Q3); test perilaku script (Q4); perintah DEPLOY.md (Q6, Q7).
+- File diubah: tools/build-apk.js, __tests__/tools/build-apk.test.ts, docs/DEPLOY.md, docs/PROGRESS.md
+- Keputusan: `android/` dihapus, bukan hanya diperingatkan.
+- Hasil uji: `bash scripts/cek.sh` hijau.
+- Belum selesai: Q5 dan Q8 ditunda; script belum pernah dijalankan dengan build dan apksigner asli.
+
 ### [2026-12-29] Task 11 (sebagian) — Menutup salinan data saat pindah HP, S-03 (Kiki)
 - Dikerjakan: config plugin `dataExtractionRules` (cadangan awan dan transfer antar-HP, semua domain); pemeriksaan atribut di `npm run apk`.
 - File diubah: plugins/, app.config.ts, tools/apk-checks.js, __tests__/, docs/

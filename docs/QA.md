@@ -488,3 +488,38 @@ Tidak ada temuan kritis.
 | N7 | ringan (proses) | sekarang, sebelum PR | `docs/PROGRESS.md:4` | Baca "Status saat ini" | Task terbaru tercatat | Masih "Task 53 ... Berikutnya: task 6" |
 
 Saran arah N1 dan N2 (bukan perbaikan): bila tempelan berisi lebih dari satu kelompok angka atau pemisah yang tidak cocok format Indonesia, pertahankan isi lama.
+
+## QA task 11: build APK harian (f04c70c..HEAD), 2026-12-29
+
+### Hasil uji
+- `bash scripts/cek.sh`: `Test Suites: 35 passed, 35 total`, `Tests: 386 passed, 386 total`, `HASIL: SEMUA AMAN (4 pemeriksaan, 0 peringatan)`.
+- Dijalankan tambahan: `findManifestProblems`, `findSignerProblem`, dan `isInsideFolder` dengan masukan teks buatan.
+- **`tools/build-apk.js` tidak dijalankan.** Perintah uji (APK tiruan, keystore sekali pakai, prebuild/Gradle tiruan) ditolak izin. Path berspasi, keystore salah, kata sandi salah, pembersihan `dist/`, dan kegagalan di tengah build hanya ditinjau dari kode.
+- Tidak dijalankan juga: prebuild, build, apksigner, aapt, adb, HP. Format keluaran aapt/apksigner asli belum dicocokkan.
+
+### Kriteria
+| Kriteria | Hasil |
+|---|---|
+| F-01.11 Tanpa internet (APK harian) | Belum diuji (APK belum ada) |
+| Task 11: "Kefintrack" jalan tanpa komputer, keystore dicadangkan | Belum diuji |
+| S-01 tiga izin ditolak pemeriksaan | Lulus di jest. Belum dibuktikan pada APK |
+| S-02 kunci debug / identitas dev ditolak | Lulus di jest untuk fungsi pemeriksa. Belum pada APK |
+| S-03 `dataExtractionRules` | Lulus di jest (plugin dan pemeriksa). Belum pada APK |
+| Kata sandi tidak di argumen/log | Dari kode: tidak ada `--ks-pass` atau pembacaan sandi. Lihat Q3 |
+| APK ditolak tidak tertinggal di `dist/` | Dari kode: dihapus lewat `finally`. Pengecualian Q2 |
+
+### Temuan
+Tidak ada temuan kritis. Tidak ada perintah di DEPLOY.md yang menghapus data aplikasi harian (satu-satunya `adb uninstall` menunjuk `.dev`).
+
+| No | Tingkat | Kapan | File:baris | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|---|
+| Q1 | sedang, dari kode | sekarang | `tools/build-apk.js:194-199,204-208`, `docs/DEPLOY.md` "Kembali ke development" | `npm run apk`, gagalkan sesudah prebuild (sandi salah), lalu `npm run android` tanpa prebuild | Diberi tahu bahwa `android/` sekarang production | Peringatan hanya muncul bila sukses. Build debug ber-id `id.kefintrack.app` bisa terpasang; bila APK harian belum ada di HP, data yang diisi di situ hanya bisa diganti APK asli lewat uninstall |
+| Q2 | ringan, dari kode | boleh ditunda | `tools/build-apk.js:177-198` | Ctrl+C atau tutup terminal saat pemeriksaan APK; atau biarkan file sisa lalu gagalkan build | `dist/belum-diperiksa.apk` tidak ada | `finally` tidak jalan saat proses dimatikan, dan file sisa tidak dihapus di awal |
+| Q3 | ringan, dugaan | sekarang (murah), uji di PowerShell | `tools/build-apk.js:171` | `npm run apk \| Tee-Object log.txt`, ketik sandi | Ditolak, atau sandi tetap tersembunyi | Hanya stdin yang dicek. Pada JDK 17, stdout yang dialihkan membuat Java tanpa console sehingga sandi diperkirakan tampil di layar |
+| Q4 | sedang (aturan test) | sekarang, atau Bos setuju menunda | `tools/build-apk.js` | Cari test untuk `findKeystore`, `main`, pembersihan `dist/` | Ada test | Tidak ada; hanya nama script di `package.json` yang dites |
+| Q5 | ringan, dari kode | boleh ditunda | `tools/build-apk.js:167-176` | Keystore bukan keystore, sandi/alias salah, atau dua kunci tanpa `KEFINTRACK_KEY_ALIAS` | Gagal cepat atau bisa ulang tanda tangan | Baru gagal sesudah build penuh; harus build ulang |
+| Q6 | ringan | sekarang (dokumen) | `docs/DEPLOY.md` "Memasang", "Smoke test" | Naikkan `VERSION_CODE`, gagalkan build, salin perintah pasang | Versi baru yang terpasang | Nama file tertulis `kefintrack-1.0.0-1.apk`; APK lama tetap ada di `dist/` dan bisa terpasang |
+| Q7 | ringan | sekarang (dokumen) | `docs/DEPLOY.md` "Latihan rollback" | Ikuti latihan (`VERSION_CODE` 2), lalu rilis dari main | Bisa dipasang | Tidak disuruh `git restore` atau menaikkan `VERSION_CODE` di main; main masih 1, ditolak `VERSION_DOWNGRADE` |
+| Q8 | ringan | boleh ditunda | `tools/apk-checks.js:47-60,88-101` | Beri `findManifestProblems` manifest ber-`networkSecurityConfig`, atau skema tambahan berupa referensi `=@0x...` | Ditolak | Lolos (dijalankan). Isi file aturan cadangan juga tidak diperiksa. Belum ada sumber nyata di proyek |
+
+Komentar tersedia di fungsi baru; tidak ada kode debug. Task antarmuka: tidak ada, DESIGN.md tidak berlaku.
