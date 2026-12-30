@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Fase 3 (task 17-20) selesai di branch `task/17-fase3-kunci`, menunggu Bos merge. Task 21: test dan pemeriksaan keamanan selesai; uji HP dilewati atas permintaan Bos. Masalah terbuka: Kefintrack Dev yang dibangun dari branch ini menampilkan layar merah saat mulai (TypeError: Cannot read property 'EventEmitter' of undefined), penyebab belum diketahui. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 3 (task 17-20) selesai di branch `task/17-fase3-kunci`, menunggu Bos merge. Task 21: test dan pemeriksaan keamanan selesai; uji HP sebagian: Kefintrack Dev terbuka, PIN jalan, data lama ada (sidik jari belum diuji karena belum didaftarkan di HP). Layar merah EventEmitter sempat muncul dan hilang setelah Metro dimulai ulang dengan --clear (dugaan: cache Metro basi). Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
 ### [2026-12-30] Fase 3 — Kunci keamanan (task 17-20, task 21 sebagian)
