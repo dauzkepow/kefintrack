@@ -40,6 +40,7 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-30] "Tes API key" menguji isi isian; key yang berhasil langsung disimpan, key yang tidak cocok menampilkan pesan error dan tidak menimpa key lama (Bos)
 - [2026-12-30] Data PIN hilang/tidak terbaca: membuat PIN baru wajib lolos biometrik atau kunci layar HP, kecuali HP tidak punya kunci layar (Bos)
 - [2026-12-30] Buka kunci biometrik hanya menerima biometrik kelas kuat (Bos)
 - [2026-12-30] Tahanan salah PIN tetap 30 detik, tidak bertingkat (Bos)

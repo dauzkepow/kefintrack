@@ -1,9 +1,16 @@
 # Progres
 
 ## Status saat ini
-Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22 selesai, belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22 dan 23 selesai, belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Task 23 — Klien Gemini dan "Tes API key" (Mbot)
+- Dikerjakan: `testApiKey` dengan batas 30 detik dan peta error; tombol "Tes API key" ("Mengetes...", pesan per penyebab, "Coba lagi" / "Periksa API key"); T22-3: kutip dan `=` ditolak, tempelan ke key tersembunyi mengganti key lama.
+- File diubah: src/services/gemini.ts, src/lib/, src/features/pengaturan/, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md
+- Keputusan: tes memakai isi isian; key yang diterima langsung disimpan (mohon dicek Bos). Test "semua ASCII tampak" tidak lagi memuat tanda kutip karena aturannya diperketat.
+- Hasil uji: `bash scripts/cek.sh` hijau, 808 test lulus, `fetch` tiruan. Belum dicoba dengan Gemini asli atau di HP.
+- Belum selesai: tombol "Isi di Pengaturan" dan "Catat manual" dipakai scan (task 25).
+
 ### [2026-12-30] Task 22 — API key Gemini di Pengaturan (Mbot)
 - Dikerjakan: kelompok "Scan dan chatbot" di Pengaturan: isian tersembunyi, tombol lihat, "Simpan"; `getApiKey`/`setApiKey` di SecureStore; hapus data memakai nama entri yang sama.
 - File diubah: src/services/, src/lib/validate-api-key.ts, src/features/pengaturan/, src/components/text-field.tsx, src/app/(tabs)/pengaturan.tsx, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md

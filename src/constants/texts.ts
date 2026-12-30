@@ -44,6 +44,23 @@ export const API_KEY_TEXT = {
   hide: 'Sembunyikan API key',
 } as const
 
+/** Teks "Tes API key" (DESIGN L-14, bagian 6 dan 7). */
+export const API_KEY_TEST_TEXT = {
+  button: 'Tes API key',
+  testing: 'Mengetes...',
+  success: 'API key berhasil dan bisa digunakan',
+  retry: 'Coba lagi',
+  checkKey: 'Periksa API key',
+  unknown: 'Gagal. Coba lagi.',
+  errors: {
+    OFFLINE: 'Tes butuh internet',
+    KEY_MISSING: 'API key belum diisi',
+    KEY_INVALID: 'API key salah atau ditolak Gemini',
+    QUOTA_EXCEEDED: 'Kuota Gemini habis. Coba lagi nanti.',
+    TIMEOUT: 'Gemini tidak menjawab dalam 30 detik',
+  } as Partial<Record<ErrorCode, string>>,
+} as const
+
 /** Teks ringkasan periode di Beranda (DESIGN L-04 dan bagian 9). */
 export const HOME_TEXT = {
   periods: [

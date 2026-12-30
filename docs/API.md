@@ -70,7 +70,7 @@ Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu 
 | Fungsi | Hasil | Error |
 |---|---|---|
 | `getApiKey()` (SecureStore) | key atau `null` | `DB_READ_FAILED` |
-| `setApiKey(key)` (spasi dan baris baru dibuang; hanya ASCII tampak) | - | `KEY_MISSING`, `KEY_INVALID`, `DB_WRITE_FAILED`; key lama tetap |
+| `setApiKey(key)` (spasi dan baris baru dibuang; hanya ASCII tampak, tanpa tanda kutip dan `=`) | - | `KEY_MISSING`, `KEY_INVALID`, `DB_WRITE_FAILED`; key lama tetap |
 
 ### auth
 
@@ -141,7 +141,7 @@ Body: `{ systemInstruction, contents: [{ role: 'user', parts }], generationConfi
 | 30 detik | `TIMEOUT` |
 | lainnya, atau JSON tidak sah | `UNKNOWN` (scan: total dikosongkan) |
 
-**Tes key:** kirim permintaan teks sangat pendek; 200 = berhasil.
+**Tes key:** `testApiKey(key)` mengirim permintaan teks sangat pendek; 2xx = berhasil. Key berbentuk salah ditolak (`KEY_MISSING` / `KEY_INVALID`) tanpa memakai jaringan. Yang dites adalah isi isian, dan bila diterima langsung disimpan (`setApiKey`), sehingga key yang ditolak tidak menimpa key lama. 400 dianggap soal key bila `details[].reason` berawalan `API_KEY` atau pesannya menyebut "API key".
 
 **Scan nota** (teks + `inlineData` JPEG base64). Keluaran:
 ```json

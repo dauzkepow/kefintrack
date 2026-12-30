@@ -297,13 +297,16 @@ Aturan untuk semua task:
 - [ ] 72. [mobile] Temuan QA task 22 yang ditunda (ringan)
   Rincian: T22-4 ketikan saat penyimpanan tertimpa; T22-5 tanpa batas panjang key; T22-6 gagal baca SecureStore permanen menghalangi key baru; T22-7 key lama di memori setelah hapus data gagal sebagian; test ketuk ganda `isSaveLocked`. T22-8 teks error format key menyebut Gemini padahal belum dihubungi (perlu teks baru di DESIGN, persetujuan Bos). T22-3 (tempelan tersisip, tanda kutip atau awalan `GEMINI_API_KEY=`) ditangani di task 23.
 
+- [ ] 73. [mobile] Temuan tinjauan task 23 yang ditunda (ringan)
+  Rincian: T23-3 toast tak terlihat bila terkunci sebelum jawaban datang; T23-4 pesan gagal simpan tidak menyebut key sah; T23-5 404/5xx hanya "Gagal. Coba lagi."; T23-6 awalan key terbuang pada key sangat panjang. Saran Miku: satukan teks KEY_MISSING/KEY_INVALID, validasi badan error sebagai `unknown` di gemini.ts, komentar panjang di use-api-key-test.ts.
+
 - [x] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
   - File: pengaturan, `src/services/settings.ts`
   - Langkah: isian tersembunyi + tombol lihat, simpan di SecureStore
   - Selesai bila: key tidak muncul di log atau repo
   - Belajar: SecureStore | buat API key gratis di AI Studio
 
-- [ ] 23. [mobile] Klien Gemini dan "Tes API key" (F-04.6, F-04.8, F-04.9) — cek: tes dengan key benar, salah, dan mode pesawat
+- [x] 23. [mobile] Klien Gemini dan "Tes API key" (F-04.6, F-04.8, F-04.9) — cek: tes dengan key benar, salah, dan mode pesawat
   - File: `src/services/gemini.ts`
   - Langkah: `fetch` + timeout 30 detik + peta error
   - Selesai bila: tiap penyebab punya pesan sendiri (test dengan `fetch` tiruan)

@@ -624,3 +624,48 @@ Wajib dicek di HP: simpan lalu tutup aplikasi penuh; tempel dari AI Studio; tomb
 | T22-8 (baru, ringan) | Boleh ditunda. Simpan key berkarakter salah menampilkan "API key salah atau ditolak Gemini" padahal Gemini belum dihubungi; DESIGN belum punya teks khusus format |
 
 Regresi: tidak ditemukan. `readSecure`/`writeSecure` pindah ke `src/services/secure-store.ts` dengan isi sama; test kategori hanya menambah tiruan `useFocusEffect`. `docs/API.md` sudah mencatat error `getApiKey`/`setApiKey`. Test kunci ketuk ganda masih belum ada.
+
+## QA task 23, klien Gemini dan "Tes API key" (30 Des 2026)
+
+`bash scripts/cek.sh`: 68 suite, 804 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Tidak ada panggilan ke API sungguhan. **Belum diuji di HP dan belum dengan key asli.**
+
+| Kriteria | Hasil |
+|---|---|
+| F-04.8 key diterima, tampil pesan berhasil | Lulus di jest (`fetch` tiruan) |
+| F-04.9 key kosong, tidak sesuai, tanpa internet, kuota | Lulus di jest |
+| F-04.9 tidak ada jawaban 30 detik | Lulus di jest tingkat service; tampilan pesan `TIMEOUT` di layar tidak punya test |
+| F-04.6 bagian "saat scan" (kamera, key, kuota, 30 detik) | **Belum bisa diuji** (task 24-25) |
+| API.md bagian 5: URL, header, timeout, peta status | Lulus di jest dan cocok menurut kode |
+| DESIGN L-14 dan bagian 7: teks, "Mengetes...", tombol lanjutan | Cocok menurut kode. "Periksa API key" (memindah fokus) tidak punya test |
+| Key tidak di URL, badan, atau log | Lulus (jest, baca kode) |
+
+Kasus tidak normal yang sesuai harapan: ketuk ganda saat tes (test), 400/401/403/404/429/500/503 (test), badan error bukan JSON atau bentuk aneh menjadi `UNKNOWN` (test dan baca kode), tes gagal tidak menimpa key lama (test), mengetik satu per satu tidak terkena aturan tempel (dijalankan di memori).
+
+### Temuan
+
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T23-1 | sedang (fungsi dijalankan di memori) | **sekarang** | Isian tersembunyi berisi draf pendek, mis. `AIza` atau `A`. Pilih semua (fokus ulang), tempel key utuh. Atau: ketik `AIza`, lalu tempel sisanya | Key utuh 39 huruf | `replaceOnPaste` membuang awalan: 39 menjadi 35 atau 38 huruf, tanpa tanda. "Simpan" menyimpan key rusak. Usul: terapkan hanya bila isi lama sepanjang key (mis. `previous.length >= 20`), dan tambahkan test |
+| T23-2 | ringan (dari kode, tidak direproduksi) | boleh ditunda, murah | Tes sedang berjalan, aplikasi terkunci, "Lupa PIN", hapus data, lalu Gemini menjawab 200 | Key tetap terhapus | `test()` tetap memanggil `persist` walau komponen sudah dilepas, jadi key tertulis lagi. Peluang sangat kecil karena batas 30 detik |
+| T23-3 | ringan (dari kode) | boleh ditunda | Tekan "Tes", pindah menu atau kunci aplikasi sebelum jawaban datang | Hasil terlihat saat kembali | Key tetap disimpan; pesan berhasil hanya toast, jadi hilang bila tertutup kunci. `Keyboard.dismiss` bisa menutup keyboard di layar lain |
+| T23-4 | ringan (dari kode) | boleh ditunda | Gemini menerima key, penulisan SecureStore gagal | Jelas bahwa key sah tetapi belum tersimpan | Hanya "Gagal menyimpan. Coba lagi."; pesan berhasil F-04.8 tidak tampil |
+| T23-5 | ringan (dari kode) | boleh ditunda | Gemini menjawab 404 (model diganti) atau 5xx | Penyebab disebut (F-04.9) | "Gagal. Coba lagi." (sesuai API.md; DESIGN tidak punya teks khusus) |
+
+Catatan keputusan: "Tes API key" yang berhasil langsung menyimpan isi isian. Ini tertulis di API.md, tetapi toast tidak menyebut "disimpan". Bila ini keputusan Bos, catat di PROJECT.md.
+
+Wajib dicek di HP: key asli benar dan salah, mode pesawat, tempel dari AI Studio saat tersembunyi (isi dan posisi kursor), tombol "Periksa API key" memunculkan keyboard.
+
+### Verifikasi ulang task 23 (30 Des 2026)
+
+`bash scripts/cek.sh`: 68 suite, 808 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Belum diuji di HP.
+
+| No | Status |
+|---|---|
+| T23-1 | **Selesai.** Isi lama di bawah 20 karakter tidak lagi diganti; ketiga kasus laporan punya test |
+| T23-2 | **Selesai.** `runTest` bernilai `false` bila komponen sudah dilepas, jadi key tidak ditulis lagi (test lepas komponen sebelum jawaban) |
+| T23-3 s.d. T23-5 | Masih terbuka (ringan) |
+| T23-6 (baru, ringan, dari kode) | Boleh ditunda. Isian berisi key terpotong 20 karakter atau lebih, pilih semua, tempel key utuh yang diawali teks sama dan minimal 20 karakter lebih panjang: awalannya ikut terbuang. Hanya mungkin untuk key panjang; "Tes API key" akan menolaknya |
+
+Regresi: tidak ditemukan. Nama model pindah ke `src/constants/gemini.ts` (URL tetap). Catatan keputusan simpan otomatis sudah tercatat di PROJECT.md (Bos).

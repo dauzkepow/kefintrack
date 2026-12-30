@@ -29,5 +29,12 @@ it.each([
 })
 
 it('menerima semua ASCII tampak', () => {
-  expect(validateApiKey('AZaz09-_.~!"#')).toBeNull()
+  expect(validateApiKey('AZaz09-_.~!#')).toBeNull()
 })
+
+it.each(['"kunci-uji"', "'kunci-uji'", '`kunci-uji`', 'GEMINI_API_KEY=kunci-uji'])(
+  'menolak sisa salinan %j',
+  (key) => {
+    expect(validateApiKey(key)).toBe('KEY_INVALID')
+  },
+)
