@@ -1,9 +1,17 @@
 # Progres
 
 ## Status saat ini
-Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22-24 selesai, belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22-25 selesai, belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Task 25 — Nota menjadi isi form (Mbot)
+- Dikerjakan: foto dikirim ke Gemini dengan prompt dan skema JSON; jawaban diperiksa sebagai data tak dipercaya; form tambah terisi (sumber "Scan nota") dengan foto kecil dan "Periksa dulu sebelum disimpan"; total tidak terbaca membuka form kosong dengan "Foto ulang"; pesan gagal per penyebab; batal, terkunci, di belakang, atau keluar memutus permintaan dan membuang foto. T24-3 dan penghapusan foto asli sebelum `release` diperbaiki.
+- File diubah: src/features/scan/, src/features/transaksi/, src/services/ (scan, gemini, photos), src/lib/validate-receipt.ts, src/constants/, tailwind.config.js, __tests__/, docs/API.md, docs/PROGRESS.md
+- Foto sementara: hidup selama form hasil scan terbuka, dihapus saat form ditutup (juga sesudah "Simpan"). Belum disimpan permanen sampai task 26.
+- Keputusan (mohon dicek Bos): terkunci atau aplikasi di belakang saat "Membaca nota..." membatalkan scan; error server lain (500, 503, 404) menampilkan "Gagal. Coba lagi." dan hanya jawaban 2xx yang rusak atau bukan nota yang membuka form dengan total kosong (Bos, T25-1); setiap pesan gagal juga punya "Foto ulang"; foto kecil belum bisa diperbesar (task 26).
+- Hasil uji: `bash scripts/cek.sh` hijau, `fetch` tiruan. Belum dicoba dengan Gemini asli atau di HP.
+- Belum selesai: simpan foto, lihat foto, peringatan ganda (task 26).
+
 ### [2026-12-30] Task 24 — Kamera dan pengecilan foto (Mbot)
 - Dikerjakan: "Scan nota" membuka layar kamera (L-10); izin diminta saat layar dibuka; ditolak menampilkan "Buka pengaturan HP"; foto 1280 px JPEG 70% tampil diam dengan "Batal"; kamera mati selama terkunci atau di belakang; foto sementara dihapus saat batal, tutup, gagal, dan saat aplikasi dimulai.
 - File diubah: src/app/, src/features/scan/, src/features/tambah/, src/services/photos.ts, src/constants/texts.ts, src/lib/system-path.ts, app.config.ts, tailwind.config.js, tools/apk-checks.js, package.json, package-lock.json, __tests__/, docs/API.md, docs/PROJECT.md, docs/PROGRESS.md

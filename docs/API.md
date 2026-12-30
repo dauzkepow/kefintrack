@@ -100,10 +100,16 @@ Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu 
 | Fungsi | Hasil | Error |
 |---|---|---|
 | `preparePhoto(uri)` sisi terpanjang maksimal 1280 px, JPEG 70%; foto asli selalu dihapus | `tempUri` | `UNKNOWN` |
+| `readPhotoBase64(uri)` | isi foto sementara (base64) | `UNKNOWN` |
 | `discardTempPhoto(uri)` | - | gagal hapus tidak dilempar |
 | `clearTempPhotos()` (saat aplikasi dimulai) | - | sama |
 | `keepPhoto(tempUri)` (task 26) | `photoFile` | |
 | `deletePhoto(photoFile)` (task 26) | - | |
+
+### scan
+| Fungsi | Hasil | Error |
+|---|---|---|
+| `readReceipt(uri, signal)` tidak menulis database | `{ amount \| null, store, note, occurredAt }` | `KEY_MISSING`, `KEY_INVALID`, `OFFLINE`, `TIMEOUT`, `QUOTA_EXCEEDED`, `DB_READ_FAILED`, `UNKNOWN` (error server lain atau foto tidak bisa dibaca) |
 
 ### queue (fase 5)
 `importInbox() → jumlahBaru`, `listQueue()`, `updateQueueItem(id, fields)`, `approveQueueItem(id, input) → transactionId` (buat transaksi dan hapus item dalam satu transaksi database), `rejectQueueItem(id)`.
@@ -145,7 +151,8 @@ Body: `{ systemInstruction, contents: [{ role: 'user', parts }], generationConfi
 | 400 alasan API key, 401, 403 | `KEY_INVALID` |
 | 429 | `QUOTA_EXCEEDED` |
 | 30 detik | `TIMEOUT` |
-| lainnya, atau JSON tidak sah | `UNKNOWN` (scan: total dikosongkan) |
+| lainnya (500, 503, 404, dll.) | `UNKNOWN` (scan: "Gagal. Coba lagi." dengan tombol "Coba lagi") |
+| 2xx dengan isi rusak atau JSON tidak sah | scan: bukan error, total dikosongkan dan form terbuka |
 
 **Tes key:** `testApiKey(key)` mengirim permintaan teks sangat pendek; 2xx = berhasil. Key berbentuk salah ditolak (`KEY_MISSING` / `KEY_INVALID`) tanpa memakai jaringan. Yang dites adalah isi isian, dan bila diterima langsung disimpan (`setApiKey`), sehingga key yang ditolak tidak menimpa key lama. 400 dianggap soal key bila `details[].reason` berawalan `API_KEY` atau pesannya menyebut "API key".
 
@@ -153,7 +160,7 @@ Body: `{ systemInstruction, contents: [{ role: 'user', parts }], generationConfi
 ```json
 { "isReceipt": true, "total": 52000, "store": "Minimarket", "date": "2026-12-23", "description": "Belanja di Minimarket" }
 ```
-`total`, `store`, `date` boleh `null`. Bukan nota atau total tidak sah → total kosong. Tanggal kosong atau di masa depan → hari ini.
+`total`, `store`, `date`, `description` boleh `null`. Bukan nota (`isReceipt` bukan `true`) → semua isian kosong. Total selain rupiah bulat 1 sampai 999.999.999.999 → total kosong. Toko dan keterangan dijadikan satu baris dan dipotong sepanjang isian (100 dan 200). Tanggal kosong, tidak sah, sebelum tahun 2000, atau di masa depan → hari ini; jam mengikuti jam scan. `generateJson` di `gemini.ts` mengembalikan teks jawaban sebagai `unknown`; pemeriksaannya di `lib/validate-receipt.ts`.
 
 **Chatbot langkah 1, niat** (kirim pertanyaan dan tanggal hari ini, **tanpa** data transaksi):
 ```json

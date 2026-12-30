@@ -1,30 +1,33 @@
-/** Bagian bawah layar kamera: petunjuk dan tombol sesuai tahap potret. */
+/** Bagian bawah layar kamera: petunjuk dan tombol sesuai tahap scan. */
 import { ActivityIndicator, View } from 'react-native'
 
 import { AppText } from '@/components/app-text'
 import { Button } from '@/components/button'
 import colors from '@/constants/colors'
 import { SCAN_TEXT } from '@/constants/texts'
+import { ScanError, type ScanErrorProps } from '@/features/scan/scan-error'
 import { ShutterButton } from '@/features/scan/shutter-button'
-import type { CaptureState } from '@/features/scan/use-photo-capture'
+import type { ScanState } from '@/features/scan/use-receipt-scan'
 
-/** Prop CameraFooter: tahap potret dan aksinya. */
-type CameraFooterProps = {
-  status: Exclude<CaptureState['status'], 'failed'>
+/** Prop CameraFooter: tahap scan dan aksinya. */
+type CameraFooterProps = Omit<ScanErrorProps, 'errorCode'> & {
+  scan: Exclude<ScanState, { status: 'failed' | 'filled' }>
   isCameraReady: boolean
   onCapture: () => void
   onCancel: () => void
 }
 
 /**
- * Menampilkan petunjuk dan tombol potret, atau "Batal" setelah memotret.
+ * Menampilkan petunjuk dan tombol potret, "Batal" selama diproses, atau penyebab gagal.
  *
- * @param props `status` tahap potret; `isCameraReady` tombol potret boleh ditekan;
- *   `onCapture` memotret; `onCancel` membuang foto.
+ * @param props `scan` tahap sekarang; `isCameraReady` tombol potret boleh ditekan;
+ *   `onCapture` memotret; `onCancel` membuang foto; sisanya diteruskan ke `ScanError`.
  * @returns isi bagian bawah layar.
  */
-export function CameraFooter({ status, isCameraReady, onCapture, onCancel }: CameraFooterProps) {
-  if (status === 'ready') {
+export function CameraFooter(props: CameraFooterProps) {
+  const { scan, isCameraReady, onCapture, onCancel } = props
+
+  if (scan.status === 'ready') {
     return (
       <View className="items-center gap-4 py-4">
         <AppText tone="onPrimary">{SCAN_TEXT.hint}</AppText>
@@ -32,10 +35,11 @@ export function CameraFooter({ status, isCameraReady, onCapture, onCancel }: Cam
       </View>
     )
   }
+  if (scan.status === 'unread') return <ScanError {...props} errorCode={scan.errorCode} />
 
   return (
     <View className="gap-4 px-4 py-4">
-      {status === 'processing' && (
+      {scan.status === 'reading' && (
         <View className="flex-row items-center justify-center gap-2">
           <ActivityIndicator color={colors.surface.DEFAULT} />
           <AppText tone="onPrimary" accessibilityLiveRegion="polite">

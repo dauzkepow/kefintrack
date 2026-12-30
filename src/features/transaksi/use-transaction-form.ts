@@ -9,11 +9,13 @@ import { getDatabase } from '@/db/client'
 import {
   createInitialValues,
   createValuesFrom,
+  createValuesFromReceipt,
   hasChanges,
   toTransactionInput,
   type FormValues,
 } from '@/features/transaksi/form-values'
 import { toErrorCode, type ErrorCode } from '@/lib/errors'
+import type { Receipt } from '@/lib/validate-receipt'
 import { validateTransaction } from '@/lib/validate-transaction'
 import {
   createTransaction,
@@ -25,16 +27,19 @@ import {
  * Mengelola form tambah atau ubah transaksi.
  *
  * @param transaction transaksi yang diubah; kosong berarti menambah.
+ * @param receipt hasil scan nota yang mengisi form tambah.
  * @returns `values` isian; `update` mengubah sebagian isian dan menghapus pesan error;
- *   `errorCode` kesalahan terakhir; `isDirty` ada isian yang belum disimpan; `isSaving`
+ *   `errorCode` kesalahan terakhir; `isDirty` ada isian yang belum disimpan, termasuk hasil
+ *   scan yang terbaca; `isEdited` isian sudah diubah sendiri; `isSaving`
  *   sedang menyimpan; `isSaved` sudah tersimpan; `save` menyimpan sekali dan mengembalikan
  *   kode isian yang ditolak (selain itu `undefined`). Efek samping
  *   `save`: menulis database, menggetarkan HP, dan menampilkan toast.
  */
-export function useTransactionForm(transaction?: TransactionWithCategory) {
-  const [initialValues] = useState(() =>
-    transaction ? createValuesFrom(transaction) : createInitialValues(Date.now()),
-  )
+export function useTransactionForm(transaction?: TransactionWithCategory, receipt?: Receipt) {
+  const [initialValues] = useState(() => {
+    if (transaction) return createValuesFrom(transaction)
+    return receipt ? createValuesFromReceipt(receipt) : createInitialValues(Date.now())
+  })
   const [values, setValues] = useState(initialValues)
   const [errorCode, setErrorCode] = useState<ErrorCode | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -52,7 +57,7 @@ export function useTransactionForm(transaction?: TransactionWithCategory) {
   /** Memvalidasi lalu menyimpan. Kunci dilepas hanya bila gagal. */
   const save = async () => {
     if (isSaveLocked.current) return
-    const input = toTransactionInput(values, transaction?.source)
+    const input = toTransactionInput(values, receipt ? 'scan' : transaction?.source)
     const invalidCode = validateTransaction(input, Date.now())
     if (invalidCode) {
       setErrorCode(invalidCode)
@@ -75,7 +80,10 @@ export function useTransactionForm(transaction?: TransactionWithCategory) {
     }
   }
 
-  const isDirty = hasChanges(values, initialValues)
+  const isEdited = hasChanges(values, initialValues)
+  // Hasil scan belum tersimpan, jadi keluar tanpa mengubah apa pun tetap ditanyakan dulu.
+  const hasScanResult = Boolean(receipt && (receipt.amount || receipt.store || receipt.note))
+  const isDirty = isEdited || hasScanResult
 
-  return { values, update, errorCode, isDirty, isSaving, isSaved, save }
+  return { values, update, errorCode, isDirty, isEdited, isSaving, isSaved, save }
 }

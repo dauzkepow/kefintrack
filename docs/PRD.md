@@ -126,7 +126,7 @@ Semua fitur masuk versi pertama dan dikerjakan bertahap sesuai urutan F-01 sampa
 - F-04.1 Jika internet ada, saat Bos memotret nota dari aplikasi, maka form terisi total, toko, tanggal, dan keterangan (contoh: "Belanja di Minimarket").
 - F-04.2 Jika form hasil scan tampil, saat Bos memeriksa, mengubah bila salah, lalu menekan "Simpan", maka transaksi pengeluaran tersimpan bersama fotonya. Sebelum "Simpan", tidak ada yang tercatat.
 - F-04.3 Jika transaksi punya foto, saat detailnya dibuka, maka foto bisa dilihat.
-- F-04.4 (gagal) Jika tidak ada internet, saat memilih scan, maka tampil pesan bahwa scan butuh internet dan tombol menuju catat manual.
+- F-04.4 (gagal) Jika tidak ada internet, saat scan (setelah memotret), maka tampil pesan bahwa scan butuh internet dan tombol menuju catat manual.
 - F-04.5 (gagal) Jika foto bukan nota atau total tidak terbaca, saat hasil kembali, maka total dikosongkan dan Bos bisa mengisi sendiri atau memotret ulang.
 - F-04.6 (gagal) Jika izin kamera ditolak, API key belum diisi atau salah, kuota Gemini habis, atau tidak ada jawaban dalam 30 detik, saat scan, maka tampil pesan yang menyebut penyebabnya dan tidak ada data yang tersimpan.
 - F-04.7 (ganda) Jika sudah ada pengeluaran dengan jumlah sama pada tanggal yang sama, saat menekan "Simpan", maka tampil peringatan dengan pilihan "Tetap simpan" atau "Batal".

@@ -17,26 +17,35 @@ export function leaveScreen(): void {
   else router.replace('/')
 }
 
+/** Kapan keyboard nominal dibuka sendiri. */
+export type AmountFocusTime = 'transition' | 'mount' | 'never'
+
 /**
  * Membuka keyboard nominal setelah perpindahan layar selesai. `autoFocus` tidak dipakai
  * karena sheet tombol + yang masih menutup bisa menggagalkan keyboard.
  *
- * @param isEnabled `false` saat mengubah, agar isian lama terlihat tanpa tertutup keyboard.
+ * @param when `transition` setelah layar selesai berpindah; `mount` bila form muncul tanpa
+ *   perpindahan layar (hasil scan); `never` agar isian terlihat tanpa tertutup keyboard.
  * @returns rujukan untuk isian nominal. Efek samping: memfokuskan isian satu kali.
  */
-export function useAmountFocus(isEnabled = true) {
+export function useAmountFocus(when: AmountFocusTime = 'transition') {
   const navigation = useNavigation<StackNavigation>()
   const amountRef = useRef<TextInput>(null)
 
   useEffect(() => {
-    if (!isEnabled) return
+    if (when === 'never') return
+    if (when === 'mount') {
+      // Ditunda satu bingkai: fokus saat isian belum menempel tidak membuka keyboard.
+      const frame = requestAnimationFrame(() => amountRef.current?.focus())
+      return () => cancelAnimationFrame(frame)
+    }
     const unsubscribe = navigation.addListener('transitionEnd', ({ data }) => {
       if (data.closing) return
       amountRef.current?.focus()
       unsubscribe()
     })
     return unsubscribe
-  }, [navigation, isEnabled])
+  }, [navigation, when])
 
   return amountRef
 }

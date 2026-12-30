@@ -1,5 +1,5 @@
 /** Test pengecilan foto nota dan pembersihan foto sementara (file system tiruan). */
-import { clearTempPhotos, discardTempPhoto, preparePhoto } from '@/services/photos'
+import { clearTempPhotos, discardTempPhoto, preparePhoto, readPhotoBase64 } from '@/services/photos'
 
 const mockFiles = new Set<string>()
 const mockResize = jest.fn()
@@ -16,6 +16,10 @@ jest.mock('expo-file-system', () => {
     }
     get exists() {
       return [...mockFiles].some((file) => file === this.uri || file.startsWith(`${this.uri}/`))
+    }
+    async base64() {
+      if (!this.exists) throw new Error('tidak ada')
+      return 'ZGF0YQ=='
     }
     delete() {
       if (this.uri.includes('terkunci')) throw new Error('gagal')
@@ -94,6 +98,21 @@ it('melepas objek gambar native, juga saat penyimpanan gagal', async () => {
   await expect(preparePhoto(ORIGINAL)).rejects.toMatchObject({ code: 'UNKNOWN' })
 
   expect(mockRelease).toHaveBeenCalledTimes(3)
+})
+
+it('tetap menghapus foto asli saat pelepasan objek native melempar', async () => {
+  mockRelease.mockImplementationOnce(() => {
+    throw new Error('sudah dilepas')
+  })
+
+  await expect(preparePhoto(ORIGINAL)).rejects.toThrow()
+
+  expect(mockFiles.has(ORIGINAL)).toBe(false)
+})
+
+it('membaca isi foto sebagai base64, dan melempar UNKNOWN bila tidak ada', async () => {
+  await expect(readPhotoBase64(ORIGINAL)).resolves.toBe('ZGF0YQ==')
+  await expect(readPhotoBase64('cache/hilang.jpg')).rejects.toMatchObject({ code: 'UNKNOWN' })
 })
 
 it('menyapu sisa foto di folder kamera dan pengecil, bukan file lain', () => {

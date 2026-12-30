@@ -32,6 +32,15 @@ export function openTransactionForm(): void {
 }
 
 /**
+ * Mengganti layar sekarang dengan form tambah, agar kembali tidak balik ke layar yang gagal.
+ *
+ * @returns tanpa nilai. Efek samping: navigasi.
+ */
+export function replaceWithTransactionForm(): void {
+  router.replace('/transaksi-form')
+}
+
+/**
  * Membuka form ubah; ketuk ganda tidak menumpuk dua form.
  *
  * @param id transaksi.

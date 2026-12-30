@@ -2,6 +2,7 @@
 import { hasVisibleText } from '@/lib/category-name'
 import { toAmountValue } from '@/lib/money'
 import type { Source, TransactionInput, TransactionType } from '@/lib/transaction-types'
+import type { Receipt } from '@/lib/validate-receipt'
 import type { TransactionWithCategory } from '@/services/transactions'
 
 /** Isi form apa adanya. Nominal dan biaya berupa deretan angka agar bisa kosong. */
@@ -33,6 +34,21 @@ export function createInitialValues(now: number): FormValues {
     occurredAt: now,
     isFeeOpen: false,
     feeDigits: '',
+  }
+}
+
+/**
+ * Menyusun isi form dari hasil scan nota: pengeluaran berkategori "Lainnya".
+ *
+ * @param receipt isi nota yang sudah diperiksa.
+ * @returns isi form; nominal kosong bila total tidak terbaca.
+ */
+export function createValuesFromReceipt({ amount, store, note, occurredAt }: Receipt): FormValues {
+  return {
+    ...createInitialValues(occurredAt),
+    amountDigits: amount === null ? '' : String(amount),
+    store,
+    note,
   }
 }
 

@@ -9,15 +9,18 @@ import { SCAN_TEXT } from '@/constants/texts'
 import { CameraFooter } from '@/features/scan/camera-footer'
 import { CloseButton } from '@/features/scan/close-button'
 import { LiveCamera } from '@/features/scan/live-camera'
-import type { CaptureState } from '@/features/scan/use-photo-capture'
+import type { ScanState } from '@/features/scan/use-receipt-scan'
 
-/** Prop CameraStage: kamera, tahap potret, dan aksinya. */
+/** Prop CameraStage: kamera, tahap scan, dan aksinya. */
 type CameraStageProps = {
   cameraRef: RefObject<CameraView | null>
-  capture: Exclude<CaptureState, { status: 'failed' }>
+  scan: Exclude<ScanState, { status: 'failed' | 'filled' }>
   isCovered: boolean
   onCapture: () => void
   onCancel: () => void
+  onRetry: () => void
+  onManual: () => void
+  onOpenSettings: () => void
   onClose: () => void
   onCameraError: () => void
 }
@@ -25,26 +28,28 @@ type CameraStageProps = {
 /** Prop Viewfinder: bagian `CameraStage` yang menentukan isi bingkai. */
 type ViewfinderProps = Pick<
   CameraStageProps,
-  'cameraRef' | 'capture' | 'isCovered' | 'onCameraError'
+  'cameraRef' | 'scan' | 'isCovered' | 'onCameraError'
 > & {
   onReadyChange: (isReady: boolean) => void
 }
 
 /**
- * Menampilkan foto diam, atau kamera dengan bingkai tipis.
+ * Menampilkan foto diam, atau kamera dengan bingkai tipis. Begitu foto didapat kamera dilepas.
  *
- * @param props `cameraRef`, `capture`, `isCovered` (kamera dilepas saat terkunci atau di
+ * @param props `cameraRef`, `scan`, `isCovered` (kamera dilepas saat terkunci atau di
  *   belakang, agar tidak menyala di balik kunci), `onCameraError`, `onReadyChange`.
  * @returns isi bingkai. Efek samping: kamera menyala selama `LiveCamera` terpasang.
  */
 function Viewfinder(props: ViewfinderProps) {
-  const { capture, isCovered } = props
+  const { scan, isCovered } = props
 
-  if (capture.status === 'preview') {
+  if (scan.status === 'reading' || scan.status === 'unread') {
+    // Selama foto masih dikecilkan, bingkai dibiarkan gelap.
+    if (!scan.uri) return null
     return (
       <Image
         accessibilityLabel={SCAN_TEXT.photo}
-        source={{ uri: capture.uri }}
+        source={{ uri: scan.uri }}
         resizeMode="contain"
         style={StyleSheet.absoluteFill}
       />
@@ -81,12 +86,7 @@ export function CameraStage(props: CameraStageProps) {
         <Viewfinder {...props} onReadyChange={setIsCameraReady} />
         <CloseButton onPress={props.onClose} />
       </View>
-      <CameraFooter
-        status={props.capture.status}
-        isCameraReady={isCameraReady}
-        onCapture={props.onCapture}
-        onCancel={props.onCancel}
-      />
+      <CameraFooter {...props} isCameraReady={isCameraReady} />
     </View>
   )
 }

@@ -18,6 +18,17 @@ export const ADD_TEXT = {
   scan: 'Scan nota',
 } as const
 
+/** Pesan gagal Gemini yang sama untuk setiap aksi (DESIGN bagian 7); `OFFLINE` berbeda per aksi. */
+export const GEMINI_ERROR_TEXT = {
+  KEY_MISSING: 'API key belum diisi',
+  KEY_INVALID: 'API key salah atau ditolak Gemini',
+  QUOTA_EXCEEDED: 'Kuota Gemini habis. Coba lagi nanti.',
+  TIMEOUT: 'Gemini tidak menjawab dalam 30 detik',
+} satisfies Partial<Record<ErrorCode, string>>
+
+/** Tombol menuju isian API key setelah key ditolak. */
+export const CHECK_KEY_TEXT = 'Periksa API key'
+
 /** Teks layar kamera scan nota (DESIGN L-10, bagian 6 dan 7). */
 export const SCAN_TEXT = {
   title: ADD_TEXT.scan,
@@ -33,6 +44,17 @@ export const SCAN_TEXT = {
   close: ADD_TEXT.close,
   capture: 'Potret',
   photo: 'Foto nota',
+  // Hasil scan (DESIGN L-07 dan bagian 7).
+  check: 'Periksa dulu sebelum disimpan',
+  unreadTotal: 'Total tidak terbaca. Isi sendiri atau foto ulang.',
+  retake: 'Foto ulang',
+  manual: 'Catat manual',
+  fillKey: 'Isi di Pengaturan',
+  checkKey: CHECK_KEY_TEXT,
+  errors: {
+    ...GEMINI_ERROR_TEXT,
+    OFFLINE: 'Scan nota butuh internet',
+  } as Partial<Record<ErrorCode, string>>,
 } as const
 
 /** Sapaan kepala Beranda; hanya di sini teks menyapa dan beremoji (DESIGN D-1 dan L-04). */
@@ -67,14 +89,11 @@ export const API_KEY_TEST_TEXT = {
   testing: 'Mengetes...',
   success: 'API key berhasil dan bisa digunakan',
   retry: 'Coba lagi',
-  checkKey: 'Periksa API key',
+  checkKey: CHECK_KEY_TEXT,
   unknown: 'Gagal. Coba lagi.',
   errors: {
+    ...GEMINI_ERROR_TEXT,
     OFFLINE: 'Tes butuh internet',
-    KEY_MISSING: 'API key belum diisi',
-    KEY_INVALID: 'API key salah atau ditolak Gemini',
-    QUOTA_EXCEEDED: 'Kuota Gemini habis. Coba lagi nanti.',
-    TIMEOUT: 'Gemini tidak menjawab dalam 30 detik',
   } as Partial<Record<ErrorCode, string>>,
 } as const
 
@@ -181,8 +200,8 @@ export const FIELD_ERROR_TEXT: Partial<Record<ErrorCode, string>> = {
   CATEGORY_NAME_REQUIRED: 'Nama kategori wajib diisi',
   CATEGORY_NAME_TAKEN: 'Nama ini sudah dipakai',
   NICKNAME_REQUIRED: 'Nama panggilan wajib diisi',
-  KEY_MISSING: 'API key belum diisi',
-  KEY_INVALID: 'API key salah atau ditolak Gemini',
+  KEY_MISSING: GEMINI_ERROR_TEXT.KEY_MISSING,
+  KEY_INVALID: GEMINI_ERROR_TEXT.KEY_INVALID,
 }
 
 /** Kata dan singkatan untuk menulis tanggal (DESIGN bagian 2.5). */

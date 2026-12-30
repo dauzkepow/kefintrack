@@ -303,6 +303,9 @@ Aturan untuk semua task:
 - [ ] 74. [mobile] Temuan tinjauan task 24 yang ditunda (ringan)
   Rincian: ketuk ganda "Tutup"; pecah use-camera-access.ts dan use-photo-capture.ts (di atas 30 baris); satukan teks "Coba lagi" ganda. Cek di HP: `onCameraReady` benar-benar terpanggil.
 
+- [ ] 75. [refaktor] Temuan tinjauan task 25 yang ditunda (ringan)
+  Rincian: T25-3 scan dibatalkan tanpa pesan saat pindah aplikasi (perilaku dibiarkan, pesan bisa ditambah bila Bos mau); fitur scan dan transaksi saling impor (teruskan kepala form sebagai prop `header`); pecah use-receipt-scan.ts, use-scan-session.ts, dan `postToGemini`.
+
 - [x] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
   - File: pengaturan, `src/services/settings.ts`
   - Langkah: isian tersembunyi + tombol lihat, simpan di SecureStore
@@ -321,7 +324,7 @@ Aturan untuk semua task:
   - Selesai bila: ditolak menampilkan tombol "Buka pengaturan HP"
   - Belajar: izin Android | cabut izin kamera lalu coba lagi
 
-- [ ] 25. [mobile] Nota menjadi isi form (F-04.1, F-04.2, F-04.4, F-04.5, F-04.6) — cek: scan 1 nota asli
+- [x] 25. [mobile] Nota menjadi isi form (F-04.1, F-04.2, F-04.4, F-04.5, F-04.6) — cek: scan 1 nota asli
   - File: `src/services/scan.ts`, `src/features/scan/`
   - Langkah: prompt dan skema JSON; validasi; isi form; "Catat manual" / "Foto ulang"
   - Selesai bila: tidak ada yang tersimpan sebelum "Simpan"; bukan nota → total kosong

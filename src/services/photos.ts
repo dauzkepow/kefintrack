@@ -34,6 +34,21 @@ export function discardTempPhoto(uri: string): void {
 }
 
 /**
+ * Membaca isi foto sementara untuk dikirim ke Gemini.
+ *
+ * @param uri alamat foto sementara.
+ * @returns isi file dalam base64. Tanpa efek samping.
+ * @throws `AppError('UNKNOWN')` bila file tidak bisa dibaca.
+ */
+export async function readPhotoBase64(uri: string): Promise<string> {
+  try {
+    return await new File(uri).base64()
+  } catch {
+    throw new AppError('UNKNOWN')
+  }
+}
+
+/**
  * Menghapus semua sisa foto sementara, misalnya bila aplikasi ditutup paksa saat memotret.
  * Hanya boleh dipanggil saat tidak ada scan yang berjalan.
  *
@@ -80,7 +95,8 @@ export async function preparePhoto(uri: string): Promise<string> {
   } catch {
     throw new AppError('UNKNOWN')
   } finally {
-    for (const nativeObject of nativeObjects) nativeObject.release()
+    // Lebih dulu dihapus: `release` yang melempar tidak boleh menyisakan foto asli.
     discardTempPhoto(uri)
+    for (const nativeObject of nativeObjects) nativeObject.release()
   }
 }

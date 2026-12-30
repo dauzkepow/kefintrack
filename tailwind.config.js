@@ -30,9 +30,9 @@ module.exports = {
     extend: {
       minHeight: { button: '52px', 'button-large': '72px' },
       // Tombol angka PIN 72x64 (DESIGN L-01).
-      width: { 'pin-key': '72px', shutter: '72px' },
-      // Tombol potret bulat (DESIGN L-10).
-      height: { shutter: '72px' },
+      width: { 'pin-key': '72px', shutter: '72px', thumbnail: '72px' },
+      // Tombol potret bulat (DESIGN L-10); foto kecil di form hasil scan (L-07).
+      height: { shutter: '72px', thumbnail: '72px' },
     },
   },
 }

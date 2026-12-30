@@ -711,3 +711,44 @@ Wajib dicek di HP: **bangun ulang aplikasi Dev lebih dulu** (tiga modul native b
 | T24-5 | **Selesai.** Selama izin dibaca ada tombol tutup; gagal baca atau minta menampilkan "Coba lagi" (test). `getPermission` dan `requestPermission` dari `expo-modules-core` stabil antar render (dari kode), jadi efeknya tidak berputar |
 
 Regresi: tidak ditemukan.
+
+## QA task 25, scan nota menjadi isi form (30 Des 2026)
+
+`bash scripts/cek.sh`: 73 suite, 927 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Tidak ada panggilan API sungguhan. **Belum diuji di HP atau dengan Gemini asli.**
+
+| Kriteria | Hasil |
+|---|---|
+| F-04.1 form terisi total, toko, tanggal, keterangan | Lulus di jest (jawaban tiruan). Ketepatan membaca nota asli belum diuji |
+| F-04.2 periksa, "Simpan", tidak ada yang tercatat sebelumnya | Lulus di jest untuk pengeluaran dan tanpa simpan otomatis. "Bersama fotonya" menunggu task 26 (`photoFile: null`) |
+| F-04.4 tanpa internet: pesan dan tombol catat manual | Pesan dan tombol lulus di jest; waktunya berbeda dari PRD (T25-2) |
+| F-04.5 bukan nota / total tidak terbaca | Lulus di jest |
+| F-04.6 key kosong/salah, kuota, 30 detik; tidak ada data tersimpan | Lulus di jest; izin kamera sudah di task 24 |
+| Keputusan Bos (PROJECT.md): error server lain menampilkan "Gagal. Coba lagi." | **Gagal** (T25-1) |
+| DESIGN L-07/L-10/bagian 7 | Cocok menurut kode |
+
+Tanpa temuan (test atau baca kode): total negatif, desimal, teks "Rp52.000", terlalu besar; tanggal tidak sah, sebelum 2000, masa depan; teks panjang dan emoji terpotong; `candidates` kosong atau diblokir; properti tambahan (termasuk kategori) diabaikan, kategori jadi "Lainnya"; batal, terkunci, dan keluar saat menunggu memutus permintaan dan membuang foto; jawaban lama tidak menimpa percobaan baru; ketuk ganda "Potret", "Coba lagi", "Simpan" (dari kode); foto asli dan sementara dibuang di semua jalur, sisanya disapu saat aplikasi dibuka; key hanya di header, log hanya kode error.
+
+### Temuan
+
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T25-1 | sedang (test yang ada membuktikan perilakunya) | **sekarang** | Gemini menjawab 500, 503, atau 404 saat scan | "Gagal. Coba lagi." (keputusan Bos 30 Des) | Form kosong "Total tidak terbaca. Isi sendiri atau foto ulang.", tanpa "Coba lagi" (`src/services/scan.ts`, blok `catch`). API.md baris "lainnya" juga masih menyebut total dikosongkan. Catatan: 2xx bukan JSON tidak melempar, jadi membuang `catch` itu cukup untuk memisahkan keduanya; test terkait perlu disesuaikan |
+| T25-2 | ringan | perlu keputusan Bos | Mode pesawat, "Scan nota" | PRD F-04.4: pesan saat memilih scan | Baru muncul setelah memotret |
+| T25-3 | ringan (dari kode, test) | perlu keputusan Bos | Saat "Membaca nota...", pindah aplikasi sebentar lalu kembali | Ada penjelasan atau hasil tetap ada | Scan dibatalkan diam-diam, kembali ke kamera, harus memotret ulang (kuota bisa terpakai dua kali) |
+
+Wajib dicek di HP: nota asli (total, tanggal dd/mm), skema diterima Gemini (400 karena skema akan tampak sebagai error umum), keyboard nominal saat total kosong, "Isi di Pengaturan", tombol Kembali Android pada form hasil scan.
+
+### Verifikasi ulang task 25 (30 Des 2026)
+
+`bash scripts/cek.sh`: 73 suite, 935 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Belum diuji di HP atau dengan Gemini asli.
+
+| No | Status |
+|---|---|
+| T25-1 | **Selesai.** Blok `catch` di `scan.ts` dibuang; 400 non-key, 404, 500, 503 menjadi `UNKNOWN` ("Gagal. Coba lagi." dan "Coba lagi"), 2xx rusak tetap membuka form kosong (test). API.md sudah disesuaikan |
+| T25-2, T25-3 | Masih terbuka (ringan, perlu keputusan Bos) |
+
+Regresi pemecahan `use-scan-session.ts`: tidak ditemukan. Urutan efek, kunci ketukan ganda, nomor percobaan, pembatalan permintaan, dan pembuangan foto sama dengan sebelumnya (baca kode, test lulus).
+
+Tambahan: **T25-2 ditutup.** Bos memutuskan pesan "butuh internet" muncul setelah memotret; PRD F-04.4 sudah disesuaikan (PROJECT.md 30 Des), jadi F-04.4 **lulus** di jest. Yang masih terbuka hanya T25-3.
