@@ -76,6 +76,13 @@ describe('createConfig', () => {
     },
   )
 
+  it.each(['production', 'development'])('tidak meminta mikrofon pada %s', (variant) => {
+    expect(createConfig(variant).plugins).toContainEqual([
+      'expo-camera',
+      expect.objectContaining({ microphonePermission: false, recordAudioAndroid: false }),
+    ])
+  })
+
   it.each(['production', 'development'])('mengunci mode terang pada varian %s', (variant) => {
     expect(createConfig(variant).userInterfaceStyle).toBe('light')
   })

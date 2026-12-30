@@ -300,6 +300,9 @@ Aturan untuk semua task:
 - [ ] 73. [mobile] Temuan tinjauan task 23 yang ditunda (ringan)
   Rincian: T23-3 toast tak terlihat bila terkunci sebelum jawaban datang; T23-4 pesan gagal simpan tidak menyebut key sah; T23-5 404/5xx hanya "Gagal. Coba lagi."; T23-6 awalan key terbuang pada key sangat panjang. Saran Miku: satukan teks KEY_MISSING/KEY_INVALID, validasi badan error sebagai `unknown` di gemini.ts, komentar panjang di use-api-key-test.ts.
 
+- [ ] 74. [mobile] Temuan tinjauan task 24 yang ditunda (ringan)
+  Rincian: ketuk ganda "Tutup"; pecah use-camera-access.ts dan use-photo-capture.ts (di atas 30 baris); satukan teks "Coba lagi" ganda. Cek di HP: `onCameraReady` benar-benar terpanggil.
+
 - [x] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
   - File: pengaturan, `src/services/settings.ts`
   - Langkah: isian tersembunyi + tombol lihat, simpan di SecureStore
@@ -312,7 +315,7 @@ Aturan untuk semua task:
   - Selesai bila: tiap penyebab punya pesan sendiri (test dengan `fetch` tiruan)
   - Belajar: status HTTP | tambah test untuk 429
 
-- [ ] 24. [mobile] Kamera dan pengecilan foto (F-04.1, F-04.6) — cek: potret, pratinjau tampil; tolak izin
+- [x] 24. [mobile] Kamera dan pengecilan foto (F-04.1, F-04.6) — cek: potret, pratinjau tampil; tolak izin
   - File: `src/app/kamera.tsx`, `src/services/photos.ts`
   - Langkah: L-10; izin saat dibutuhkan; 1280 px JPEG 70%
   - Selesai bila: ditolak menampilkan tombol "Buka pengaturan HP"

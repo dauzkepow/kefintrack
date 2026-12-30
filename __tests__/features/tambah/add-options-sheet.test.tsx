@@ -39,3 +39,17 @@ it('menutup sheet lalu membuka form lewat "Ketik"', async () => {
   expect(onClose).toHaveBeenCalledTimes(1)
   expect(router.navigate).toHaveBeenCalledWith('/transaksi-form')
 })
+
+it('menutup sheet lalu membuka kamera lewat "Scan nota"', async () => {
+  const onClose = jest.fn()
+  await render(
+    <SafeAreaProvider initialMetrics={METRICS}>
+      <AddOptionsSheet isVisible onClose={onClose} />
+    </SafeAreaProvider>,
+  )
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Scan nota' }))
+
+  expect(onClose).toHaveBeenCalledTimes(1)
+  expect(router.navigate).toHaveBeenCalledWith('/kamera')
+})

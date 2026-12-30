@@ -20,6 +20,14 @@ const FONT_FILES = ['500Medium', '600SemiBold', '700Bold', '800ExtraBold'].map(
   (weight) => `./assets/fonts/PlusJakartaSans_${weight}.ttf`,
 )
 
+// Aplikasi hanya memotret; `expo-camera` ikut meminta mikrofon bila tidak dimatikan.
+const CAMERA_PLUGIN_OPTIONS = {
+  cameraPermission: 'Kefintrack memakai kamera untuk memotret nota.',
+  microphonePermission: false,
+  recordAudioAndroid: false,
+  barcodeScannerEnabled: false,
+}
+
 /**
  * Menyusun konfigurasi Expo untuk satu varian.
  *
@@ -59,6 +67,7 @@ export function createConfig(variant: string | undefined): ExpoConfig {
       // Isi layar tidak boleh terlihat di daftar aplikasi terakhir (F-03.2).
       './plugins/with-hidden-recents-preview',
       ['expo-font', { fonts: FONT_FILES }],
+      ['expo-camera', CAMERA_PLUGIN_OPTIONS],
       // Tanpa opsi ini plugin mengisi `dataExtractionRules` sendiri dan bertabrakan dengan S-03.
       ['expo-secure-store', { configureAndroidBackup: false }],
       // Skema bawaan `exp+kefintrack` sama di kedua varian, jadi hanya varian uji yang memakainya.

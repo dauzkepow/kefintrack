@@ -97,7 +97,13 @@ Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu 
 `prompt` = `{ title, cancelLabel }`. Biometrik hanya kelas kuat (`biometricsSecurityLevel: 'strong'`). `authorizePinRecovery` menerima biometrik atau kunci layar HP (di API 28-29 kelas `weak`, karena `strong` bersama kunci layar tidak didukung AndroidX), dan langsung `success` hanya bila HP tanpa kunci layar.
 
 ### photos
-`preparePhoto(uri) → tempUri` (1280 px, JPEG 70%), `keepPhoto(tempUri) → photoFile`, `deletePhoto(photoFile)`.
+| Fungsi | Hasil | Error |
+|---|---|---|
+| `preparePhoto(uri)` sisi terpanjang maksimal 1280 px, JPEG 70%; foto asli selalu dihapus | `tempUri` | `UNKNOWN` |
+| `discardTempPhoto(uri)` | - | gagal hapus tidak dilempar |
+| `clearTempPhotos()` (saat aplikasi dimulai) | - | sama |
+| `keepPhoto(tempUri)` (task 26) | `photoFile` | |
+| `deletePhoto(photoFile)` (task 26) | - | |
 
 ### queue (fase 5)
 `importInbox() → jumlahBaru`, `listQueue()`, `updateQueueItem(id, fields)`, `approveQueueItem(id, input) → transactionId` (buat transaksi dan hapus item dalam satu transaksi database), `rejectQueueItem(id)`.

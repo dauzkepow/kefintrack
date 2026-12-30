@@ -18,6 +18,23 @@ export const ADD_TEXT = {
   scan: 'Scan nota',
 } as const
 
+/** Teks layar kamera scan nota (DESIGN L-10, bagian 6 dan 7). */
+export const SCAN_TEXT = {
+  title: ADD_TEXT.scan,
+  hint: 'Pastikan total terlihat jelas',
+  reading: 'Membaca nota...',
+  cancel: 'Batal',
+  permissionDenied: 'Izin kamera belum diberikan',
+  openSettings: 'Buka pengaturan HP',
+  failed: 'Gagal. Coba lagi.',
+  retry: 'Coba lagi',
+  back: 'Kembali',
+  // Label pembaca layar untuk tombol tanpa teks dan foto (DESIGN bagian 9).
+  close: ADD_TEXT.close,
+  capture: 'Potret',
+  photo: 'Foto nota',
+} as const
+
 /** Sapaan kepala Beranda; hanya di sini teks menyapa dan beremoji (DESIGN D-1 dan L-04). */
 export const GREETING_TEXT = {
   morning: 'Selamat pagi',

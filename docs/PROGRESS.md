@@ -1,9 +1,17 @@
 # Progres
 
 ## Status saat ini
-Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22 dan 23 selesai, belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22-24 selesai, belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Task 24 — Kamera dan pengecilan foto (Mbot)
+- Dikerjakan: "Scan nota" membuka layar kamera (L-10); izin diminta saat layar dibuka; ditolak menampilkan "Buka pengaturan HP"; foto 1280 px JPEG 70% tampil diam dengan "Batal"; kamera mati selama terkunci atau di belakang; foto sementara dihapus saat batal, tutup, gagal, dan saat aplikasi dimulai.
+- File diubah: src/app/, src/features/scan/, src/features/tambah/, src/services/photos.ts, src/constants/texts.ts, src/lib/system-path.ts, app.config.ts, tailwind.config.js, tools/apk-checks.js, package.json, package-lock.json, __tests__/, docs/API.md, docs/PROJECT.md, docs/PROGRESS.md
+- Keputusan: mikrofon dan barcode scanner dimatikan di plugin; APK harian yang meminta `RECORD_AUDIO` ditolak pemeriksa. "Batal" setelah memotret kembali ke kamera (DESIGN tidak menyebut; mohon dicek Bos).
+- Hasil uji: `bash scripts/cek.sh` hijau; manifest gabungan varian dev hanya bertambah `CAMERA`. Belum dicoba di HP.
+- Tinjauan (Miku, Owik): 2 temuan Wajib dan T24-1, T24-2, T24-4, T24-5 diperbaiki (tombol "Potret" menunggu kamera siap). T24-3 di task 25.
+- Belum selesai: pembacaan nota oleh Gemini (task 25); "Membaca nota..." sementara hanya tampil selama foto diolah.
+
 ### [2026-12-30] Task 23 — Klien Gemini dan "Tes API key" (Mbot)
 - Dikerjakan: `testApiKey` dengan batas 30 detik dan peta error; tombol "Tes API key" ("Mengetes...", pesan per penyebab, "Coba lagi" / "Periksa API key"); T22-3: kutip dan `=` ditolak, tempelan ke key tersembunyi mengganti key lama.
 - File diubah: src/services/gemini.ts, src/lib/, src/features/pengaturan/, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md

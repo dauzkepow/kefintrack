@@ -669,3 +669,45 @@ Wajib dicek di HP: key asli benar dan salah, mode pesawat, tempel dari AI Studio
 | T23-6 (baru, ringan, dari kode) | Boleh ditunda. Isian berisi key terpotong 20 karakter atau lebih, pilih semua, tempel key utuh yang diawali teks sama dan minimal 20 karakter lebih panjang: awalannya ikut terbuang. Hanya mungkin untuk key panjang; "Tes API key" akan menolaknya |
 
 Regresi: tidak ditemukan. Nama model pindah ke `src/constants/gemini.ts` (URL tetap). Catatan keputusan simpan otomatis sudah tercatat di PROJECT.md (Bos).
+
+## QA task 24, kamera dan pengecilan foto (30 Des 2026)
+
+`bash scripts/cek.sh`: 70 suite, 832 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". **Belum diuji di HP**; kamera, file system, dan pengecil foto semuanya tiruan. APK tidak dibangun.
+
+| Kriteria | Hasil |
+|---|---|
+| F-04.1 bagian memotret dari aplikasi | Lulus di jest. Ukuran dan kualitas asli hasil foto belum diuji. Pengisian form task 25 |
+| F-04.6 izin kamera ditolak: penyebab tampil, tidak ada data tersimpan | Lulus di jest. Bagian key, kuota, 30 detik saat scan: task 25 |
+| Task 24: ditolak menampilkan "Buka pengaturan HP" | Lulus di jest |
+| DESIGN L-10: bingkai, petunjuk, tutup, tombol potret 72, "Membaca nota...", "Batal" | Cocok menurut kode, kecuali T24-3 |
+| API.md photos: 1280 px, JPEG 70%, asli dihapus | Lulus di jest (tiruan) |
+
+Diperiksa menurut kode atau test, tanpa temuan: izin tidak bisa diminta lagi; izin diberikan dari pengaturan; kamera dan dialog izin tidak muncul selama terkunci (test); batal dan tutup saat diproses membuang hasil (test batal); ketuk ganda potret (`isBusy`); gagal simpan menampilkan "Coba lagi" dan foto asli dihapus. Penyapuan hanya jalan saat aplikasi dimulai, menghapus `cache/Camera` dan `cache/ImageManipulator` (nama folder cocok dengan sumber native), jadi tidak ada file yang sedang dipakai. Task 26 wajib menyimpan foto permanen di luar kedua folder itu. Deeplink `/kamera` berada di dalam `LockGate`, tidak melewati PIN (belum ada test khusus). Manifest pustaka `expo-camera` hanya `CAMERA`, mikrofon tidak ditambahkan menurut plugin; manifest gabungan tidak saya periksa. `expo-file-system` mendeklarasikan izin penyimpanan lama, diblokir hanya di production.
+
+### Temuan
+
+Tidak ada temuan kritis. Semua dari membaca kode, belum direproduksi.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T24-1 | sedang | **sekarang** | Ketuk "Potret" segera saat kamera baru tampil (juga setelah buka kunci atau "Coba lagi") | Menunggu kamera siap | Tidak memakai `onCameraReady` (diwajibkan dokumentasi `expo-camera`). Di Android `imageCaptureUseCase?.takePicture` yang masih kosong tidak pernah menjawab: "Membaca nota..." terus sampai "Batal"; atau gagal |
+| T24-2 | ringan | **sekarang** (murah) | Tutup aplikasi, buka `kefintrack://kamera`, masukkan PIN, tekan "Tutup" atau "Kembali" | Ke Beranda | `router.back()` tanpa `canGoBack()` (`camera-screen.tsx`), tombol diam. Pola `ganti-pin.tsx` sudah menanganinya. Ketuk ganda "Tutup" juga bisa memundurkan dua langkah |
+| T24-3 | ringan | task 25 (wajib di sana) | Ketuk "Potret", lihat selama "Membaca nota..." | Foto diam (DESIGN L-10) | Kamera tetap hidup selama `processing`; foto baru diam setelah selesai, tanpa "Membaca nota..." |
+| T24-4 | ringan | boleh ditunda | Potret dan "Batal" berulang kali di HP | Memori stabil | Objek `context` dan `image` dari `ImageManipulator` tidak di-`release()`; bitmap besar menunggu GC |
+| T24-5 | ringan | boleh ditunda | Pembacaan izin kamera gagal | Ada pesan dan jalan keluar | Layar gelap kosong tanpa tombol; hanya tombol Kembali Android |
+
+Wajib dicek di HP: **bangun ulang aplikasi Dev lebih dulu** (tiga modul native baru, APK lama diperkirakan gagal saat dibuka); izin ditolak dua kali lalu diberikan dari pengaturan; pindah aplikasi saat dialog izin dan saat "Membaca nota..." (lebih dari 1 menit juga); orientasi dan sisi terpanjang foto; isi cache setelah batal dan setelah tutup paksa.
+
+### Verifikasi ulang task 24 (30 Des 2026)
+
+`bash scripts/cek.sh`: 70 suite, 842 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Belum diuji di HP.
+
+| No | Status |
+|---|---|
+| T24-1 | **Selesai di jest.** "Potret" nonaktif sampai `onCameraReady`, dan dicabut lagi setiap kamera dilepas (kunci, foto diam, gagal). `onCameraReady` tiruan, jadi pastikan di HP tombolnya memang menjadi aktif |
+| T24-2 | **Selesai** untuk tautan langsung (`canGoBack`, selain itu ke Beranda). Ketuk ganda "Tutup" tidak diubah (ringan, boleh ditunda) |
+| T24-3 | Masih terbuka, task 25 |
+| T24-4 | **Selesai.** `context` dan kedua hasil render di-`release()`, juga saat gagal (test) |
+| T24-5 | **Selesai.** Selama izin dibaca ada tombol tutup; gagal baca atau minta menampilkan "Coba lagi" (test). `getPermission` dan `requestPermission` dari `expo-modules-core` stabil antar render (dari kode), jadi efeknya tidak berputar |
+
+Regresi: tidak ditemukan.
