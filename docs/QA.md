@@ -578,3 +578,49 @@ Belum diukur: waktu tampil layar Transaksi setelah dibuka ulang, dan hapus kateg
 | P3-7 | Tautan `kefintrack:///` melepas form terisi tanpa dialog |
 
 Wajib dicek di HP: urutan kunci terhadap sheet/dialog, tombol Kembali, dialog biometrik saat aplikasi ditinggal, pratinjau recents, hapus data.
+
+## QA task 22, API key Gemini di Pengaturan (30 Des 2026)
+
+`bash scripts/cek.sh`: 66 suite, 744 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". **Belum diuji di HP.**
+
+| Kriteria | Hasil |
+|---|---|
+| Task 22: simpan, buka lagi, masih ada dan tersembunyi | Lulus di jest (pasang ulang komponen, SecureStore tiruan). Tutup aplikasi sungguhan belum diuji |
+| Task 22: key tidak muncul di log atau repo | Lulus (jest gagal tulis, baca kode, pemindai rahasia) |
+| PRD: key terenkripsi, tidak ikut backup | Dari kode: SecureStore, `allowBackup=false`. Tidak diuji di HP |
+| Hapus data ikut menghapus key | Lulus di jest |
+| F-04.9 pesan error "Tes API key" | **Belum bisa diuji**, tombol "Tes" ada di task 23. Task 22 hanya menolak key kosong saat "Simpan" (lulus di jest) |
+| DESIGN L-14 | Isian, tombol lihat, "Simpan" cocok menurut kode; "Tes API key" task 23 |
+
+Uji tambahan: hanya regex pembersih yang dijalankan di memori (`node -e`). Probe komponen (ketuk berulang, key sangat panjang, ketik saat menyimpan) tidak dijalankan karena izin perintahnya ditolak; hasil di bawah yang bertanda "dari kode" belum dibuktikan.
+
+### Temuan
+
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T22-1 | sedang (dijalankan: regex) | **sekarang** | Simpan key yang memuat U+200E, U+00AD, U+202C, U+2066, U+0000, tanda kutip pintar, atau emoji (`src/lib/validate-api-key.ts`) | Dibuang atau ditolak | Diterima dan "API key disimpan"; isian berisi U+200E saja juga dianggap terisi. Perkiraan untuk task 23: karakter non-ASCII membuat header `fetch` gagal dan bisa terbaca sebagai "butuh internet". Usul: hanya terima ASCII yang tampak |
+| T22-2 | ringan (dari kode) | **sekarang** (murah) | Ketuk mata, pindah menu lalu kembali, atau tinggalkan aplikasi 1 menit lalu buka kunci | Tersembunyi lagi | `isRevealed` tidak pernah direset selain oleh "Simpan"; tab dan isi di balik kunci tetap terpasang, jadi key tetap terlihat |
+| T22-3 | ringan (dari kode) | task 23 | Isian sudah fokus, ketuk lagi di dalam teks tersembunyi, lalu tempel | Key lama terganti | `selectTextOnFocus` hanya bekerja saat mulai fokus; tempelan bisa tersisip ke key lama dan tersimpan. Hal sama untuk `"..."` atau `GEMINI_API_KEY=...` (dijalankan: diterima). "Tes API key" akan menangkapnya |
+| T22-4 | ringan (dari kode) | boleh ditunda | Tekan "Simpan", ubah isian sebelum penulisan selesai | Ketikan baru tetap | `use-api-key-form.ts` `setValue(cleanApiKey(value))` menimpa dengan nilai lama |
+| T22-5 | ringan (dari kode) | boleh ditunda | Tempel teks sangat panjang (mis. satu dokumen), "Simpan" | Ditolak atau dibatasi | Tidak ada `maxLength` maupun batas di validasi |
+| T22-6 | ringan (dari kode) | boleh ditunda | `getItemAsync` selalu melempar (entri rusak) | Key bisa diisi ulang | Isian diganti "Coba lagi" terus; key baru tidak bisa dimasukkan |
+| T22-7 | ringan (dari kode) | boleh ditunda | Hapus data gagal sebagian (`ERASE_INCOMPLETE`), lalu masuk dengan PIN lama, buka Pengaturan | Isian sesuai SecureStore | Isian lama di memori tetap tampil dan bisa disimpan ulang |
+
+Celah test: kunci ketuk ganda (`isSaveLocked`) belum punya test. API.md bagian 3 belum mencatat error `getApiKey` (`DB_READ_FAILED`) dan `setApiKey` (`KEY_MISSING`, `DB_WRITE_FAILED`).
+
+Wajib dicek di HP: simpan lalu tutup aplikasi penuh; tempel dari AI Studio; tombol mata (huruf dan posisi kursor); keyboard tidak menutupi isian dan "Simpan"; menu bawah saat keyboard terbuka.
+
+### Verifikasi ulang task 22 (30 Des 2026)
+
+`bash scripts/cek.sh`: 66 suite, 764 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Belum diuji di HP.
+
+| No | Status |
+|---|---|
+| T22-1 | **Selesai.** Hanya ASCII tampak yang diterima; karakter tak tampak saja = `KEY_MISSING`, disisipkan atau kutip pintar = `KEY_INVALID`, key lama tetap (test) |
+| T22-2 | **Selesai di jest.** Tersembunyi setelah kehilangan fokus dan saat tertutup kunci (`use-reveal.ts`). Pindah menu memakai `useFocusEffect` tiruan, jadi cek juga di HP |
+| T22-3 s.d. T22-7 | Masih terbuka (ringan). Di T22-3, kutip pintar sekarang ditolak; kutip lurus dan `GEMINI_API_KEY=...` masih diterima |
+| T22-8 (baru, ringan) | Boleh ditunda. Simpan key berkarakter salah menampilkan "API key salah atau ditolak Gemini" padahal Gemini belum dihubungi; DESIGN belum punya teks khusus format |
+
+Regresi: tidak ditemukan. `readSecure`/`writeSecure` pindah ke `src/services/secure-store.ts` dengan isi sama; test kategori hanya menambah tiruan `useFocusEffect`. `docs/API.md` sudah mencatat error `getApiKey`/`setApiKey`. Test kunci ketuk ganda masih belum ada.

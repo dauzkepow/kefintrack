@@ -65,7 +65,12 @@ Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu 
 | `getCategoryBreakdown(range, 'expense'\|'income')` | `{ categoryId, name, total, percent }[]`, jumlahnya sama dengan total |
 
 ### settings
-`getNickname()` (bawaan `"Bayu"`), `setNickname(name)` (dipangkas, 1-20 karakter), `getApiKey/setApiKey` (SecureStore), `getBackupSettings/setAutoBackup`.
+`getNickname()` (bawaan `"Bayu"`), `setNickname(name)` (dipangkas, 1-20 karakter), `getBackupSettings/setAutoBackup`.
+
+| Fungsi | Hasil | Error |
+|---|---|---|
+| `getApiKey()` (SecureStore) | key atau `null` | `DB_READ_FAILED` |
+| `setApiKey(key)` (spasi dan baris baru dibuang; hanya ASCII tampak) | - | `KEY_MISSING`, `KEY_INVALID`, `DB_WRITE_FAILED`; key lama tetap |
 
 ### auth
 

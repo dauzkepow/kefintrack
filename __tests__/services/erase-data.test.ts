@@ -10,6 +10,7 @@ import { categories, settings, transactions } from '@/db/schema'
 import { seedDefaultCategories } from '@/db/seed'
 import type { AppDatabase } from '@/db/types'
 import { eraseAllData, getStartupState, saveNewPin, verifyPin } from '@/services/auth'
+import { getApiKey, setApiKey } from '@/services/settings'
 
 const mockStore = new Map<string, string>()
 const mockDeleteItem = jest.fn()
@@ -86,6 +87,14 @@ it('menghapus semuanya sehingga aplikasi seperti baru', async () => {
   expect(categoryNames()).not.toContain('Kucing')
   expect(mockStore.size).toBe(0)
   await expect(getStartupState(db)).resolves.toBe('create')
+})
+
+it('menghapus API key Gemini yang disimpan dari Pengaturan', async () => {
+  await setApiKey('kunci-uji')
+
+  await eraseAllData(db)
+
+  await expect(getApiKey()).resolves.toBeNull()
 })
 
 it('menghapus PIN paling akhir', async () => {

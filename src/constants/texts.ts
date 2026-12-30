@@ -34,6 +34,16 @@ export const PROFILE_TEXT = {
   saved: 'Nama disimpan',
 } as const
 
+/** Teks kelompok "Scan dan chatbot" di Pengaturan (DESIGN L-14 dan bagian 7). */
+export const API_KEY_TEXT = {
+  group: 'Scan dan chatbot',
+  label: 'API key Gemini',
+  saved: 'API key disimpan',
+  // Label pembaca layar tombol mata (DESIGN bagian 9).
+  show: 'Lihat API key',
+  hide: 'Sembunyikan API key',
+} as const
+
 /** Teks ringkasan periode di Beranda (DESIGN L-04 dan bagian 9). */
 export const HOME_TEXT = {
   periods: [
@@ -137,6 +147,8 @@ export const FIELD_ERROR_TEXT: Partial<Record<ErrorCode, string>> = {
   CATEGORY_NAME_REQUIRED: 'Nama kategori wajib diisi',
   CATEGORY_NAME_TAKEN: 'Nama ini sudah dipakai',
   NICKNAME_REQUIRED: 'Nama panggilan wajib diisi',
+  KEY_MISSING: 'API key belum diisi',
+  KEY_INVALID: 'API key salah atau ditolak Gemini',
 }
 
 /** Kata dan singkatan untuk menulis tanggal (DESIGN bagian 2.5). */

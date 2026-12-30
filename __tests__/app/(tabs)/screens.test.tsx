@@ -10,6 +10,7 @@ import TransactionsScreen from '@/app/(tabs)/transaksi'
 // Isi daftar transaksi, Beranda, dan profil dites terpisah; di sini database tidak dibuka.
 jest.mock('@/features/beranda/greeting-header', () => ({ GreetingHeader: () => null }))
 jest.mock('@/features/pengaturan/profile-section', () => ({ ProfileSection: () => null }))
+jest.mock('@/features/pengaturan/scan-section', () => ({ ScanSection: () => null }))
 jest.mock('@/features/beranda/period-summary', () => ({ PeriodSummary: () => null }))
 jest.mock('@/features/transaksi/transaction-list', () => ({ TransactionList: () => null }))
 

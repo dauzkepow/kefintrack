@@ -1,9 +1,16 @@
 # Progres
 
 ## Status saat ini
-Fase 3 (task 17-20) selesai di branch `task/17-fase3-kunci`, menunggu Bos merge. Task 21: test dan pemeriksaan keamanan selesai; uji HP sebagian: Kefintrack Dev terbuka, PIN jalan, data lama ada (sidik jari belum diuji karena belum didaftarkan di HP). Layar merah EventEmitter sempat muncul dan hilang setelah Metro dimulai ulang dengan --clear (dugaan: cache Metro basi). Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22 selesai, belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Task 22 — API key Gemini di Pengaturan (Mbot)
+- Dikerjakan: kelompok "Scan dan chatbot" di Pengaturan: isian tersembunyi, tombol lihat, "Simpan"; `getApiKey`/`setApiKey` di SecureStore; hapus data memakai nama entri yang sama.
+- File diubah: src/services/, src/lib/validate-api-key.ts, src/features/pengaturan/, src/components/text-field.tsx, src/app/(tabs)/pengaturan.tsx, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md
+- Keputusan: isian kosong ditolak ("API key belum diisi") dan key lama tetap; hanya spasi dan baris baru yang dibuang, selain ASCII tampak ditolak; key tersembunyi lagi saat pindah menu atau terkunci.
+- Tinjauan (Miku, Owik): `readSecure`/`writeSecure` dipindah ke src/services/secure-store.ts; T22-1 dan T22-2 diperbaiki; API.md bagian 3 diperbarui.
+- Belum selesai: "Tes API key" (task 23); belum dicek di HP.
+
 ### [2026-12-30] Fase 3 — Kunci keamanan (task 17-20, task 21 sebagian)
 - Dikerjakan: PIN 6 digit, layar kunci (terkunci setelah 1 menit ditinggal), sidik jari/wajah kelas kuat, ganti PIN, lupa PIN dan hapus data; temuan Miku, Owik, dan Memeng diperbaiki.
 - Hasil uji: `bash scripts/cek.sh` hijau, 730 test lulus. Belum diuji di HP.

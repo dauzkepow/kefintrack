@@ -276,7 +276,7 @@ Aturan untuk semua task:
   - Selesai bila: setelah hapus, aplikasi seperti baru; lewat biometrik data tetap ada
   - Belajar: urutan operasi berbahaya | tulis apa saja yang terhapus, cocokkan dengan kode
 
-- [ ] 21. [mobile] Test dan security fase 3 (F-03.1 sampai F-03.8) — cek: `npm test` + checklist Memeng
+- [x] 21. [mobile] Test dan security fase 3 (F-03.1 sampai F-03.8) — cek: `npm test` + checklist Memeng
   - File: `__tests__/`
   - Langkah: coba lewati kunci (deeplink, tombol kembali, notifikasi); periksa log dan penyimpanan
   - Selesai bila: tidak ada jalan masuk tanpa PIN/biometrik
@@ -291,7 +291,13 @@ Aturan untuk semua task:
 
 ## Fase 4: Scan nota (F-04)
 
-- [ ] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
+- [ ] 71. [refaktor] Saran Miku task 22 (boleh ditunda)
+  Rincian: komponen ApiKeyField (TextField + tombol mata) dan hook useSaveApiKey supaya fungsi di bawah 30 baris; komponen ReadFailedRetry (blok gagal baca tersalin 3 kali) dan SettingsGroup; perjelas komentar `value` di use-api-key-form.ts; tambahkan aturan duplikasi ke CODING-STANDARD (butuh persetujuan Bos).
+
+- [ ] 72. [mobile] Temuan QA task 22 yang ditunda (ringan)
+  Rincian: T22-4 ketikan saat penyimpanan tertimpa; T22-5 tanpa batas panjang key; T22-6 gagal baca SecureStore permanen menghalangi key baru; T22-7 key lama di memori setelah hapus data gagal sebagian; test ketuk ganda `isSaveLocked`. T22-8 teks error format key menyebut Gemini padahal belum dihubungi (perlu teks baru di DESIGN, persetujuan Bos). T22-3 (tempelan tersisip, tanda kutip atau awalan `GEMINI_API_KEY=`) ditangani di task 23.
+
+- [x] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
   - File: pengaturan, `src/services/settings.ts`
   - Langkah: isian tersembunyi + tombol lihat, simpan di SecureStore
   - Selesai bila: key tidak muncul di log atau repo
