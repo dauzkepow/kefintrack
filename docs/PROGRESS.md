@@ -1,9 +1,15 @@
 # Progres
 
 ## Status saat ini
-Fase 2 selesai di branch `task/12-fase2-dashboard`, menunggu Bos merge. Sisa: daftar 10.000 baris lewat target (task 63), ukur hapus kategori massal (task 64), uji HP fase 1 (task 60, 62), APK harian (task 11, keystore ditunda Bos). Berikutnya: fase 3.
+Fase 3 (task 17-20) selesai di branch `task/17-fase3-kunci`, menunggu Bos merge. Task 21: test dan pemeriksaan keamanan selesai; uji HP sebagian: Kefintrack Dev terbuka, PIN jalan, data lama ada (sidik jari belum diuji karena belum didaftarkan di HP). Layar merah EventEmitter sempat muncul dan hilang setelah Metro dimulai ulang dengan --clear (dugaan: cache Metro basi). Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Fase 3 — Kunci keamanan (task 17-20, task 21 sebagian)
+- Dikerjakan: PIN 6 digit, layar kunci (terkunci setelah 1 menit ditinggal), sidik jari/wajah kelas kuat, ganti PIN, lupa PIN dan hapus data; temuan Miku, Owik, dan Memeng diperbaiki.
+- Hasil uji: `bash scripts/cek.sh` hijau, 730 test lulus. Belum diuji di HP.
+- Risiko diterima/tersisa: P3-1 (HP tidur lalu jam dimundurkan) belum diperbaiki karena butuh kode native; di Android 9/10 pemulihan PIN hilang juga menerima biometrik lemah.
+- Belum: uji HP (task 21), folder foto belum ikut terhapus (fitur foto belum ada, fase 4), task 70 (refaktor).
+
 <!-- Entri terbaru di atas. Format:
 ### [2026-12-29] Task 11 (sebagian) — Persiapan APK harian (Kiki)
 - Dikerjakan: tiga izin diblokir di varian production (S-01); `npm run apk` membangun, menandatangani, dan memeriksa APK (S-02); langkah keystore, pemasangan, dan rollback di DEPLOY.md.
@@ -153,3 +159,10 @@ Fase 2 selesai di branch `task/12-fase2-dashboard`, menunggu Bos merge. Sisa: da
 - Hasil uji: dokumen saja; `cek.sh` aman (pemindai rahasia), belum ada kode untuk diuji.
 - Belum selesai: Bos cek asumsi B-1 sampai B-17 (PRD bagian 9b); kirim screenshot notifikasi Livin' asli sebelum F-05.
 - PR: https://github.com/dauzkepow/kefintrack/pull/1
+
+## Perbaikan temuan tinjauan fase 3 (Mbot)
+
+- Dikerjakan: F3-01/P2-1, F3-02, F3-03, F3-04/P3-2, P3-3 sampai P3-7, 3 temuan Wajib Miku, pembaruan API, ARCHITECTURE, DESIGN.
+- Tidak diubah: F3-05 (tahanan tetap 30 detik, keputusan Bos).
+- Risiko tersisa: P3-1. HP tidur membuat jam monoton berhenti; bila jam HP lalu dimundurkan hingga selisihnya di bawah 1 menit, aplikasi tidak terkunci. Perbaikan andal butuh `SystemClock.elapsedRealtime` lewat kode native.
+- Belum: uji di HP (perlu build ulang Kefintrack Dev), task 21.

@@ -561,3 +561,20 @@ Tidak ada temuan kritis.
 
 10.001 transaksi. Baca daftar: **1.352 ms (lewat target 1 detik, task 63)**. Beranda bulan ini: 12 ms; tahun ini: 41 ms. Beranda tampil sekitar 1 detik setelah dibuka. Hapus 10.000 data uji: 851 ms; transaksi asli tetap ada.
 Belum diukur: waktu tampil layar Transaksi setelah dibuka ulang, dan hapus kategori "Data uji" (task 64).
+
+## QA fase 3, task 17-20 (30 Des 2026)
+
+`bash scripts/cek.sh` sebelum uji: 63 suite, 683 test lulus, SEMUA AMAN. F-03.1 sampai F-03.8 lulus di jest; **belum ada yang diuji di HP**. Tidak ada temuan P1.
+
+| No | Temuan |
+|---|---|
+| P2-1 | Data PIN hilang/rusak: "Buat PIN baru" membuka data tanpa verifikasi (sama dengan F3-01) |
+| P3-1 | HP tidur lalu jam dimundurkan: aplikasi bisa tidak terkunci |
+| P3-2 | Pindah aplikasi saat dialog biometrik saklar terbuka: isi tidak ditutupi |
+| P3-3 | Ganti PIN, "Kembali" saat menyimpan: `onClose` terpanggil dua kali |
+| P3-4 | Tombol Kembali Android di layar Lupa PIN tidak kembali ke layar PIN |
+| P3-5 | Hapus data gagal sebagian: pesan "Data gagal dihapus" tidak sesuai keadaan |
+| P3-6 | Tautan tak dikenal menampilkan "Unmatched Route" di luar gerbang kunci dan isian form hilang |
+| P3-7 | Tautan `kefintrack:///` melepas form terisi tanpa dialog |
+
+Wajib dicek di HP: urutan kunci terhadap sheet/dialog, tombol Kembali, dialog biometrik saat aplikasi ditinggal, pratinjau recents, hapus data.

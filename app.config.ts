@@ -56,7 +56,11 @@ export function createConfig(variant: string | undefined): ExpoConfig {
       'expo-router',
       // Melarang cadangan awan dan salinan saat pindah HP di Android 12+ (SECURITY S-03).
       './plugins/with-data-extraction-rules',
+      // Isi layar tidak boleh terlihat di daftar aplikasi terakhir (F-03.2).
+      './plugins/with-hidden-recents-preview',
       ['expo-font', { fonts: FONT_FILES }],
+      // Tanpa opsi ini plugin mengisi `dataExtractionRules` sendiri dan bertabrakan dengan S-03.
+      ['expo-secure-store', { configureAndroidBackup: false }],
       // Skema bawaan `exp+kefintrack` sama di kedua varian, jadi hanya varian uji yang memakainya.
       ['expo-dev-client', { addGeneratedScheme: !isProduction }],
     ],

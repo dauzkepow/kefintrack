@@ -4,7 +4,7 @@ Tanggal: 2026-12-23. Penyusun: Mika. Tidak ada server, jadi "API" di sini berart
 
 ## 1. Aturan umum
 
-- Semua fungsi service menerima `db` sebagai parameter pertama (tidak ditulis ulang di bawah).
+- Semua fungsi service yang memakai database menerima `db` sebagai parameter pertama (tidak ditulis ulang di bawah, kecuali di `auth`).
 - Uang: rupiah bulat (`number`). Waktu: epoch ms.
 - Gagal = melempar `AppError { code, field? }`.
 
@@ -32,7 +32,8 @@ type Totals = { income: number; expense: number; transfer: number }
 | `NICKNAME_REQUIRED` | nama panggilan kosong | "Nama panggilan wajib diisi" |
 | `QUEUE_INCOMPLETE` | setujui tanpa jenis/nominal | "Lengkapi jenis dan nominal dulu" |
 | `DB_READ_FAILED` / `DB_WRITE_FAILED` | database gagal | sesuai layar |
-| `PIN_WRONG` / `PIN_LOCKED` / `PIN_MISMATCH` | layar PIN | DESIGN bagian 6 |
+| `PIN_WRONG` / `PIN_LOCKED` / `PIN_MISMATCH` | cadangan; `auth` melaporkannya lewat nilai kembali | DESIGN bagian 6 |
+| `ERASE_INCOMPLETE` | database sudah kosong, SecureStore gagal dibersihkan | DESIGN L-03 |
 | `OFFLINE`, `CAMERA_DENIED`, `KEY_MISSING`, `KEY_INVALID`, `QUOTA_EXCEEDED`, `TIMEOUT` | scan, tes key, chatbot | tabel DESIGN bagian 7 |
 | `GOOGLE_AUTH_EXPIRED`, `DRIVE_FULL` | backup | tabel DESIGN bagian 7 |
 | `BACKUP_INVALID` | file rusak atau versi tak dikenal | "File rusak atau unduhan terputus. Data di HP tidak berubah." |
@@ -67,7 +68,28 @@ Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu 
 `getNickname()` (bawaan `"Bayu"`), `setNickname(name)` (dipangkas, 1-20 karakter), `getApiKey/setApiKey` (SecureStore), `getBackupSettings/setAutoBackup`.
 
 ### auth
-`hasPin()`, `setPin(pin)`, `verifyPin(pin) → { ok: true } | { ok: false, lockedUntil? }`, `isBiometricAvailable() → { available, reason? }`, `setBiometricEnabled(on)`, `authenticateBiometric() → boolean`, `eraseAllData()`.
+
+| Fungsi | Hasil | Error |
+|---|---|---|
+| `getStartupState(db)` | `'create' \| 'locked' \| 'lost'` | `DB_READ_FAILED` |
+| `saveNewPin(db, pin)` | - (PIN + penanda `pin_created`) | sama dengan `setPin` |
+| `setPin(pin)` (tidak memeriksa PIN lama) | - | `UNKNOWN` (bukan 6 angka), `DB_WRITE_FAILED` |
+| `hasPin()` | `boolean` | `DB_READ_FAILED` |
+| `getPinState()` | `'missing' \| 'ready' \| 'damaged'` | `DB_READ_FAILED` |
+| `verifyPin(pin)` | `{ ok: true } \| { ok: false, lockedUntil? }` | `UNKNOWN`, `DB_READ_FAILED`, `DB_WRITE_FAILED` |
+| `getPinLockedUntil()` | epoch ms atau `null` | `DB_READ_FAILED`, `DB_WRITE_FAILED` |
+| `isBiometricAvailable()` | `{ available: true } \| { available: false, reason: 'unsupported' \| 'not_enrolled' \| 'not_strong' }` | - |
+| `isBiometricEnabled()` | `boolean` | `DB_READ_FAILED` |
+| `setBiometricEnabled(on)` | `'success' \| 'cancelled' \| 'failed'` | `DB_WRITE_FAILED` |
+| `canUnlockWithBiometric()` | `boolean` | - |
+| `unlockWithBiometric(prompt)` | `{ status: 'success' \| 'cancelled' \| 'failed' } \| { status: 'held', lockedUntil }` | `DB_READ_FAILED`, `DB_WRITE_FAILED` |
+| `authenticateBiometric(prompt)` | `'success' \| 'cancelled' \| 'failed'` | - |
+| `authorizePinRecovery(title)` | `'success' \| 'cancelled' \| 'failed'` | - |
+| `isBiometricPromptOpen()` | `boolean` | - |
+| `subscribeBiometricPromptClose(listener)` | fungsi pelepas | - |
+| `eraseAllData(db)` | - | `DB_WRITE_FAILED` (tidak ada yang terhapus), `ERASE_INCOMPLETE` |
+
+`prompt` = `{ title, cancelLabel }`. Biometrik hanya kelas kuat (`biometricsSecurityLevel: 'strong'`). `authorizePinRecovery` menerima biometrik atau kunci layar HP (di API 28-29 kelas `weak`, karena `strong` bersama kunci layar tidak didukung AndroidX), dan langsung `success` hanya bila HP tanpa kunci layar.
 
 ### photos
 `preparePhoto(uri) → tempUri` (1280 px, JPEG 70%), `keepPhoto(tempUri) → photoFile`, `deletePhoto(photoFile)`.

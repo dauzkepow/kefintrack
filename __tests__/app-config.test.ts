@@ -59,6 +59,23 @@ describe('createConfig', () => {
     expect(createConfig(variant).plugins).toContain('./plugins/with-data-extraction-rules')
   })
 
+  it.each(['production', 'development'])(
+    'mencegah expo-secure-store mengisi aturan cadangan pada %s',
+    (variant) => {
+      expect(createConfig(variant).plugins).toContainEqual([
+        'expo-secure-store',
+        { configureAndroidBackup: false },
+      ])
+    },
+  )
+
+  it.each(['production', 'development'])(
+    'menyembunyikan pratinjau recent apps pada %s',
+    (variant) => {
+      expect(createConfig(variant).plugins).toContain('./plugins/with-hidden-recents-preview')
+    },
+  )
+
   it.each(['production', 'development'])('mengunci mode terang pada varian %s', (variant) => {
     expect(createConfig(variant).userInterfaceStyle).toBe('light')
   })

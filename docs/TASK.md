@@ -251,27 +251,27 @@ Aturan untuk semua task:
 
 ## Fase 3: Kunci keamanan (F-03)
 
-- [ ] 17. [mobile] Service PIN (F-03.1, F-03.4, F-03.8) — cek: `npm test`
+- [x] 17. [mobile] Service PIN (F-03.1, F-03.4, F-03.8) — cek: `npm test`
   - File: `src/services/auth.ts`
   - Langkah: hash + salt di SecureStore; 5 kali salah tahan 30 detik
   - Catatan S-03: plugin `expo-secure-store` juga mengisi `dataExtractionRules`; pasang dengan `configureAndroidBackup: false`, lalu prebuild dan cek manifest
   - Selesai bila: hitungan bertahan setelah mulai ulang (test)
   - Belajar: hash vs teks asli | ubah PIN di test, lihat hash berubah
 
-- [ ] 18. [mobile] Layar buat PIN dan layar kunci (F-03.1, F-03.2, F-03.4) — cek: tutup aplikasi, buka lagi; tinggal 1 menit
+- [x] 18. [mobile] Layar buat PIN dan layar kunci (F-03.1, F-03.2, F-03.4) — cek: tutup aplikasi, buka lagi; tinggal 1 menit
   - File: `src/app/_layout.tsx`, `src/features/kunci/`
   - Langkah: L-01, L-02; gerbang kunci dan pewaktu latar belakang
   - Selesai bila: tanpa data sebelum PIN benar; isian form tidak hilang setelah buka kunci; tampil maksimal 2 detik
   - Belajar: AppState | ubah batas jadi 10 detik untuk uji, kembalikan
 
-- [ ] 19. [mobile] Sidik jari/wajah (F-03.3, F-03.5) — cek: aktifkan di Pengaturan, buka dengan sidik jari
+- [x] 19. [mobile] Sidik jari/wajah (F-03.3, F-03.5) — cek: aktifkan di Pengaturan, buka dengan sidik jari
   - File: `src/services/auth.ts`, pengaturan, layar kunci
   - Langkah: saklar dengan alasan bila tidak bisa; jendela biometrik otomatis
   - Selesai bila: gagal biometrik tetap bisa PIN
   - Belajar: izin dan kemampuan HP | cek teks alasan di test
 
-- [ ] 20. [mobile] Ganti PIN dan lupa PIN (F-03.6, F-03.7, F-03.8) — cek: di varian dev, jalankan ketiga alur
-  - File: `src/app/lupa-pin.tsx`, `src/services/auth.ts`
+- [x] 20. [mobile] Ganti PIN dan lupa PIN (F-03.6, F-03.7, F-03.8) — cek: di varian dev, jalankan ketiga alur
+  - File: `src/features/kunci/` (Lupa PIN tampil di dalam gerbang kunci, bukan rute), `src/app/ganti-pin.tsx`, `src/services/auth.ts`
   - Langkah: L-03; konfirmasi 2 kali; `eraseAllData` (database, foto, SecureStore)
   - Selesai bila: setelah hapus, aplikasi seperti baru; lewat biometrik data tetap ada
   - Belajar: urutan operasi berbahaya | tulis apa saja yang terhapus, cocokkan dengan kode
@@ -281,6 +281,13 @@ Aturan untuk semua task:
   - Langkah: coba lewati kunci (deeplink, tombol kembali, notifikasi); periksa log dan penyimpanan
   - Selesai bila: tidak ada jalan masuk tanpa PIN/biometrik
   - Belajar: berpikir seperti penyerang | usulkan satu cara menembus, lalu coba
+
+- [ ] 70. [refaktor] Saran Miku task 17-20 (boleh ditunda)
+  Rincian: helper toLockedUntil di auth.ts (rumus ditulis 3 kali); pecah auth.ts menjadi pin, biometric, erase-data; hapus hasPin bila tak dipakai (beserta baris API.md); betulkan komentar kepala auth.ts soal isi SecureStore; pecah fungsi di atas 30 baris (PinPadScreen, useLockGate, usePinCheck, CreatePinScreen, useEraseData, ForgotPinScreen); satukan penyusunan pesan tahanan (use-pin-check, use-pin-reset); pindahkan judul Keamanan ke SECURITY_TEXT.group; impor ikon per file di database-gate.tsx.
+  - File: `src/features/kunci/`, `src/features/pengaturan/`, `src/services/auth.ts`
+  - Langkah: terapkan temuan Saran dari tinjauan Miku fase 3
+  - Selesai bila: `cek.sh` hijau, perilaku tidak berubah
+  - Belajar: refaktor | jalankan test sebelum dan sesudah
 
 ## Fase 4: Scan nota (F-04)
 

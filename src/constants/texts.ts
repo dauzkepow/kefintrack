@@ -160,3 +160,63 @@ export const DATE_TEXT = {
     'Desember',
   ],
 } as const
+
+/** Teks biometrik di Pengaturan dan layar kunci (DESIGN L-02, L-03, L-14, bagian 6 dan 7). */
+export const BIOMETRIC_TEXT = {
+  group: 'Keamanan',
+  label: 'Sidik jari atau wajah',
+  unlock: 'Buka dengan sidik jari atau wajah',
+  usePin: 'Pakai PIN',
+  cancel: 'Batal',
+  notRecognized: 'Sidik jari atau wajah tidak dikenali. Pakai PIN.',
+  verifyFailed: 'Gagal. Coba lagi.',
+  unavailable: {
+    unsupported: 'HP ini tidak mendukung sidik jari atau wajah',
+    not_enrolled: 'Daftarkan sidik jari atau wajah di pengaturan HP dulu',
+    not_strong: 'Kunci wajah di HP ini kurang aman. Daftarkan sidik jari di pengaturan HP dulu',
+  },
+} as const
+
+/** Teks layar PIN (DESIGN L-01, L-02, dan bagian 6, 7, 9). */
+export const PIN_TEXT = {
+  create: 'Buat PIN',
+  repeat: 'Ulangi PIN',
+  enter: 'Masukkan PIN',
+  deleteDigit: 'Hapus angka',
+  filledDigits: (count: number, total: number) => `${count} dari ${total} angka terisi`,
+  mismatch: 'PIN tidak sama. Ulangi dari awal.',
+  saving: 'Menyimpan PIN...',
+  saveFailed: 'PIN gagal disimpan. Coba lagi.',
+  saved: 'PIN disimpan',
+  checking: 'Memeriksa...',
+  wrong: 'PIN salah',
+  held: (attempts: number, seconds: number) =>
+    `Salah ${attempts} kali. Coba lagi dalam ${seconds} detik.`,
+  failed: 'Gagal. Coba lagi.',
+  // Layar saat data PIN hilang atau rusak (DESIGN "PIN tidak bisa dibaca").
+  lostTitle: 'PIN tidak bisa dibaca',
+  lostMessage:
+    'Data tetap aman. Buat PIN baru untuk membuka aplikasi. Bila HP punya kunci layar, kamu diminta membukanya dulu.',
+  lostCreate: 'Buat PIN baru',
+  change: 'Ganti PIN',
+  enterOld: 'Masukkan PIN lama',
+  back: 'Kembali',
+} as const
+
+/** Teks layar Lupa PIN dan dua konfirmasi hapus data (DESIGN L-03, bagian 6 dan 7). */
+export const FORGOT_PIN_TEXT = {
+  link: 'Lupa PIN?',
+  title: 'Lupa PIN',
+  explanation:
+    'PIN tidak bisa dilihat atau dikirim ulang. Untuk masuk lagi, semua data di HP harus dihapus.',
+  erase: 'Hapus data',
+  erasing: 'Menghapus data...',
+  eraseFailed: 'Data gagal dihapus. Coba lagi.',
+  eraseIncomplete: 'Data sudah dihapus, tetapi kunci belum bersih. Tekan "Hapus data" lagi.',
+  cancel: 'Batal',
+  confirmTitle: 'Hapus semua data?',
+  confirmMessage: 'Semua transaksi dan foto di HP akan hilang.',
+  confirmNext: 'Lanjut',
+  finalTitle: 'Yakin hapus semua?',
+  finalMessage: 'Ini tidak bisa dibatalkan.',
+} as const

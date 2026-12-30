@@ -39,6 +39,16 @@ describe('findManifestProblems', () => {
     )
   })
 
+  it('meloloskan izin biometrik (F-03.3)', () => {
+    const badging = [
+      GOOD_BADGING,
+      "uses-permission: name='android.permission.USE_BIOMETRIC'",
+      "uses-permission: name='android.permission.USE_FINGERPRINT'",
+    ].join('\n')
+
+    expect(findManifestProblems({ badging, manifestTree: manifestTree() })).toEqual([])
+  })
+
   it('menolak identitas varian uji', () => {
     const badging = GOOD_BADGING.replace("'id.kefintrack.app'", "'id.kefintrack.app.dev'")
 

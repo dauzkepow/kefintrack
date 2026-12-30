@@ -40,6 +40,9 @@ Contoh:
 - [2026-12-20] Login memakai Supabase Auth (Mika, disetujui Bos)
 - [2026-12-20] Semua API key disimpan di .env, contoh nama variabel ada di .env.example
 -->
+- [2026-12-30] Data PIN hilang/tidak terbaca: membuat PIN baru wajib lolos biometrik atau kunci layar HP, kecuali HP tidak punya kunci layar (Bos)
+- [2026-12-30] Buka kunci biometrik hanya menerima biometrik kelas kuat (Bos)
+- [2026-12-30] Tahanan salah PIN tetap 30 detik, tidak bertingkat (Bos)
 - [2026-12-29] Data tidak ikut tersalin ke cadangan awan atau saat pindah HP; di HP baru data diambil dari backup Google Drive, fase 6 (Bos)
 - [2026-12-28] Paket `@react-native-community/datetimepicker` untuk pemilih tanggal bawaan Android (task 6, disetujui bila di-merge)
 - [2026-12-28] Id transaksi yang dihapus tidak dipakai ulang (`AUTOINCREMENT`, task 59) (Bos)

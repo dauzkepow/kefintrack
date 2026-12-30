@@ -29,6 +29,8 @@ module.exports = {
     },
     extend: {
       minHeight: { button: '52px', 'button-large': '72px' },
+      // Tombol angka PIN 72x64 (DESIGN L-01).
+      width: { 'pin-key': '72px' },
     },
   },
 }

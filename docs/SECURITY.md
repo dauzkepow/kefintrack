@@ -136,3 +136,111 @@ Cara periksa: baca kode; `jest __tests__/db/seed-dev.test.ts __tests__/features/
 - `package.json` tidak berubah; `npm audit --omit=dev` tetap 11 (6 tinggi, 5 sedang), sama dengan S-06. `react-native-svg` kini dipakai layar baru, tetapi hanya impor utama, bukan `react-native-svg/css` yang rentan.
 - Tidak ada perubahan izin, manifest, atau konfigurasi build. S-01 dan S-02 tetap harus dicek pada APK harian pertama.
 - APK harian belum dibuat (task 11). Selama catatan asli disimpan di varian dev, ingat bahwa build debug bisa dibaca lewat USB debugging (dugaan, tidak diuji karena HP sedang dipakai).
+
+# Pemeriksaan keamanan fase 3 (kunci aplikasi)
+
+Oleh Memeng, 2026-12-29, branch `task/17-fase3-kunci` (`git diff main`). Bagian dari task 21.
+
+Cara periksa: baca kode dan sumber native `expo-secure-store` dan `expo-local-authentication`; jalankan test kunci, service auth, biometrik, hapus data, dan plugin (10 suite, 120 lulus; bukan seluruh `cek.sh`); `npm audit`; pola rahasia pada `git log -p main..HEAD` (tidak ada). **Tidak** build, adb, HP, atau Metro. Perilaku jendela Android (urutan Modal, recents, dialog biometrik) belum diuji di HP.
+
+Label: **Terbukti** = terlihat di kode, file, atau keluaran perintah. **Dugaan** = belum diuji.
+
+## Ringkasan
+
+Tidak ada temuan kritis atau tinggi. Tidak ditemukan jalan masuk tanpa PIN/biometrik lewat tautan atau tombol kembali.
+
+| No | Tingkat | Temuan | Status bukti |
+|---|---|---|---|
+| F3-01 | Sedang | Data PIN hilang: siapa pun bisa membuat PIN baru lalu melihat semua data | Terbukti (alur); pemicunya dugaan |
+| F3-02 | Sedang | Sidik jari baru atau wajah "lemah" bisa membuka dan mengganti PIN | Terbukti (kode); dampak di HP dugaan |
+| F3-03 | Rendah | Dialog "Buang isian?" mungkin muncul di atas layar kunci | Dugaan |
+| F3-04 | Rendah | Isi layar tidak ditutup bila ditinggal saat dialog biometrik terbuka | Dugaan |
+| F3-05 | Rendah | Tahanan salah PIN tetap 30 detik, tidak naik | Terbukti |
+| F3-06 | Rendah | Sembunyikan recents: belum ada di `android/` sekarang; Android 12 ke bawah tidak tercakup | Terbukti (file); tampilan dugaan |
+| F3-07 | Info | "Hapus data" bisa dijalankan tanpa PIN (sesuai F-03.7) | Terbukti |
+
+## Temuan
+
+### F3-01 (Sedang) Pemulihan saat data PIN hilang atau rusak
+- **Lokasi:** `src/features/kunci/lost-pin-screen.tsx:56`, `src/features/kunci/use-lock-gate.ts:59`, `src/services/auth.ts:282-294`.
+- **Terbukti:** bila `pin_hash` tidak terbaca atau rusak dan penanda `pin_created` ada, layar menawarkan "Buat PIN baru" tanpa bukti apa pun, lalu seluruh data terbuka. `expo-secure-store` mengembalikan `null` bila kunci Keystore tidak cocok lagi (`SecureStoreModule.kt`, cabang `BadPaddingException`). Gagal baca sesaat melempar error dan tetap terkunci (benar).
+- **Dugaan:** seberapa sering kunci Keystore hilang di HP Bos. Orang tanpa root tidak bisa memicunya dengan sengaja (menghapus data aplikasi ikut menghapus database).
+- **Dampak:** jarang terjadi, tetapi saat terjadi kunci aplikasi tidak melindungi apa pun.
+- **Opsi A (tetap):** tidak pernah mengunci pemilik dari datanya; pelindungnya hanya kunci layar HP.
+- **Opsi B (disarankan):** sebelum "Buat PIN baru" di keadaan `lost`, wajib lolos `authenticateAsync` dengan `disableDeviceFallback: false` (biometrik **atau** PIN/pola HP). Bila `getEnrolledLevelAsync()` menyatakan HP tanpa kunci layar, pakai alur sekarang agar data tidak terkunci selamanya. Batal atau gagal: tetap terkunci. Tambah test.
+- **Batas opsi B:** orang yang tahu PIN HP tetap bisa lolos. Perlu keputusan Bos.
+
+### F3-02 (Sedang) Biometrik lebih longgar daripada PIN
+- **Lokasi:** `src/services/auth.ts:398-402` dan `477-489`, `src/features/kunci/use-pin-reset.ts`.
+- **Terbukti:** `biometricsSecurityLevel` tidak diisi, jadi bawaannya `weak` (termasuk wajah kamera biasa, Android Class 2). Aplikasi menerima biometrik mana pun yang terdaftar di HP, termasuk yang baru ditambahkan, dan F-03.6 mengizinkan ganti PIN dengannya.
+- **Dampak:** orang yang tahu PIN HP bisa mendaftarkan jarinya, membuka Kefintrack, lalu mengganti PIN. Wajah kelas lemah berisiko ditipu (dugaan, bergantung HP).
+- **Saran:** (1) untuk reset PIN (idealnya juga buka kunci) pakai `biometricsSecurityLevel: 'strong'`, dan periksa kemampuan HP dengan tingkat yang sama; kunci wajah di Infinix mungkin jadi tidak tersedia. (2) Mendeteksi sidik jari baru butuh nilai SecureStore ber-`requireAuthentication` yang batal saat pendaftaran berubah; lebih rumit. Perlu keputusan Bos: perbaiki atau terima risikonya.
+
+### F3-03 (Rendah) Dialog di atas layar kunci
+- **Lokasi:** `src/features/transaksi/use-form-navigation.ts:56`, `src/features/transaksi/transaction-form.tsx:97`.
+- **Dugaan:** saat terkunci dengan form berisi perubahan, tautan `kefintrack://` yang menutup form memicu dialog "Buang isian?". Modal yang dibuka belakangan berada di atas Modal kunci.
+- **Dampak:** isian belum tersimpan bisa dibuang tanpa PIN. Data keuangan tidak tampil. Dialog lain hanya muncul karena ketukan, jadi tidak terkena.
+- **Saran:** gerbang membagikan status terkunci; `isVisible` dialog dimatikan selama terkunci. Cek di HP (lihat checklist).
+
+### F3-04 (Rendah) Dialog biometrik dari Pengaturan
+- **Lokasi:** `src/features/kunci/use-away-lock.ts:33`.
+- **Terbukti:** bila dialog biometrik terbuka saat aplikasi pindah ke belakang, penutup tidak dipasang.
+- **Dugaan:** menekan Home saat mengaktifkan saklar membuat layar Pengaturan terlihat sekejap saat kembali (juga di recents Android 12 ke bawah). Kunci 1 menit tetap bekerja.
+- **Saran:** pasang penutup bila aplikasi masih di belakang setelah dialog selesai.
+
+### F3-05 (Rendah) Tahanan tidak naik
+- **Lokasi:** `src/services/auth.ts:165-177`.
+- **Terbukti:** setelah 30 detik hitungan kembali nol, jadi sekitar 10 tebakan per menit tanpa batas. Hitungan bertahan setelah aplikasi ditutup dan jam HP tidak berpengaruh (benar).
+- **Dampak:** PIN acak butuh berminggu-minggu; PIN mudah (tanggal lahir, 123456) cepat tertebak oleh orang yang memegang HP.
+- **Saran:** tahanan bertingkat (30 detik, 5 menit, 30 menit). Mengubah PRD F-03.4, perlu persetujuan Bos.
+
+### F3-06 (Rendah) Recents
+- **Lokasi:** `plugins/with-hidden-recents-preview.js`, `android/app/src/main/java/id/kefintrack/app/dev/MainActivity.kt`.
+- **Terbukti:** `MainActivity.kt` saat ini tidak memanggil `setRecentsScreenshotEnabled(false)`; folder `android/` belum di-prebuild ulang. `tools/build-apk.js` memakai `prebuild --clean`, jadi APK release akan memuatnya, tetapi pemeriksa APK tidak memeriksanya.
+- **Terbukti:** hanya Android 13+. Screenshot dan rekam layar sengaja tetap bisa.
+- **Saran:** prebuild ulang dan build varian dev sebelum uji HP. `FLAG_SECURE` hanya bila Bos mau screenshot ikut dilarang.
+
+### F3-07 (Info) Hapus data tanpa PIN
+- **Lokasi:** `src/features/kunci/forgot-pin-screen.tsx:54`, `src/services/auth.ts:538-545`.
+- **Dampak:** pemegang HP bisa menghapus semua catatan lewat dua konfirmasi, juga saat tahanan. Tidak membocorkan data. Sampai fase 6 tidak ada cadangan. Sesuai PRD; dicatat sebagai risiko yang diterima.
+
+## Penyimpanan PIN
+
+Terbukti: hanya `salt:SHA-256(salt+PIN)` (salt acak 16 byte) di SecureStore, yang dienkripsi dengan kunci Android Keystore; PIN tidak ditulis ke database atau log. Cadangan awan dan pindah HP dikecualikan (`allowBackup=false` dan `dataExtractionRules`). Hash satu putaran dapat diterima: tanpa root, nilai ini tidak bisa diambil. Database **tidak** dienkripsi; kunci aplikasi hanya melindungi layar.
+
+## Checklist F-03
+
+"Test" = dijaga test yang lulus; "HP" = masih harus dicoba di HP.
+
+| Kriteria | Hasil pemeriksaan | Sisa |
+|---|---|---|
+| F-03.1 Buat PIN 2 kali sebelum masuk | Lulus (test) | HP |
+| F-03.2 Terkunci setelah 1 menit atau tutup penuh, tanpa data | Lulus (test) | HP; F3-03, F3-04, F3-06 |
+| F-03.3 Biometrik atau PIN | Lulus (test), tanpa cadangan PIN HP | HP; F3-02 |
+| F-03.4 Salah 5 kali ditahan 30 detik | Lulus (test); biometrik tidak memintas tahanan | HP; F3-05 |
+| F-03.5 Alasan bila biometrik tidak bisa | Lulus (test) | HP |
+| F-03.6 Lupa PIN lewat biometrik, data tetap | Lulus (test) | HP; F3-02 |
+| F-03.7 Hapus data 2 konfirmasi | Lulus (test); PIN dihapus paling akhir. Folder foto belum ada | HP |
+| F-03.8 Ganti PIN butuh PIN lama | Lulus (test), juga lewat `kefintrack://ganti-pin` menurut kode | HP |
+
+### Uji di HP (setelah prebuild dan build ulang)
+- [ ] Tutup penuh, buka: hanya layar kunci.
+- [ ] Tinggal kurang dari 1 menit: terbuka; 1 menit atau lebih: terkunci, tanpa kedipan data.
+- [ ] Tombol kembali di layar kunci tidak membuka aplikasi.
+- [ ] Saat terkunci buka `kefintrack-dev://transaksi/1`, `://kategori`, `://ganti-pin`: tetap layar kunci.
+- [ ] Form berisi perubahan, kunci, buka `kefintrack-dev://`: tidak ada dialog di atas kunci (F3-03).
+- [ ] Sheet tambah, dialog hapus, dan pemilih tanggal terbuka, tinggal 1 menit: kunci menutupi semuanya.
+- [ ] Buka `kefintrack-dev://transaksi-form` saat terkunci: keyboard tidak mengisi form di belakang.
+- [ ] Recents: isi tidak terlihat.
+- [ ] Mulai ulang saat ditahan: tahanan tetap ada.
+
+## Lainnya (terbukti)
+- **Tautan (S-04):** ditangani. Seluruh navigator ada di dalam gerbang (`src/app/_layout.tsx`), dijaga test.
+- **Log:** hanya kode error.
+- **Izin:** pustaka biometrik menambah `USE_BIOMETRIC` dan `USE_FINGERPRINT` (izin biasa). Belum terlihat di manifest gabungan yang ada karena belum dibangun ulang. S-01 tetap berlaku untuk production.
+- **Dependensi:** `npm audit --omit=dev` tetap 11 (6 tinggi, 5 sedang), sama dengan S-06.
+
+## Tindak lanjut (Mbot, 2026-12-30)
+
+- F3-01, F3-02, F3-03, dan F3-04 sudah diperbaiki di kode; belum diuji di HP. F3-05 tetap (keputusan Bos).
+- Sisa risiko F3-01: di Android 9/10 (API 28-29) verifikasi pemilik saat data PIN hilang juga menerima biometrik kelas lemah, karena AndroidX tidak mendukung kelas kuat bersama kunci layar. HP Bos (Android 16) tidak terkena.

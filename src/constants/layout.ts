@@ -9,6 +9,9 @@ export const ICON_SIZE = { inline: 20, button: 24, add: 32, state: 48 } as const
 /** Sisi avatar di kepala Beranda dalam dp (DESIGN 2.6). */
 export const AVATAR_SIZE = 48
 
+/** Sisi logo di layar PIN dalam dp. */
+export const LOGO_SIZE = 64
+
 /** Lama gerak sheet dalam milidetik. */
 export const SHEET_DURATION = { open: 220, close: 160 } as const
 
@@ -62,6 +65,9 @@ export const FOOTER_GAP = 16
 
 /** Lama toast tampil dalam milidetik. */
 export const TOAST_DURATION = 3000
+
+/** Ketukan secepat ini pada konfirmasi kedua dianggap sisa ketukan ganda, dalam milidetik. */
+export const DOUBLE_TAP_GUARD_MS = 500
 
 /** Jarak toast dari tepi bawah area aman, agar berada di atas menu bawah (64 dp + 16 dp). */
 export const TOAST_BOTTOM_OFFSET = 80
