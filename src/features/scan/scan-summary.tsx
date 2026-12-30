@@ -1,10 +1,11 @@
 /** Kepala form hasil scan: foto kecil, ajakan memeriksa, dan "Foto ulang" (DESIGN L-07). */
 import { useState } from 'react'
-import { Image, View } from 'react-native'
+import { View } from 'react-native'
 
 import { AppText } from '@/components/app-text'
 import { Button } from '@/components/button'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { PhotoThumbnail } from '@/components/photo-thumbnail'
 import { FORM_TEXT, SCAN_TEXT } from '@/constants/texts'
 import type { Receipt } from '@/lib/validate-receipt'
 
@@ -34,12 +35,7 @@ export function ScanSummary({ photoUri, receipt, onRetake, isEdited }: ScanSumma
   return (
     <View className="gap-3">
       <View className="flex-row items-center gap-3">
-        <Image
-          accessibilityLabel={SCAN_TEXT.photo}
-          source={{ uri: photoUri }}
-          resizeMode="cover"
-          className="h-thumbnail w-thumbnail rounded-2xl bg-surface-muted"
-        />
+        <PhotoThumbnail uri={photoUri} />
         <View className="flex-1">
           <AppText accessibilityLiveRegion="polite">
             {isTotalUnread ? SCAN_TEXT.unreadTotal : SCAN_TEXT.check}
@@ -56,9 +52,9 @@ export function ScanSummary({ photoUri, receipt, onRetake, isEdited }: ScanSumma
       <ConfirmDialog
         isVisible={isConfirming}
         title={FORM_TEXT.discardTitle}
-        dangerLabel={FORM_TEXT.discard}
+        confirmLabel={FORM_TEXT.discard}
         safeLabel={FORM_TEXT.keepEditing}
-        onDanger={onRetake}
+        onConfirm={onRetake}
         onSafe={() => setIsConfirming(false)}
       />
     </View>

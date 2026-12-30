@@ -71,9 +71,9 @@ function FakeApp() {
       <ConfirmDialog
         isVisible={mockIsDialogOpen}
         title="Buang isian?"
-        dangerLabel="Buang"
+        confirmLabel="Buang"
         safeLabel="Lanjut mengisi"
-        onDanger={() => {}}
+        onConfirm={() => {}}
         onSafe={() => {}}
       />
     </>

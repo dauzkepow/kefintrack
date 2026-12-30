@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { CloseButton } from '@/features/scan/close-button'
+import { CloseButton } from '@/components/close-button'
 
 /** Prop CameraChecking: aksi tutup. */
 type CameraCheckingProps = {

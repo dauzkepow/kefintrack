@@ -5,6 +5,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import Database from 'better-sqlite3'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
+import { sql } from 'drizzle-orm'
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
@@ -12,8 +13,8 @@ import { ToastProvider } from '@/components/toast'
 import { seedDefaultCategories } from '@/db/seed'
 import type { AppDatabase } from '@/db/types'
 import { CameraScreen } from '@/features/scan/camera-screen'
-import { discardTempPhoto } from '@/services/photos'
-import { listTransactions } from '@/services/transactions'
+import { deletePhoto, discardTempPhoto, keepPhoto } from '@/services/photos'
+import { createTransaction, listTransactions } from '@/services/transactions'
 
 const mockDatabase: { current?: AppDatabase } = {}
 const mockGuard = { isActive: false }
@@ -51,6 +52,8 @@ jest.mock('@/services/photos', () => ({
   preparePhoto: jest.fn(async () => 'kecil.jpg'),
   discardTempPhoto: jest.fn(),
   readPhotoBase64: jest.fn(async () => 'ZGF0YQ=='),
+  keepPhoto: jest.fn(async () => 'simpan.jpg'),
+  deletePhoto: jest.fn(),
 }))
 jest.mock('@/services/settings', () => ({ getApiKey: jest.fn(async () => 'kunci-uji') }))
 
@@ -125,7 +128,7 @@ it('mengisi form dan tidak menyimpan apa pun sebelum "Simpan"', async () => {
   expect(screen.getByDisplayValue('Minimarket')).toBeOnTheScreen()
   expect(screen.getByDisplayValue('Belanja di Minimarket')).toBeOnTheScreen()
   expect(screen.getByText('Periksa dulu sebelum disimpan')).toBeOnTheScreen()
-  expect(screen.getByLabelText('Foto nota')).toHaveProp('source', { uri: 'kecil.jpg' })
+  expect(screen.getByTestId('photo-thumbnail')).toHaveProp('source', { uri: 'kecil.jpg' })
   expect(screen.queryByRole('button', { name: 'Foto ulang' })).toBeNull()
   expect(mockGuard.isActive).toBe(true)
   await expect(stored()).resolves.toHaveLength(0)
@@ -140,7 +143,7 @@ it('mengisi form dan tidak menyimpan apa pun sebelum "Simpan"', async () => {
       note: 'Belanja di Minimarket',
       occurredAt: new Date(2026, 11, 23, 14, 5).getTime(),
       source: 'scan',
-      photoFile: null,
+      photoFile: 'simpan.jpg',
     },
   ])
 })
@@ -187,4 +190,61 @@ it('menanyakan dulu sebelum "Foto ulang" membuang isian sendiri', async () => {
 
   expect(discardTempPhoto).toHaveBeenCalledWith('kecil.jpg')
   expect(screen.getByRole('button', { name: 'Potret' })).toBeOnTheScreen()
+})
+
+/** Mencatat lebih dulu pengeluaran yang sama dengan isi `RECEIPT`. */
+const storeSameExpense = () =>
+  createTransaction(mockDatabase.current as AppDatabase, {
+    type: 'expense',
+    amount: 52000,
+    occurredAt: new Date(2026, 11, 23, 8, 0).getTime(),
+    source: 'manual',
+  })
+
+it('memperingatkan transaksi ganda; "Batal" tidak menyimpan, "Tetap simpan" menyimpan', async () => {
+  await storeSameExpense()
+  await scanReceipt(RECEIPT)
+
+  await press('Simpan')
+
+  expect(screen.getByText('Mungkin sudah tercatat')).toBeOnTheScreen()
+  expect(screen.getByText('Sudah ada pengeluaran Rp52.000 pada tanggal ini.')).toBeOnTheScreen()
+  await press('Batal')
+  expect(screen.queryByText('Mungkin sudah tercatat')).toBeNull()
+  expect(screen.getByDisplayValue('52.000')).toBeOnTheScreen()
+  expect(keepPhoto).not.toHaveBeenCalled()
+  await expect(stored()).resolves.toHaveLength(1)
+
+  await press('Simpan')
+  await press('Tetap simpan')
+
+  expect(keepPhoto).toHaveBeenCalledTimes(1)
+  await expect(stored()).resolves.toHaveLength(2)
+})
+
+it('menghapus foto permanen bila database gagal menyimpan, dan form tetap ada', async () => {
+  jest.spyOn(console, 'warn').mockImplementation(() => {})
+  await scanReceipt(RECEIPT)
+  // Gagal setelah foto disalin.
+  jest.mocked(keepPhoto).mockImplementationOnce(async () => {
+    const database = mockDatabase.current as AppDatabase
+    database.run(sql`DROP TABLE transactions`)
+    return 'simpan.jpg'
+  })
+
+  await press('Simpan')
+
+  expect(deletePhoto).toHaveBeenCalledWith('simpan.jpg')
+  expect(screen.getByText('Gagal menyimpan. Coba lagi.')).toBeOnTheScreen()
+  expect(discardTempPhoto).not.toHaveBeenCalled()
+})
+
+it('memperbesar foto hasil scan dari form', async () => {
+  await scanReceipt(RECEIPT)
+
+  await fireEvent.press(screen.getByRole('imagebutton', { name: 'Foto nota' }))
+  expect(screen.getByTestId('zoom-area')).toBeOnTheScreen()
+  await press('Tutup')
+
+  expect(screen.queryByTestId('zoom-area')).toBeNull()
 })

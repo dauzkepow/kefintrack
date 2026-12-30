@@ -9,6 +9,7 @@ import { ScreenHeader } from '@/components/screen-header'
 import { FOOTER_GAP } from '@/constants/layout'
 import { FIELD_ERROR_TEXT, FORM_TEXT } from '@/constants/texts'
 import { ScanSummary, type ScanResult } from '@/features/scan/scan-summary'
+import { DuplicateDialog } from '@/features/transaksi/duplicate-dialog'
 import { TransactionFields } from '@/features/transaksi/transaction-fields'
 import {
   leaveScreen,
@@ -75,13 +76,13 @@ function getAmountFocusTime({ transaction, scan }: TransactionFormProps): Amount
  *
  * @param props `transaction` yang diubah; `scan` hasil scan nota; keduanya kosong berarti
  *   menambah manual.
- * @returns layar form beserta dialog "Buang isian?". Efek samping: menyimpan transaksi dan
- *   menutup layar.
+ * @returns layar form beserta dialog "Buang isian?" dan "Mungkin sudah tercatat". Efek samping:
+ *   menyimpan transaksi dan foto notanya, lalu menutup layar.
  */
 export function TransactionForm({ transaction, scan }: TransactionFormProps) {
   const insets = useSafeAreaInsets()
-  const { values, update, errorCode, isDirty, isEdited, isSaving, isSaved, save } =
-    useTransactionForm(transaction, scan?.receipt)
+  const form = useTransactionForm({ transaction, scan })
+  const { values, update, errorCode, isDirty, isEdited, isSaving, isSaved, save } = form
   const { scrollRef, onDateLayout, revealError } = useRevealError()
   const amountRef = useAmountFocus(getAmountFocusTime({ transaction, scan }))
   const { isConfirming, discard, keepEditing } = useDiscardGuard(isDirty, isSaved)
@@ -119,10 +120,15 @@ export function TransactionForm({ transaction, scan }: TransactionFormProps) {
       <ConfirmDialog
         isVisible={isConfirming}
         title={FORM_TEXT.discardTitle}
-        dangerLabel={FORM_TEXT.discard}
+        confirmLabel={FORM_TEXT.discard}
         safeLabel={FORM_TEXT.keepEditing}
-        onDanger={discard}
+        onConfirm={discard}
         onSafe={keepEditing}
+      />
+      <DuplicateDialog
+        duplicate={form.duplicate}
+        onConfirm={form.confirmDuplicate}
+        onCancel={form.cancelDuplicate}
       />
     </View>
   )

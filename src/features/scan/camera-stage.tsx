@@ -5,9 +5,9 @@ import { useState, type RefObject } from 'react'
 import { Image, StyleSheet, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { SCAN_TEXT } from '@/constants/texts'
+import { PHOTO_TEXT } from '@/constants/texts'
 import { CameraFooter } from '@/features/scan/camera-footer'
-import { CloseButton } from '@/features/scan/close-button'
+import { CloseButton } from '@/components/close-button'
 import { LiveCamera } from '@/features/scan/live-camera'
 import type { ScanState } from '@/features/scan/use-receipt-scan'
 
@@ -48,7 +48,7 @@ function Viewfinder(props: ViewfinderProps) {
     if (!scan.uri) return null
     return (
       <Image
-        accessibilityLabel={SCAN_TEXT.photo}
+        accessibilityLabel={PHOTO_TEXT.label}
         source={{ uri: scan.uri }}
         resizeMode="contain"
         style={StyleSheet.absoluteFill}

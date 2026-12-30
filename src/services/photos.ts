@@ -1,9 +1,12 @@
 /**
- * Foto nota (API.md bagian 3, PRD F-04): pengecilan dan pembersihan foto sementara.
+ * Foto nota (API.md bagian 3, PRD F-04): pengecilan, foto sementara, dan foto permanen.
  *
- * Foto sementara berada di folder cache aplikasi dan dihapus begitu tidak dipakai.
- * Penyimpanan permanen (`keepPhoto`, `deletePhoto`) menyusul bersama task 26.
+ * Foto sementara berada di folder cache aplikasi dan dihapus begitu tidak dipakai. Foto
+ * transaksi yang tersimpan berada di folder dokumen aplikasi: tidak disapu, tidak dibersihkan
+ * sistem saat penyimpanan menipis, dan tidak ikut cadangan awan. Database hanya menyimpan nama
+ * filenya (`photoFile`), karena alamat folder aplikasi bisa berubah.
  */
+import { randomUUID } from 'expo-crypto'
 import { Directory, File, Paths } from 'expo-file-system'
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 
@@ -16,12 +19,19 @@ export const PHOTO_QUALITY = 0.7
 
 // Nama folder di cache yang dipakai `expo-camera` dan `expo-image-manipulator` di Android.
 const TEMP_FOLDERS = ['Camera', 'ImageManipulator']
+// Folder foto permanen di dalam folder dokumen aplikasi.
+const PHOTO_FOLDER = 'receipts'
+// Nama dari database diperiksa agar isian seperti "../x" tidak pernah keluar dari folder foto.
+const PHOTO_FILE_PATTERN = /^[\w-]+\.jpg$/
+
+/** Menunjuk folder foto permanen. */
+const getPhotoFolder = () => new Directory(Paths.document, PHOTO_FOLDER)
 
 /**
- * Menghapus satu foto sementara. Gagal hapus tidak dilempar, agar tidak menghalangi alur scan;
- * sisanya disapu `clearTempPhotos`.
+ * Menghapus satu file foto, umumnya sementara. Gagal hapus tidak dilempar, agar tidak
+ * menghalangi alur scan; sisa foto sementara disapu `clearTempPhotos`.
  *
- * @param uri alamat file foto sementara.
+ * @param uri alamat file foto.
  * @returns tanpa nilai. Efek samping: menghapus file.
  */
 export function discardTempPhoto(uri: string): void {
@@ -98,5 +108,70 @@ export async function preparePhoto(uri: string): Promise<string> {
     // Lebih dulu dihapus: `release` yang melempar tidak boleh menyisakan foto asli.
     discardTempPhoto(uri)
     for (const nativeObject of nativeObjects) nativeObject.release()
+  }
+}
+
+/**
+ * Menyalin foto sementara menjadi foto permanen. Disalin, bukan dipindah, agar form masih
+ * memegang fotonya bila penyimpanan transaksi gagal dan diulang.
+ *
+ * @param tempUri alamat foto sementara.
+ * @returns `photoFile`, nama file yang disimpan di database. Efek samping: menulis file.
+ * @throws `AppError('UNKNOWN')` bila gagal disalin (misalnya penyimpanan penuh); tidak ada
+ *   file sisa.
+ */
+export async function keepPhoto(tempUri: string): Promise<string> {
+  const photoFile = `${randomUUID()}.jpg`
+  try {
+    getPhotoFolder().create({ intermediates: true, idempotent: true })
+    await new File(tempUri).copy(new File(getPhotoFolder(), photoFile))
+  } catch {
+    deletePhoto(photoFile)
+    throw new AppError('UNKNOWN')
+  }
+  return photoFile
+}
+
+/**
+ * Mencari foto permanen sebuah transaksi.
+ *
+ * @param photoFile nama file dari database.
+ * @returns alamat foto, atau `null` bila file tidak ada atau tidak bisa diperiksa. Efek
+ *   samping: mencatat kode error bila gagal.
+ */
+export function findPhoto(photoFile: string): string | null {
+  if (!PHOTO_FILE_PATTERN.test(photoFile)) return null
+  try {
+    const file = new File(getPhotoFolder(), photoFile)
+    return file.exists ? file.uri : null
+  } catch {
+    console.warn('UNKNOWN')
+    return null
+  }
+}
+
+/**
+ * Menghapus satu foto permanen. Gagal hapus tidak dilempar, karena transaksinya sudah terhapus.
+ *
+ * @param photoFile nama file dari database.
+ * @returns tanpa nilai. Efek samping: menghapus file.
+ */
+export function deletePhoto(photoFile: string): void {
+  const uri = findPhoto(photoFile)
+  if (uri) discardTempPhoto(uri)
+}
+
+/**
+ * Menghapus semua foto permanen, dipakai saat menghapus seluruh data.
+ *
+ * @returns tanpa nilai. Efek samping: menghapus folder foto.
+ * @throws `AppError('UNKNOWN')` bila gagal, agar pengguna tidak mengira foto sudah hilang.
+ */
+export function deleteAllPhotos(): void {
+  try {
+    const folder = getPhotoFolder()
+    if (folder.exists) folder.delete()
+  } catch {
+    throw new AppError('UNKNOWN')
   }
 }

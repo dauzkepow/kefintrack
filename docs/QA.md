@@ -752,3 +752,28 @@ Wajib dicek di HP: nota asli (total, tanggal dd/mm), skema diterima Gemini (400 
 Regresi pemecahan `use-scan-session.ts`: tidak ditemukan. Urutan efek, kunci ketukan ganda, nomor percobaan, pembatalan permintaan, dan pembuangan foto sama dengan sebelumnya (baca kode, test lulus).
 
 Tambahan: **T25-2 ditutup.** Bos memutuskan pesan "butuh internet" muncul setelah memotret; PRD F-04.4 sudah disesuaikan (PROJECT.md 30 Des), jadi F-04.4 **lulus** di jest. Yang masih terbuka hanya T25-3.
+
+## QA task 26, simpan dan lihat foto, peringatan ganda (30 Des 2026)
+
+`bash scripts/cek.sh`: 75 suite, 968 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". File system tiruan. **Belum diuji di HP.**
+
+| Kriteria | Hasil |
+|---|---|
+| F-04.2 pengeluaran tersimpan bersama fotonya, tidak ada yang tercatat sebelum "Simpan" | Lulus di jest |
+| F-04.3 foto bisa dilihat di detail | Lulus di jest (tampil, layar penuh, tutup, "Foto tidak ditemukan"). Cubit hanya diuji sebagai hitungan |
+| F-04.7 peringatan ganda, "Tetap simpan" / "Batal" | Lulus di jest, hanya untuk hasil scan (keputusan Bos) |
+| API.md transactions dan photos | Cocok menurut kode |
+
+Tanpa temuan (test atau baca kode): gagal salin atau gagal tulis database tidak meninggalkan foto; hapus transaksi menghapus baris lalu fotonya, gagal hapus baris mempertahankan foto; hapus kategori dan ubah transaksi tidak menyentuh foto; hapus data: gagal hapus folder foto memberi `ERASE_INCOMPLETE`, PIN tetap, bisa diulang; ketuk ganda "Simpan" dan "Tetap simpan" tertahan kunci ref; ganda dibandingkan menurut jenis, nominal, dan hari zona HP, tanpa biaya; nama file seperti `../x` ditolak `findPhoto` dan `deletePhoto`; dialog ganda dan penampil foto memakai `visible={... && !isCovered}` sehingga tidak tampil di atas layar kunci.
+
+### Temuan
+
+Tidak ada temuan kritis atau sedang. **Tidak ada yang wajib diperbaiki sekarang.** Semua dari membaca kode, belum direproduksi.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T26-1 | ringan | boleh ditunda | Penyimpanan HP penuh (atau foto sementara dibersihkan sistem), "Simpan" hasil scan | Penyebab jelas, atau bisa simpan tanpa foto | Hanya "Gagal menyimpan. Coba lagi."; form hasil scan tidak bisa disimpan sama sekali, isian harus diketik ulang lewat catat manual |
+| T26-2 | ringan | boleh ditunda | Aplikasi mati di antara salin foto dan tulis baris, atau di antara hapus baris dan hapus file; atau hapus file gagal | Tidak ada file yatim | File tertinggal di `receipts/` tanpa pembersih; baru hilang lewat "Hapus data" |
+| T26-3 | ringan (celah test) | task 27 | - | Ada test penampil foto tersembunyi saat terkunci | Belum ada; perlindungannya hanya terlihat di kode |
+
+Wajib dicek di HP: foto tetap ada setelah aplikasi ditutup dan diperbarui; cubit dan geser di layar penuh, tombol tutup dan ikon status bar terbaca; tombol Kembali Android menutup penampil; kunci aplikasi saat penampil dan dialog ganda terbuka; "Hapus data" benar-benar mengosongkan folder foto.

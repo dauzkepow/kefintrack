@@ -78,9 +78,9 @@ export function CategoryManager({ initialType }: CategoryManagerProps) {
         isVisible={removal.pending !== null}
         title={CATEGORY_TEXT.deleteTitle(removal.pending?.name ?? '')}
         message={CATEGORY_TEXT.deleteMessage}
-        dangerLabel={CATEGORY_TEXT.delete}
+        confirmLabel={CATEGORY_TEXT.delete}
         safeLabel={CATEGORY_TEXT.cancel}
-        onDanger={removal.remove}
+        onConfirm={removal.remove}
         onSafe={removal.cancel}
       />
     </View>

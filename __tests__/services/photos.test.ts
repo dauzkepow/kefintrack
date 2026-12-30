@@ -1,5 +1,14 @@
-/** Test pengecilan foto nota dan pembersihan foto sementara (file system tiruan). */
-import { clearTempPhotos, discardTempPhoto, preparePhoto, readPhotoBase64 } from '@/services/photos'
+/** Test pengecilan foto nota, foto sementara, dan foto permanen (file system tiruan). */
+import {
+  clearTempPhotos,
+  deleteAllPhotos,
+  deletePhoto,
+  discardTempPhoto,
+  findPhoto,
+  keepPhoto,
+  preparePhoto,
+  readPhotoBase64,
+} from '@/services/photos'
 
 const mockFiles = new Set<string>()
 const mockResize = jest.fn()
@@ -7,12 +16,20 @@ const mockSave = jest.fn()
 const mockRelease = jest.fn()
 let mockSize = { width: 3000, height: 4000 }
 
+jest.mock('expo-crypto', () => ({ randomUUID: () => 'nota-1' }))
 jest.mock('expo-file-system', () => {
   /** File atau folder tiruan; menghapus folder ikut menghapus isinya. */
   class Entry {
     uri: string
-    constructor(...parts: string[]) {
-      this.uri = parts.join('/')
+    constructor(...parts: (string | { uri: string })[]) {
+      this.uri = parts.map((part) => (typeof part === 'string' ? part : part.uri)).join('/')
+    }
+    create() {}
+    async copy(destination: { uri: string }) {
+      if (!this.exists) throw new Error('tidak ada')
+      mockFiles.add(destination.uri)
+      // Meniru penyimpanan penuh: file tujuan sempat terbentuk sebagian.
+      if (this.uri.includes('penuh')) throw new Error('penuh')
     }
     get exists() {
       return [...mockFiles].some((file) => file === this.uri || file.startsWith(`${this.uri}/`))
@@ -28,7 +45,7 @@ jest.mock('expo-file-system', () => {
       }
     }
   }
-  return { File: Entry, Directory: Entry, Paths: { cache: 'cache' } }
+  return { File: Entry, Directory: Entry, Paths: { cache: 'cache', document: 'doc' } }
 })
 jest.mock('expo-image-manipulator', () => ({
   SaveFormat: { JPEG: 'jpeg' },
@@ -133,4 +150,65 @@ it('tidak melempar saat file tidak ada atau gagal dihapus', () => {
 
   expect(warn).toHaveBeenCalledTimes(1)
   warn.mockRestore()
+})
+
+const KEPT = 'doc/receipts/nota-1.jpg'
+
+it('menyalin foto ke folder dokumen, di luar folder yang disapu', async () => {
+  mockFiles.add(RESULT)
+
+  await expect(keepPhoto(RESULT)).resolves.toBe('nota-1.jpg')
+  // Foto sementara masih dipegang form.
+  expect(mockFiles.has(RESULT)).toBe(true)
+  clearTempPhotos()
+
+  expect([...mockFiles]).toEqual([KEPT])
+  expect(findPhoto('nota-1.jpg')).toBe(KEPT)
+})
+
+it('tidak meninggalkan file sebagian bila penyalinan gagal', async () => {
+  mockFiles.add('cache/penuh.jpg')
+
+  await expect(keepPhoto('cache/penuh.jpg')).rejects.toMatchObject({ code: 'UNKNOWN' })
+
+  expect(mockFiles.has(KEPT)).toBe(false)
+})
+
+it('menghapus satu foto permanen', () => {
+  mockFiles.add(KEPT)
+
+  deletePhoto('nota-1.jpg')
+
+  expect(mockFiles.has(KEPT)).toBe(false)
+  expect(findPhoto('nota-1.jpg')).toBeNull()
+})
+
+it('mengabaikan nama file yang keluar dari folder foto', () => {
+  mockFiles.add('doc/receipts/../SQLite/kefintrack.db')
+
+  expect(findPhoto('../SQLite/kefintrack.db')).toBeNull()
+  deletePhoto('../SQLite/kefintrack.db')
+
+  expect(mockFiles.has('doc/receipts/../SQLite/kefintrack.db')).toBe(true)
+})
+
+it('menghapus semua foto permanen tanpa menyentuh dokumen lain', () => {
+  mockFiles.add(KEPT)
+  mockFiles.add('doc/SQLite/data.db')
+
+  deleteAllPhotos()
+  deleteAllPhotos()
+
+  expect([...mockFiles].filter((file) => file.startsWith('doc/'))).toEqual(['doc/SQLite/data.db'])
+})
+
+it('melempar bila folder foto gagal dihapus', () => {
+  mockFiles.add('doc/receipts/terkunci.jpg')
+  const remove = jest.spyOn(jest.requireMock('expo-file-system').Directory.prototype, 'delete')
+  remove.mockImplementationOnce(() => {
+    throw new Error('gagal')
+  })
+
+  expect(() => deleteAllPhotos()).toThrow('UNKNOWN')
+  remove.mockRestore()
 })

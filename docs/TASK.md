@@ -306,6 +306,9 @@ Aturan untuk semua task:
 - [ ] 75. [refaktor] Temuan tinjauan task 25 yang ditunda (ringan)
   Rincian: T25-3 scan dibatalkan tanpa pesan saat pindah aplikasi (perilaku dibiarkan, pesan bisa ditambah bila Bos mau); fitur scan dan transaksi saling impor (teruskan kepala form sebagai prop `header`); pecah use-receipt-scan.ts, use-scan-session.ts, dan `postToGemini`.
 
+- [ ] 76. [mobile] Temuan tinjauan task 26 yang ditunda (ringan)
+  Rincian: T26-1 penyimpanan HP penuh membuat hasil scan tak bisa disimpan tanpa foto; T26-2 foto yatim bila aplikasi mati di tengah simpan/hapus (tidak ada pembersih selain "Hapus data"). Saran Miku: hook useSaveTransaction; pecah createPinchZoom; pindahkan tipe ScanResult ke lib/.
+
 - [x] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
   - File: pengaturan, `src/services/settings.ts`
   - Langkah: isian tersembunyi + tombol lihat, simpan di SecureStore
@@ -330,7 +333,7 @@ Aturan untuk semua task:
   - Selesai bila: tidak ada yang tersimpan sebelum "Simpan"; bukan nota → total kosong
   - Belajar: JSON berskema | ubah contoh keterangan di prompt, bandingkan
 
-- [ ] 26. [mobile] Simpan foto, lihat foto, peringatan ganda (F-04.2, F-04.3, F-04.7) — cek: simpan hasil scan dua kali
+- [x] 26. [mobile] Simpan foto, lihat foto, peringatan ganda (F-04.2, F-04.3, F-04.7) — cek: simpan hasil scan dua kali
   - File: `src/services/photos.ts`, form, detail
   - Langkah: foto permanen saat Simpan, dihapus bersama transaksi; dialog "Mungkin sudah tercatat"
   - Selesai bila: foto bisa diperbesar; "Batal" tidak menyimpan. Termasuk `findSameAmountOnDate` dan hapus foto di `deleteTransaction` (API.md)

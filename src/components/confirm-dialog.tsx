@@ -1,4 +1,4 @@
-/** Modal konfirmasi aksi berbahaya (DESIGN bagian 5 dan 7). */
+/** Modal konfirmasi aksi, biasa atau berbahaya (DESIGN bagian 5 dan 7). */
 import { useContext } from 'react'
 import { Modal, View } from 'react-native'
 
@@ -12,9 +12,10 @@ type ConfirmDialogProps = {
   isVisible: boolean
   title: string
   message?: string
-  dangerLabel: string
+  confirmLabel: string
+  confirmVariant?: 'danger' | 'primary'
   safeLabel: string
-  onDanger: () => void
+  onConfirm: () => void
   onSafe: () => void
 }
 
@@ -24,16 +25,18 @@ type ConfirmDialogProps = {
  * disembunyikan, karena Modal yang dibuka belakangan tampil di atas Modal kunci.
  *
  * @param props `isVisible`; `title` pertanyaan; `message` akibatnya, bila perlu;
- *   `dangerLabel`, `onDanger` aksi berbahaya; `safeLabel`, `onSafe` batal.
+ *   `confirmLabel`, `onConfirm` aksi utama (`confirmVariant` `primary` bila tidak merusak);
+ *   `safeLabel`, `onSafe` batal.
  * @returns modal.
  */
 export function ConfirmDialog({
   isVisible,
   title,
   message,
-  dangerLabel,
+  confirmLabel,
+  confirmVariant = 'danger',
   safeLabel,
-  onDanger,
+  onConfirm,
   onSafe,
 }: ConfirmDialogProps) {
   const isMotionReduced = useReduceMotion()
@@ -54,7 +57,7 @@ export function ConfirmDialog({
             {title}
           </AppText>
           {message && <AppText tone="muted">{message}</AppText>}
-          <Button label={dangerLabel} variant="danger" onPress={onDanger} />
+          <Button label={confirmLabel} variant={confirmVariant} onPress={onConfirm} />
           <Button label={safeLabel} variant="secondary" onPress={onSafe} />
         </View>
       </View>

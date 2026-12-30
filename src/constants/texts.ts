@@ -40,10 +40,8 @@ export const SCAN_TEXT = {
   failed: 'Gagal. Coba lagi.',
   retry: 'Coba lagi',
   back: 'Kembali',
-  // Label pembaca layar untuk tombol tanpa teks dan foto (DESIGN bagian 9).
-  close: ADD_TEXT.close,
+  // Label pembaca layar untuk tombol tanpa teks (DESIGN bagian 9).
   capture: 'Potret',
-  photo: 'Foto nota',
   // Hasil scan (DESIGN L-07 dan bagian 7).
   check: 'Periksa dulu sebelum disimpan',
   unreadTotal: 'Total tidak terbaca. Isi sendiri atau foto ulang.',
@@ -55,6 +53,14 @@ export const SCAN_TEXT = {
     ...GEMINI_ERROR_TEXT,
     OFFLINE: 'Scan nota butuh internet',
   } as Partial<Record<ErrorCode, string>>,
+} as const
+
+/** Teks foto nota (DESIGN L-07, L-08, bagian 6 dan 9). */
+export const PHOTO_TEXT = {
+  // Label pembaca layar untuk foto dan tombol tutup layar penuh.
+  label: 'Foto nota',
+  close: ADD_TEXT.close,
+  missing: 'Foto tidak ditemukan',
 } as const
 
 /** Sapaan kepala Beranda; hanya di sini teks menyapa dan beremoji (DESIGN D-1 dan L-04). */
@@ -138,6 +144,11 @@ export const FORM_TEXT = {
   discardTitle: 'Buang isian?',
   discard: 'Buang',
   keepEditing: 'Lanjut isi',
+  duplicateTitle: 'Mungkin sudah tercatat',
+  duplicateMessage: (type: string, amount: string) =>
+    `Sudah ada ${type} ${amount} pada tanggal ini.`,
+  saveAnyway: 'Tetap simpan',
+  cancelSave: 'Batal',
 } as const
 
 /** Teks daftar transaksi (DESIGN L-05 dan bagian 6). */

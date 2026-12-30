@@ -1,9 +1,16 @@
 # Progres
 
 ## Status saat ini
-Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22-25 selesai, belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22-26 selesai (26 belum ditinjau), belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Task 26 — Simpan foto, lihat foto, peringatan ganda (Mbot)
+- Dikerjakan: foto nota disimpan permanen saat "Simpan" (folder dokumen `receipts/`), dibuang lagi bila gagal simpan, ikut terhapus bersama transaksi dan "Hapus data"; foto kecil di form dan detail bisa dibuka layar penuh, dicubit, dan digeser; "Foto tidak ditemukan"; dialog "Mungkin sudah tercatat".
+- File diubah: src/services/ (photos, transactions, auth), src/components/, src/features/transaksi/, src/features/scan/, src/lib/zoom.ts, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md
+- Keputusan (mohon dicek Bos): peringatan ganda hanya untuk hasil scan, bukan catat manual atau ubah; yang dibandingkan jenis dan nominal tanpa biaya; cubit memakai `PanResponder` bawaan, tanpa paket baru.
+- Hasil uji: `bash scripts/cek.sh` hijau, file system tiruan. Belum dicoba di HP. Tidak ada modul native atau paket baru.
+- Belum selesai: tinjauan Miku dan Owik; test dan security fase 4 (task 27).
+
 ### [2026-12-30] Task 25 — Nota menjadi isi form (Mbot)
 - Dikerjakan: foto dikirim ke Gemini dengan prompt dan skema JSON; jawaban diperiksa sebagai data tak dipercaya; form tambah terisi (sumber "Scan nota") dengan foto kecil dan "Periksa dulu sebelum disimpan"; total tidak terbaca membuka form kosong dengan "Foto ulang"; pesan gagal per penyebab; batal, terkunci, di belakang, atau keluar memutus permintaan dan membuang foto. T24-3 dan penghapusan foto asli sebelum `release` diperbaiki.
 - File diubah: src/features/scan/, src/features/transaksi/, src/services/ (scan, gemini, photos), src/lib/validate-receipt.ts, src/constants/, tailwind.config.js, __tests__/, docs/API.md, docs/PROGRESS.md
