@@ -244,3 +244,83 @@ Terbukti: hanya `salt:SHA-256(salt+PIN)` (salt acak 16 byte) di SecureStore, yan
 
 - F3-01, F3-02, F3-03, dan F3-04 sudah diperbaiki di kode; belum diuji di HP. F3-05 tetap (keputusan Bos).
 - Sisa risiko F3-01: di Android 9/10 (API 28-29) verifikasi pemilik saat data PIN hilang juga menerima biometrik kelas lemah, karena AndroidX tidak mendukung kelas kuat bersama kunci layar. HP Bos (Android 16) tidak terkena.
+
+# Pemeriksaan keamanan fase 4 (scan nota)
+
+Oleh Memeng, 2026-12-30, branch `task/22-fase4-scan-nota` (`git diff main`, task 22-26). Bagian keamanan task 27.
+
+Cara periksa: baca kode, sumber dependensi, manifest utama dan gabungan **debug** di `android/`, pola rahasia pada `git log --all -p`, `npm audit`, dan 12 suite jest terkait (264 lulus; bukan seluruh `cek.sh`). **Tidak** memanggil Gemini, build, adb, HP, atau Metro. APK release belum ada.
+
+Label: **Terbukti** = terlihat di kode, file, atau keluaran perintah. **Dugaan** = belum diuji.
+
+## Ringkasan
+
+Tidak ada temuan kritis, tinggi, atau sedang. **Tidak ada perbaikan kode yang wajib sebelum fase 4 di-merge.** Yang wajib: uji di HP (daftar di bawah) dan pemeriksaan APK sebelum APK harian dipakai.
+
+| No | Tingkat | Temuan | Status bukti | Kapan |
+|---|---|---|---|---|
+| F4-01 | Rendah | Foto nota permanen bisa menjadi file yatim | Terbukti (kode); kejadiannya dugaan | Boleh ditunda |
+| F4-02 | Rendah | Teks dari nota bisa memuat karakter kendali atau awalan rumus | Terbukti (kode) | Wajib di task export (fase 7) |
+| F4-03 | Rendah | API key asli di varian dev dan di papan klip | Dugaan | Kebiasaan pakai, tanpa kode |
+| F4-04 | Rendah | Kamera bisa tetap menyala di balik layar lain | Dugaan | Boleh ditunda, cek di HP |
+| F4-05 | Info | Foto langsung terkirim begitu tombol potret ditekan | Terbukti | Diterima (PRD) |
+
+## Temuan
+
+### F4-01 (Rendah) Foto permanen yatim
+- **Lokasi:** `src/services/transactions.ts` (`createTransactionWithPhoto`, `deleteTransaction`), `src/services/photos.ts` (`deletePhoto`).
+- **Terbukti:** foto disalin sebelum baris disimpan, dan gagal hapus foto hanya dicatat sebagai `UNKNOWN`. Tidak ada penyapu untuk `files/receipts`.
+- **Dugaan:** aplikasi ditutup paksa di antara keduanya, atau penghapusan file gagal (jarang).
+- **Dampak:** foto nota tertinggal di folder privat aplikasi walau transaksinya tidak ada. Tidak terbaca aplikasi lain dan tidak ikut cadangan. "Hapus data" tetap membuangnya.
+- **Saran:** saat aplikasi dimulai, hapus file di `receipts` yang tidak dirujuk `photo_file` mana pun. Perhatikan juga saat pulihkan backup (fase 6).
+
+### F4-02 (Rendah) Teks nota sebagai data tak dipercaya
+- **Lokasi:** `src/lib/validate-receipt.ts` (`toLine`).
+- **Terbukti:** toko dan keterangan hanya dirapikan spasinya dan dipotong. Karakter kendali non-spasi, pembalik arah teks (U+202E), dan awalan `=`, `+`, `-`, `@` lolos.
+- **Dampak sekarang:** hanya tampilan yang bisa membingungkan; ditampilkan sebagai teks, disimpan lewat query berparameter. **Dampak nanti:** teks berawalan `=` di file CSV/Excel bisa dijalankan sebagai rumus.
+- **Saran:** task export menulis semua teks (hasil scan **dan** ketikan) sebagai sel teks, bukan rumus, dengan test.
+
+### F4-03 (Rendah) API key di luar SecureStore
+- **Dugaan:** varian dev adalah build debug; lalu lintas jaringannya (termasuk header `x-goog-api-key`) bisa dilihat lewat alat dev bila HP tersambung ke komputer. Key yang ditempel juga bisa tertinggal di riwayat papan klip keyboard.
+- **Saran untuk Bos:** pakai key dari project Google tanpa penagihan (billing) agar kebocoran tidak menimbulkan biaya; hapus riwayat papan klip sesudah menempel; matikan debugging USB bila tidak dipakai. Bila key dicurigai bocor, cabut di AI Studio dan buat baru.
+
+### F4-04 (Rendah) Kamera di balik layar lain
+- **Lokasi:** `src/features/scan/camera-stage.tsx` (kamera dilepas hanya saat `isCovered`, bukan saat layar kehilangan fokus).
+- **Dugaan:** tautan `kefintrack://transaksi-form` saat kamera terbuka menumpuk form di atasnya, sehingga kamera tetap hidup di belakang. Tidak ada foto yang diambil atau dikirim tanpa ketukan.
+- **Saran:** lepas kamera bila layar tidak fokus (`useIsFocused`).
+
+### F4-05 (Info) Data yang dikirim ke Gemini
+- **Terbukti:** yang dikirim hanya foto (JPEG, sisi terpanjang 1280, 70%), instruksi tetap, dan skema jawaban. Tidak ada transaksi, nama panggilan, atau data pengguna lain. "Tes API key" hanya mengirim "Halo".
+- **Terbukti:** tidak ada layar konfirmasi antara potret dan kirim. PRD (Privasi) mencatat paket gratis bisa memakai kiriman untuk pengembangan Google dan Bos sudah menerima.
+- **Dugaan:** metadata EXIF tidak terbawa karena foto ditulis ulang; belum diperiksa pada file asli.
+- **Saran pakai:** potret notanya saja; hindari nomor kartu, KTP, atau dokumen lain di dalam bingkai.
+
+## Yang sudah aman (terbukti di kode)
+
+- **API key:** hanya di SecureStore (`gemini_api_key`), dikirim lewat header HTTPS, tidak di URL atau log; error asli dibuang. Tidak ada di `src/`, env, atau riwayat git (pola `AIza`, `AQ.`, `AT.`, private key: kosong). Isian tersembunyi, tertutup lagi saat pindah layar atau terkunci. "Hapus data" menghapusnya.
+- **Jawaban Gemini:** harus `isReceipt === true`; total bilangan bulat 1 sampai 999.999.999.999; tanggal tidak boleh sebelum 2000 atau di masa depan; jawaban rusak menjadi isian kosong. Tidak ada yang tersimpan tanpa "Simpan". Instruksi menolak perintah dari foto; kalaupun tertipu, akibatnya hanya isian salah yang masih Bos periksa.
+- **Kuota:** tidak ada pengulangan otomatis; ketuk ganda diabaikan; batas 30 detik.
+- **Foto sementara:** foto asli dihapus setelah dikecilkan (juga saat gagal); hasil kecil dihapus saat batal, foto ulang, tutup, atau simpan; sisa di cache disapu saat aplikasi dimulai. Setelah "Hapus data", isi aplikasi dilepas sehingga foto form ikut dibuang.
+- **Foto permanen:** `files/receipts` (privat), nama diperiksa polanya (tidak bisa keluar folder), ikut terhapus bersama transaksi. "Hapus data" menghapus folder sebelum PIN, jadi bila gagal data tetap terkunci.
+- **Cadangan:** `allowBackup=false` dan `dataExtractionRules` mengecualikan `file`, jadi foto tidak ikut cadangan awan atau pindah HP.
+- **Tautan dan kunci:** `/kamera` berada di dalam gerbang kunci; saat terkunci kamera dilepas, izin tidak diminta, scan berjalan dibatalkan. Foto layar penuh dan dialog (termasuk peringatan ganda) disembunyikan selama terkunci.
+
+## Izin dan dependensi
+
+- **Terbukti (manifest `android/`, debug):** `CAMERA` ditambah; `RECORD_AUDIO` tidak ada; `tools/apk-checks.js` menolak APK yang memintanya.
+- **Terbukti:** manifest gabungan debug masih memuat ML Kit barcode dan `datatransport`. `expo-dev-launcher` memasangnya `debugOnly`, dan `expo-camera` hanya `compileOnly` karena `expo.camera.barcode-scanner-enabled=false`.
+- **Dugaan:** APK release tidak memuatnya (kecuali satu `meta-data` `barcode_ui` yang tidak berbahaya). **Cek di APK harian:** `aapt dump xmltree <apk> AndroidManifest.xml` tidak memuat `datatransport` atau `BarcodeRegistrar`; izin sesuai S-01.
+- **Terbukti:** `npm audit --omit=dev` tetap 11 (6 tinggi, 5 sedang), paket yang sama dengan S-06. Paket baru (`expo-camera`, `expo-image-manipulator`, `expo-file-system`) tidak muncul di daftar.
+
+## Kuota gratis Gemini
+
+**Belum bisa dipastikan.** Dokumen proyek hanya menyebut model `gemini-3.5-flash-lite` paket gratis dan bahwa batasnya bisa berubah; tidak ada angka. Angka tidak dikarang di sini. Syarat task 27 "kuota gratis dicatat" masih terbuka: Bos melihat halaman batas pemakaian (rate limit) untuk key-nya di Google AI Studio, lalu angkanya dicatat beserta tanggalnya. Satu scan atau satu "Coba lagi" atau satu "Tes API key" = satu permintaan.
+
+## Uji di HP (bangun ulang varian Dev dulu)
+
+- [ ] Saat kamera, "Membaca nota...", form hasil scan, foto layar penuh, dan peringatan ganda terbuka: tinggal 1 menit, kunci menutupi semuanya, recents tidak memperlihatkan isi.
+- [ ] Saat terkunci buka `kefintrack-dev://kamera`: tetap layar kunci, indikator kamera tidak menyala.
+- [ ] Saat kamera terbuka buka `kefintrack-dev://transaksi-form`: lihat apakah indikator kamera tetap menyala (F4-04).
+- [ ] Batal, foto ulang, simpan, dan tutup paksa lalu buka: folder cache `Camera` dan `ImageManipulator` kosong.
+- [ ] Hapus transaksi berfoto dan "Hapus data": folder `files/receipts` kosong.
+

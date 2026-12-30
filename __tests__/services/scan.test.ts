@@ -60,6 +60,12 @@ it.each([
   ['diblokir tanpa isi', { candidates: [{ finishReason: 'SAFETY' }] }],
   ['teks bukan string', withText(5)],
   ['teks bukan JSON', withText('bukan json')],
+  ['badan berupa teks', 'halo'],
+  ['badan berupa daftar', []],
+  ['kandidat pertama null', { candidates: [null] }],
+  ['isi kandidat null', { candidates: [{ content: null }] }],
+  ['bagian kosong', { candidates: [{ content: { parts: [] } }] }],
+  ['teks berupa objek, bukan string JSON', withText({ isReceipt: true, total: 52000 })],
 ])('mengosongkan total untuk %s', async (_label, body) => {
   fetchMock.mockResolvedValue(reply(200, body))
 

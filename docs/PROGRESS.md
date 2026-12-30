@@ -1,9 +1,15 @@
 # Progres
 
 ## Status saat ini
-Fase 3 sudah di-merge (PR #16). Task 21 selesai: Bos menguji sidik jari di HP dan berjalan (2026-12-30). Fase 4 (task 22-27) sedang dikerjakan di branch `task/22-fase4-scan-nota`; task 22-26 selesai (26 belum ditinjau), belum dicek di HP. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 4 (task 22-26) selesai di branch `task/22-fase4-scan-nota`. Task 27: test dan pemeriksaan keamanan selesai (990 test, tidak ada temuan kritis/tinggi/sedang). Belum: angka kuota gratis Gemini dari Bos, uji scan di HP (maksimal 10 detik), lalu PR. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Task 27 bagian test (Mbot)
+- Dikerjakan: test jawaban Gemini dan badan error yang aneh, batas total, key tidak tampil atau tercatat saat scan gagal (tidak ada yang tersimpan), foto sementara terhapus setelah simpan dan saat aplikasi dimulai, "Tes API key" tanpa jawaban 30 detik, penampil foto tersembunyi saat terkunci (T26-3).
+- File diubah: __tests__/ saja (1 file baru, 6 diubah), docs/PROGRESS.md. Kode aplikasi tidak disentuh; tidak ditemukan bug baru.
+- Hasil uji: `bash scripts/cek.sh` hijau, 990 test lulus, `fetch` tiruan.
+- Belum selesai: pemeriksaan keamanan (agent security), batas 10 detik di HP, pencatatan kuota gratis Gemini.
+
 ### [2026-12-30] Task 26 — Simpan foto, lihat foto, peringatan ganda (Mbot)
 - Dikerjakan: foto nota disimpan permanen saat "Simpan" (folder dokumen `receipts/`), dibuang lagi bila gagal simpan, ikut terhapus bersama transaksi dan "Hapus data"; foto kecil di form dan detail bisa dibuka layar penuh, dicubit, dan digeser; "Foto tidak ditemukan"; dialog "Mungkin sudah tercatat".
 - File diubah: src/services/ (photos, transactions, auth), src/components/, src/features/transaksi/, src/features/scan/, src/lib/zoom.ts, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md

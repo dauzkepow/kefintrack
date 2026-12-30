@@ -304,10 +304,15 @@ Aturan untuk semua task:
   Rincian: ketuk ganda "Tutup"; pecah use-camera-access.ts dan use-photo-capture.ts (di atas 30 baris); satukan teks "Coba lagi" ganda. Cek di HP: `onCameraReady` benar-benar terpanggil.
 
 - [ ] 75. [refaktor] Temuan tinjauan task 25 yang ditunda (ringan)
-  Rincian: T25-3 scan dibatalkan tanpa pesan saat pindah aplikasi (perilaku dibiarkan, pesan bisa ditambah bila Bos mau); fitur scan dan transaksi saling impor (teruskan kepala form sebagai prop `header`); pecah use-receipt-scan.ts, use-scan-session.ts, dan `postToGemini`.
+  Rincian: T25-3 scan dibatalkan tanpa pesan saat pindah aplikasi (perilaku dibiarkan, pesan bisa ditambah bila Bos mau); fitur scan dan transaksi saling impor (teruskan kepala form sebagai prop `header`); pecah use-receipt-scan.ts, use-scan-session.ts, dan `postToGemini`. Di test: pindahkan `useRealTimers` (api-key.test) dan `mockRestore` (scan-flow.test) ke `afterEach`.
 
 - [ ] 76. [mobile] Temuan tinjauan task 26 yang ditunda (ringan)
   Rincian: T26-1 penyimpanan HP penuh membuat hasil scan tak bisa disimpan tanpa foto; T26-2 foto yatim bila aplikasi mati di tengah simpan/hapus (tidak ada pembersih selain "Hapus data"). Saran Miku: hook useSaveTransaction; pecah createPinchZoom; pindahkan tipe ScanResult ke lib/.
+
+- [ ] 77. [mobile] Temuan security fase 4 yang ditunda (rendah)
+  Rincian: F4-01 sapu foto nota yang tidak dirujuk transaksi mana pun (sekaligus T26-2); F4-04 matikan kamera saat layarnya tertutup layar lain (cek dulu di HP). Sebelum APK harian: pastikan APK tidak memuat datatransport/BarcodeRegistrar dan izinnya sesuai S-01.
+
+- [ ] 78. [mobile] F4-02: export menulis teks (mis. nama toko) sebagai teks, bukan rumus Excel. **Wajib digabung ke task export fase 7.**
 
 - [x] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
   - File: pengaturan, `src/services/settings.ts`

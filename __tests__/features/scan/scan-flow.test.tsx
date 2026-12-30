@@ -81,7 +81,7 @@ async function scanReceipt(answer: object, { isFirstReplyKept = false } = {}) {
       candidates: [{ content: { parts: [{ text: JSON.stringify(answer) }] } }],
     }),
   } as Response)
-  await render(
+  const view = await render(
     <SafeAreaProvider initialMetrics={METRICS}>
       <ToastProvider>
         <CameraScreen />
@@ -90,6 +90,7 @@ async function scanReceipt(answer: object, { isFirstReplyKept = false } = {}) {
   )
   await fireEvent.press(screen.getByRole('button', { name: 'Potret' }))
   await act(async () => jest.advanceTimersByTimeAsync(50))
+  return view
 }
 
 /** Isi database saat ini. */
@@ -248,3 +249,68 @@ it('memperbesar foto hasil scan dari form', async () => {
 
   expect(screen.queryByTestId('zoom-area')).toBeNull()
 })
+
+it('menghapus foto sementara setelah disimpan dan layar ditutup, foto permanen tetap', async () => {
+  const view = await scanReceipt(RECEIPT)
+  await press('Simpan')
+  await view.unmount()
+
+  expect(discardTempPhoto).toHaveBeenCalledWith('kecil.jpg')
+  expect(deletePhoto).not.toHaveBeenCalled()
+})
+
+/** Jawaban gagal tiruan yang badannya memantulkan API key. */
+const echoingKey = (status: number) =>
+  ({
+    ok: false,
+    status,
+    json: async () => ({ error: { message: 'API key not valid: kunci-uji' } }),
+  }) as Response
+
+it.each<[string, string, () => void]>([
+  [
+    'OFFLINE',
+    'Scan nota butuh internet',
+    () => fetchMock.mockRejectedValueOnce(new TypeError('gagal mengirim kunci-uji')),
+  ],
+  [
+    'KEY_INVALID',
+    'API key salah atau ditolak Gemini',
+    () => fetchMock.mockResolvedValueOnce(echoingKey(400)),
+  ],
+  [
+    'QUOTA_EXCEEDED',
+    'Kuota Gemini habis. Coba lagi nanti.',
+    () => fetchMock.mockResolvedValueOnce(echoingKey(429)),
+  ],
+  [
+    'TIMEOUT',
+    'Gemini tidak menjawab dalam 30 detik',
+    () =>
+      fetchMock.mockImplementationOnce(
+        (_url: string, { signal }: RequestInit) =>
+          new Promise((_, reject) => {
+            signal?.addEventListener('abort', () => reject(new Error('kunci-uji')))
+          }),
+      ),
+  ],
+])(
+  '%s: tidak menyimpan apa pun dan key tidak tampil atau tercatat',
+  async (code, message, fail) => {
+    const spies = (['log', 'info', 'warn', 'error'] as const).map((method) =>
+      jest.spyOn(console, method).mockImplementation(() => {}),
+    )
+    fetchMock.mockReset()
+    fail()
+    await scanReceipt(RECEIPT, { isFirstReplyKept: true })
+    if (code === 'TIMEOUT') await act(async () => jest.advanceTimersByTimeAsync(30_000))
+
+    expect(screen.getByText(message)).toBeOnTheScreen()
+    expect(screen.queryByText(/kunci-uji/)).toBeNull()
+    // Hanya kode error yang dicatat: tanpa key, isi foto, atau pesan asli.
+    expect(spies.flatMap((spy) => spy.mock.calls)).toEqual([[code]])
+    expect(keepPhoto).not.toHaveBeenCalled()
+    await expect(stored()).resolves.toHaveLength(0)
+    spies.forEach((spy) => spy.mockRestore())
+  },
+)

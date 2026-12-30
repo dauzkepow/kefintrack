@@ -265,6 +265,27 @@ describe('Tes API key', () => {
     expect(screen.queryByText('Tes butuh internet')).toBeNull()
   })
 
+  it('tidak ada jawaban 30 detik: pesan tampil, "Coba lagi", key lama tetap', async () => {
+    jest.useFakeTimers()
+    fetchMock.mockImplementation(
+      (_url: string, { signal }: RequestInit) =>
+        new Promise((_, reject) => {
+          signal?.addEventListener('abort', () => reject(new Error('Aborted')))
+        }),
+    )
+    await renderSection()
+    await fireEvent.changeText(field(), NEW_KEY)
+
+    await press('Tes API key')
+    await act(async () => jest.advanceTimersByTimeAsync(30_000))
+
+    expect(screen.getByText('Gemini tidak menjawab dalam 30 detik')).toBeOnTheScreen()
+    expect(screen.getByRole('button', { name: 'Coba lagi' })).toBeOnTheScreen()
+    expect(mockStore.get('gemini_api_key')).toBe(OLD_KEY)
+    expect(loggedText()).not.toContain(NEW_KEY)
+    jest.useRealTimers()
+  })
+
   it('isian kosong: pesan tanpa memakai jaringan', async () => {
     mockStore.clear()
     await renderSection()

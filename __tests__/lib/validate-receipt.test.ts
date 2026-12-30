@@ -38,6 +38,7 @@ it.each([
   '"teks"',
   answer({ isReceipt: false }),
   answer({ isReceipt: 'true' }),
+  answer({ isReceipt: 1 }),
 ])('mengosongkan semuanya untuk jawaban %j', (text) => {
   expect(parseReceipt(text, NOW)).toEqual(EMPTY)
 })
@@ -86,6 +87,12 @@ it('menjadikan teks satu baris dan memotongnya sepanjang isian tanpa merusak emo
   expect(receipt.store).toBe('Toko Maju Jaya')
   expect(receipt.note).toBe('a'.repeat(199))
   expect(parseReceipt(answer({ store: 'b'.repeat(500) }), NOW).store).toHaveLength(100)
+})
+
+it('menerima total tepat di batas, menolak angka tak terhingga', () => {
+  expect(parseReceipt(answer({ total: 999_999_999_999 }), NOW).amount).toBe(999_999_999_999)
+  // `1e400` sah sebagai JSON tetapi terbaca `Infinity`.
+  expect(parseReceipt('{"isReceipt":true,"total":1e400}', NOW).amount).toBeNull()
 })
 
 it('mengabaikan properti tambahan', () => {

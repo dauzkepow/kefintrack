@@ -55,6 +55,28 @@ it.each([
   await expect(testApiKey(KEY)).rejects.toMatchObject({ code })
 })
 
+it.each([
+  ['berupa teks', 'Bad Request'],
+  ['error bernilai null', { error: null }],
+  ['details bukan daftar', { error: { details: 'API_KEY_INVALID' } }],
+  ['reason bukan teks', { error: { details: [{ reason: 7 }] } }],
+  ['message bukan teks', { error: { message: 42 } }],
+])('badan error 400 yang aneh (%s) menjadi UNKNOWN, bukan crash', async (_label, body) => {
+  fetchMock.mockResolvedValue(reply(400, body))
+
+  await expect(testApiKey(KEY)).rejects.toMatchObject({ code: 'UNKNOWN' })
+})
+
+it('badan error 400 yang bukan JSON menjadi UNKNOWN', async () => {
+  fetchMock.mockResolvedValue({
+    ok: false,
+    status: 400,
+    json: async () => Promise.reject(new SyntaxError('<html>')),
+  } as unknown as Response)
+
+  await expect(testApiKey(KEY)).rejects.toMatchObject({ code: 'UNKNOWN' })
+})
+
 it('kegagalan jaringan menjadi OFFLINE tanpa membawa pesan asli', async () => {
   fetchMock.mockRejectedValue(new TypeError(`Network request failed ${KEY}`))
 
