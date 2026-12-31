@@ -1,7 +1,7 @@
 # Progres
 
 ## Status saat ini
-Fase 4 (task 22-26) selesai di branch `task/22-fase4-scan-nota`. Task 27: test dan pemeriksaan keamanan selesai (990 test, tidak ada temuan kritis/tinggi/sedang). Belum: angka kuota gratis Gemini dari Bos, uji scan di HP (maksimal 10 detik), lalu PR. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 4 (task 22-26) selesai di branch `task/22-fase4-scan-nota`. Task 27: test dan pemeriksaan keamanan selesai (990 test, tidak ada temuan kritis/tinggi/sedang). PR dibuat atas permintaan Bos yang sedang tidak di lokasi. Belum: angka kuota gratis Gemini dan uji scan di HP (maksimal 10 detik); task 27 belum dicentang. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
 ### [2026-12-30] Task 27 bagian test (Mbot)
