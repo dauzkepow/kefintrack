@@ -6,6 +6,7 @@ const LINKABLE_PATHS = [
   /^transaksi\/[^/]+$/,
   /^transaksi-form$/,
   /^kategori$/,
+  /^kamera$/,
   /^ganti-pin$/,
   /^pengaturan$/,
   /^tanya$/,

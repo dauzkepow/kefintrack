@@ -1,9 +1,52 @@
 # Progres
 
 ## Status saat ini
-Fase 3 (task 17-20) selesai di branch `task/17-fase3-kunci`, menunggu Bos merge. Task 21: test dan pemeriksaan keamanan selesai; uji HP sebagian: Kefintrack Dev terbuka, PIN jalan, data lama ada (sidik jari belum diuji karena belum didaftarkan di HP). Layar merah EventEmitter sempat muncul dan hilang setelah Metro dimulai ulang dengan --clear (dugaan: cache Metro basi). Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
+Fase 4 (task 22-26) selesai di branch `task/22-fase4-scan-nota`. Task 27: test dan pemeriksaan keamanan selesai (990 test, tidak ada temuan kritis/tinggi/sedang). PR dibuat atas permintaan Bos yang sedang tidak di lokasi. Belum: angka kuota gratis Gemini dan uji scan di HP (maksimal 10 detik); task 27 belum dicentang. Sisa lama: task 60, 62, 63, 64, dan APK harian (task 11, keystore ditunda Bos).
 
 ## Riwayat
+### [2026-12-30] Task 27 bagian test (Mbot)
+- Dikerjakan: test jawaban Gemini dan badan error yang aneh, batas total, key tidak tampil atau tercatat saat scan gagal (tidak ada yang tersimpan), foto sementara terhapus setelah simpan dan saat aplikasi dimulai, "Tes API key" tanpa jawaban 30 detik, penampil foto tersembunyi saat terkunci (T26-3).
+- File diubah: __tests__/ saja (1 file baru, 6 diubah), docs/PROGRESS.md. Kode aplikasi tidak disentuh; tidak ditemukan bug baru.
+- Hasil uji: `bash scripts/cek.sh` hijau, 990 test lulus, `fetch` tiruan.
+- Belum selesai: pemeriksaan keamanan (agent security), batas 10 detik di HP, pencatatan kuota gratis Gemini.
+
+### [2026-12-30] Task 26 — Simpan foto, lihat foto, peringatan ganda (Mbot)
+- Dikerjakan: foto nota disimpan permanen saat "Simpan" (folder dokumen `receipts/`), dibuang lagi bila gagal simpan, ikut terhapus bersama transaksi dan "Hapus data"; foto kecil di form dan detail bisa dibuka layar penuh, dicubit, dan digeser; "Foto tidak ditemukan"; dialog "Mungkin sudah tercatat".
+- File diubah: src/services/ (photos, transactions, auth), src/components/, src/features/transaksi/, src/features/scan/, src/lib/zoom.ts, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md
+- Keputusan (mohon dicek Bos): peringatan ganda hanya untuk hasil scan, bukan catat manual atau ubah; yang dibandingkan jenis dan nominal tanpa biaya; cubit memakai `PanResponder` bawaan, tanpa paket baru.
+- Hasil uji: `bash scripts/cek.sh` hijau, file system tiruan. Belum dicoba di HP. Tidak ada modul native atau paket baru.
+- Belum selesai: tinjauan Miku dan Owik; test dan security fase 4 (task 27).
+
+### [2026-12-30] Task 25 — Nota menjadi isi form (Mbot)
+- Dikerjakan: foto dikirim ke Gemini dengan prompt dan skema JSON; jawaban diperiksa sebagai data tak dipercaya; form tambah terisi (sumber "Scan nota") dengan foto kecil dan "Periksa dulu sebelum disimpan"; total tidak terbaca membuka form kosong dengan "Foto ulang"; pesan gagal per penyebab; batal, terkunci, di belakang, atau keluar memutus permintaan dan membuang foto. T24-3 dan penghapusan foto asli sebelum `release` diperbaiki.
+- File diubah: src/features/scan/, src/features/transaksi/, src/services/ (scan, gemini, photos), src/lib/validate-receipt.ts, src/constants/, tailwind.config.js, __tests__/, docs/API.md, docs/PROGRESS.md
+- Foto sementara: hidup selama form hasil scan terbuka, dihapus saat form ditutup (juga sesudah "Simpan"). Belum disimpan permanen sampai task 26.
+- Keputusan (mohon dicek Bos): terkunci atau aplikasi di belakang saat "Membaca nota..." membatalkan scan; error server lain (500, 503, 404) menampilkan "Gagal. Coba lagi." dan hanya jawaban 2xx yang rusak atau bukan nota yang membuka form dengan total kosong (Bos, T25-1); setiap pesan gagal juga punya "Foto ulang"; foto kecil belum bisa diperbesar (task 26).
+- Hasil uji: `bash scripts/cek.sh` hijau, `fetch` tiruan. Belum dicoba dengan Gemini asli atau di HP.
+- Belum selesai: simpan foto, lihat foto, peringatan ganda (task 26).
+
+### [2026-12-30] Task 24 — Kamera dan pengecilan foto (Mbot)
+- Dikerjakan: "Scan nota" membuka layar kamera (L-10); izin diminta saat layar dibuka; ditolak menampilkan "Buka pengaturan HP"; foto 1280 px JPEG 70% tampil diam dengan "Batal"; kamera mati selama terkunci atau di belakang; foto sementara dihapus saat batal, tutup, gagal, dan saat aplikasi dimulai.
+- File diubah: src/app/, src/features/scan/, src/features/tambah/, src/services/photos.ts, src/constants/texts.ts, src/lib/system-path.ts, app.config.ts, tailwind.config.js, tools/apk-checks.js, package.json, package-lock.json, __tests__/, docs/API.md, docs/PROJECT.md, docs/PROGRESS.md
+- Keputusan: mikrofon dan barcode scanner dimatikan di plugin; APK harian yang meminta `RECORD_AUDIO` ditolak pemeriksa. "Batal" setelah memotret kembali ke kamera (DESIGN tidak menyebut; mohon dicek Bos).
+- Hasil uji: `bash scripts/cek.sh` hijau; manifest gabungan varian dev hanya bertambah `CAMERA`. Belum dicoba di HP.
+- Tinjauan (Miku, Owik): 2 temuan Wajib dan T24-1, T24-2, T24-4, T24-5 diperbaiki (tombol "Potret" menunggu kamera siap). T24-3 di task 25.
+- Belum selesai: pembacaan nota oleh Gemini (task 25); "Membaca nota..." sementara hanya tampil selama foto diolah.
+
+### [2026-12-30] Task 23 — Klien Gemini dan "Tes API key" (Mbot)
+- Dikerjakan: `testApiKey` dengan batas 30 detik dan peta error; tombol "Tes API key" ("Mengetes...", pesan per penyebab, "Coba lagi" / "Periksa API key"); T22-3: kutip dan `=` ditolak, tempelan ke key tersembunyi mengganti key lama.
+- File diubah: src/services/gemini.ts, src/lib/, src/features/pengaturan/, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md
+- Keputusan: tes memakai isi isian; key yang diterima langsung disimpan (mohon dicek Bos). Test "semua ASCII tampak" tidak lagi memuat tanda kutip karena aturannya diperketat.
+- Hasil uji: `bash scripts/cek.sh` hijau, 808 test lulus, `fetch` tiruan. Belum dicoba dengan Gemini asli atau di HP.
+- Belum selesai: tombol "Isi di Pengaturan" dan "Catat manual" dipakai scan (task 25).
+
+### [2026-12-30] Task 22 — API key Gemini di Pengaturan (Mbot)
+- Dikerjakan: kelompok "Scan dan chatbot" di Pengaturan: isian tersembunyi, tombol lihat, "Simpan"; `getApiKey`/`setApiKey` di SecureStore; hapus data memakai nama entri yang sama.
+- File diubah: src/services/, src/lib/validate-api-key.ts, src/features/pengaturan/, src/components/text-field.tsx, src/app/(tabs)/pengaturan.tsx, src/constants/texts.ts, __tests__/, docs/API.md, docs/PROGRESS.md
+- Keputusan: isian kosong ditolak ("API key belum diisi") dan key lama tetap; hanya spasi dan baris baru yang dibuang, selain ASCII tampak ditolak; key tersembunyi lagi saat pindah menu atau terkunci.
+- Tinjauan (Miku, Owik): `readSecure`/`writeSecure` dipindah ke src/services/secure-store.ts; T22-1 dan T22-2 diperbaiki; API.md bagian 3 diperbarui.
+- Belum selesai: "Tes API key" (task 23); belum dicek di HP.
+
 ### [2026-12-30] Fase 3 — Kunci keamanan (task 17-20, task 21 sebagian)
 - Dikerjakan: PIN 6 digit, layar kunci (terkunci setelah 1 menit ditinggal), sidik jari/wajah kelas kuat, ganti PIN, lupa PIN dan hapus data; temuan Miku, Owik, dan Memeng diperbaiki.
 - Hasil uji: `bash scripts/cek.sh` hijau, 730 test lulus. Belum diuji di HP.

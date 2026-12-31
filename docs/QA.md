@@ -578,3 +578,202 @@ Belum diukur: waktu tampil layar Transaksi setelah dibuka ulang, dan hapus kateg
 | P3-7 | Tautan `kefintrack:///` melepas form terisi tanpa dialog |
 
 Wajib dicek di HP: urutan kunci terhadap sheet/dialog, tombol Kembali, dialog biometrik saat aplikasi ditinggal, pratinjau recents, hapus data.
+
+## QA task 22, API key Gemini di Pengaturan (30 Des 2026)
+
+`bash scripts/cek.sh`: 66 suite, 744 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". **Belum diuji di HP.**
+
+| Kriteria | Hasil |
+|---|---|
+| Task 22: simpan, buka lagi, masih ada dan tersembunyi | Lulus di jest (pasang ulang komponen, SecureStore tiruan). Tutup aplikasi sungguhan belum diuji |
+| Task 22: key tidak muncul di log atau repo | Lulus (jest gagal tulis, baca kode, pemindai rahasia) |
+| PRD: key terenkripsi, tidak ikut backup | Dari kode: SecureStore, `allowBackup=false`. Tidak diuji di HP |
+| Hapus data ikut menghapus key | Lulus di jest |
+| F-04.9 pesan error "Tes API key" | **Belum bisa diuji**, tombol "Tes" ada di task 23. Task 22 hanya menolak key kosong saat "Simpan" (lulus di jest) |
+| DESIGN L-14 | Isian, tombol lihat, "Simpan" cocok menurut kode; "Tes API key" task 23 |
+
+Uji tambahan: hanya regex pembersih yang dijalankan di memori (`node -e`). Probe komponen (ketuk berulang, key sangat panjang, ketik saat menyimpan) tidak dijalankan karena izin perintahnya ditolak; hasil di bawah yang bertanda "dari kode" belum dibuktikan.
+
+### Temuan
+
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T22-1 | sedang (dijalankan: regex) | **sekarang** | Simpan key yang memuat U+200E, U+00AD, U+202C, U+2066, U+0000, tanda kutip pintar, atau emoji (`src/lib/validate-api-key.ts`) | Dibuang atau ditolak | Diterima dan "API key disimpan"; isian berisi U+200E saja juga dianggap terisi. Perkiraan untuk task 23: karakter non-ASCII membuat header `fetch` gagal dan bisa terbaca sebagai "butuh internet". Usul: hanya terima ASCII yang tampak |
+| T22-2 | ringan (dari kode) | **sekarang** (murah) | Ketuk mata, pindah menu lalu kembali, atau tinggalkan aplikasi 1 menit lalu buka kunci | Tersembunyi lagi | `isRevealed` tidak pernah direset selain oleh "Simpan"; tab dan isi di balik kunci tetap terpasang, jadi key tetap terlihat |
+| T22-3 | ringan (dari kode) | task 23 | Isian sudah fokus, ketuk lagi di dalam teks tersembunyi, lalu tempel | Key lama terganti | `selectTextOnFocus` hanya bekerja saat mulai fokus; tempelan bisa tersisip ke key lama dan tersimpan. Hal sama untuk `"..."` atau `GEMINI_API_KEY=...` (dijalankan: diterima). "Tes API key" akan menangkapnya |
+| T22-4 | ringan (dari kode) | boleh ditunda | Tekan "Simpan", ubah isian sebelum penulisan selesai | Ketikan baru tetap | `use-api-key-form.ts` `setValue(cleanApiKey(value))` menimpa dengan nilai lama |
+| T22-5 | ringan (dari kode) | boleh ditunda | Tempel teks sangat panjang (mis. satu dokumen), "Simpan" | Ditolak atau dibatasi | Tidak ada `maxLength` maupun batas di validasi |
+| T22-6 | ringan (dari kode) | boleh ditunda | `getItemAsync` selalu melempar (entri rusak) | Key bisa diisi ulang | Isian diganti "Coba lagi" terus; key baru tidak bisa dimasukkan |
+| T22-7 | ringan (dari kode) | boleh ditunda | Hapus data gagal sebagian (`ERASE_INCOMPLETE`), lalu masuk dengan PIN lama, buka Pengaturan | Isian sesuai SecureStore | Isian lama di memori tetap tampil dan bisa disimpan ulang |
+
+Celah test: kunci ketuk ganda (`isSaveLocked`) belum punya test. API.md bagian 3 belum mencatat error `getApiKey` (`DB_READ_FAILED`) dan `setApiKey` (`KEY_MISSING`, `DB_WRITE_FAILED`).
+
+Wajib dicek di HP: simpan lalu tutup aplikasi penuh; tempel dari AI Studio; tombol mata (huruf dan posisi kursor); keyboard tidak menutupi isian dan "Simpan"; menu bawah saat keyboard terbuka.
+
+### Verifikasi ulang task 22 (30 Des 2026)
+
+`bash scripts/cek.sh`: 66 suite, 764 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Belum diuji di HP.
+
+| No | Status |
+|---|---|
+| T22-1 | **Selesai.** Hanya ASCII tampak yang diterima; karakter tak tampak saja = `KEY_MISSING`, disisipkan atau kutip pintar = `KEY_INVALID`, key lama tetap (test) |
+| T22-2 | **Selesai di jest.** Tersembunyi setelah kehilangan fokus dan saat tertutup kunci (`use-reveal.ts`). Pindah menu memakai `useFocusEffect` tiruan, jadi cek juga di HP |
+| T22-3 s.d. T22-7 | Masih terbuka (ringan). Di T22-3, kutip pintar sekarang ditolak; kutip lurus dan `GEMINI_API_KEY=...` masih diterima |
+| T22-8 (baru, ringan) | Boleh ditunda. Simpan key berkarakter salah menampilkan "API key salah atau ditolak Gemini" padahal Gemini belum dihubungi; DESIGN belum punya teks khusus format |
+
+Regresi: tidak ditemukan. `readSecure`/`writeSecure` pindah ke `src/services/secure-store.ts` dengan isi sama; test kategori hanya menambah tiruan `useFocusEffect`. `docs/API.md` sudah mencatat error `getApiKey`/`setApiKey`. Test kunci ketuk ganda masih belum ada.
+
+## QA task 23, klien Gemini dan "Tes API key" (30 Des 2026)
+
+`bash scripts/cek.sh`: 68 suite, 804 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Tidak ada panggilan ke API sungguhan. **Belum diuji di HP dan belum dengan key asli.**
+
+| Kriteria | Hasil |
+|---|---|
+| F-04.8 key diterima, tampil pesan berhasil | Lulus di jest (`fetch` tiruan) |
+| F-04.9 key kosong, tidak sesuai, tanpa internet, kuota | Lulus di jest |
+| F-04.9 tidak ada jawaban 30 detik | Lulus di jest tingkat service; tampilan pesan `TIMEOUT` di layar tidak punya test |
+| F-04.6 bagian "saat scan" (kamera, key, kuota, 30 detik) | **Belum bisa diuji** (task 24-25) |
+| API.md bagian 5: URL, header, timeout, peta status | Lulus di jest dan cocok menurut kode |
+| DESIGN L-14 dan bagian 7: teks, "Mengetes...", tombol lanjutan | Cocok menurut kode. "Periksa API key" (memindah fokus) tidak punya test |
+| Key tidak di URL, badan, atau log | Lulus (jest, baca kode) |
+
+Kasus tidak normal yang sesuai harapan: ketuk ganda saat tes (test), 400/401/403/404/429/500/503 (test), badan error bukan JSON atau bentuk aneh menjadi `UNKNOWN` (test dan baca kode), tes gagal tidak menimpa key lama (test), mengetik satu per satu tidak terkena aturan tempel (dijalankan di memori).
+
+### Temuan
+
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T23-1 | sedang (fungsi dijalankan di memori) | **sekarang** | Isian tersembunyi berisi draf pendek, mis. `AIza` atau `A`. Pilih semua (fokus ulang), tempel key utuh. Atau: ketik `AIza`, lalu tempel sisanya | Key utuh 39 huruf | `replaceOnPaste` membuang awalan: 39 menjadi 35 atau 38 huruf, tanpa tanda. "Simpan" menyimpan key rusak. Usul: terapkan hanya bila isi lama sepanjang key (mis. `previous.length >= 20`), dan tambahkan test |
+| T23-2 | ringan (dari kode, tidak direproduksi) | boleh ditunda, murah | Tes sedang berjalan, aplikasi terkunci, "Lupa PIN", hapus data, lalu Gemini menjawab 200 | Key tetap terhapus | `test()` tetap memanggil `persist` walau komponen sudah dilepas, jadi key tertulis lagi. Peluang sangat kecil karena batas 30 detik |
+| T23-3 | ringan (dari kode) | boleh ditunda | Tekan "Tes", pindah menu atau kunci aplikasi sebelum jawaban datang | Hasil terlihat saat kembali | Key tetap disimpan; pesan berhasil hanya toast, jadi hilang bila tertutup kunci. `Keyboard.dismiss` bisa menutup keyboard di layar lain |
+| T23-4 | ringan (dari kode) | boleh ditunda | Gemini menerima key, penulisan SecureStore gagal | Jelas bahwa key sah tetapi belum tersimpan | Hanya "Gagal menyimpan. Coba lagi."; pesan berhasil F-04.8 tidak tampil |
+| T23-5 | ringan (dari kode) | boleh ditunda | Gemini menjawab 404 (model diganti) atau 5xx | Penyebab disebut (F-04.9) | "Gagal. Coba lagi." (sesuai API.md; DESIGN tidak punya teks khusus) |
+
+Catatan keputusan: "Tes API key" yang berhasil langsung menyimpan isi isian. Ini tertulis di API.md, tetapi toast tidak menyebut "disimpan". Bila ini keputusan Bos, catat di PROJECT.md.
+
+Wajib dicek di HP: key asli benar dan salah, mode pesawat, tempel dari AI Studio saat tersembunyi (isi dan posisi kursor), tombol "Periksa API key" memunculkan keyboard.
+
+### Verifikasi ulang task 23 (30 Des 2026)
+
+`bash scripts/cek.sh`: 68 suite, 808 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Belum diuji di HP.
+
+| No | Status |
+|---|---|
+| T23-1 | **Selesai.** Isi lama di bawah 20 karakter tidak lagi diganti; ketiga kasus laporan punya test |
+| T23-2 | **Selesai.** `runTest` bernilai `false` bila komponen sudah dilepas, jadi key tidak ditulis lagi (test lepas komponen sebelum jawaban) |
+| T23-3 s.d. T23-5 | Masih terbuka (ringan) |
+| T23-6 (baru, ringan, dari kode) | Boleh ditunda. Isian berisi key terpotong 20 karakter atau lebih, pilih semua, tempel key utuh yang diawali teks sama dan minimal 20 karakter lebih panjang: awalannya ikut terbuang. Hanya mungkin untuk key panjang; "Tes API key" akan menolaknya |
+
+Regresi: tidak ditemukan. Nama model pindah ke `src/constants/gemini.ts` (URL tetap). Catatan keputusan simpan otomatis sudah tercatat di PROJECT.md (Bos).
+
+## QA task 24, kamera dan pengecilan foto (30 Des 2026)
+
+`bash scripts/cek.sh`: 70 suite, 832 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". **Belum diuji di HP**; kamera, file system, dan pengecil foto semuanya tiruan. APK tidak dibangun.
+
+| Kriteria | Hasil |
+|---|---|
+| F-04.1 bagian memotret dari aplikasi | Lulus di jest. Ukuran dan kualitas asli hasil foto belum diuji. Pengisian form task 25 |
+| F-04.6 izin kamera ditolak: penyebab tampil, tidak ada data tersimpan | Lulus di jest. Bagian key, kuota, 30 detik saat scan: task 25 |
+| Task 24: ditolak menampilkan "Buka pengaturan HP" | Lulus di jest |
+| DESIGN L-10: bingkai, petunjuk, tutup, tombol potret 72, "Membaca nota...", "Batal" | Cocok menurut kode, kecuali T24-3 |
+| API.md photos: 1280 px, JPEG 70%, asli dihapus | Lulus di jest (tiruan) |
+
+Diperiksa menurut kode atau test, tanpa temuan: izin tidak bisa diminta lagi; izin diberikan dari pengaturan; kamera dan dialog izin tidak muncul selama terkunci (test); batal dan tutup saat diproses membuang hasil (test batal); ketuk ganda potret (`isBusy`); gagal simpan menampilkan "Coba lagi" dan foto asli dihapus. Penyapuan hanya jalan saat aplikasi dimulai, menghapus `cache/Camera` dan `cache/ImageManipulator` (nama folder cocok dengan sumber native), jadi tidak ada file yang sedang dipakai. Task 26 wajib menyimpan foto permanen di luar kedua folder itu. Deeplink `/kamera` berada di dalam `LockGate`, tidak melewati PIN (belum ada test khusus). Manifest pustaka `expo-camera` hanya `CAMERA`, mikrofon tidak ditambahkan menurut plugin; manifest gabungan tidak saya periksa. `expo-file-system` mendeklarasikan izin penyimpanan lama, diblokir hanya di production.
+
+### Temuan
+
+Tidak ada temuan kritis. Semua dari membaca kode, belum direproduksi.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T24-1 | sedang | **sekarang** | Ketuk "Potret" segera saat kamera baru tampil (juga setelah buka kunci atau "Coba lagi") | Menunggu kamera siap | Tidak memakai `onCameraReady` (diwajibkan dokumentasi `expo-camera`). Di Android `imageCaptureUseCase?.takePicture` yang masih kosong tidak pernah menjawab: "Membaca nota..." terus sampai "Batal"; atau gagal |
+| T24-2 | ringan | **sekarang** (murah) | Tutup aplikasi, buka `kefintrack://kamera`, masukkan PIN, tekan "Tutup" atau "Kembali" | Ke Beranda | `router.back()` tanpa `canGoBack()` (`camera-screen.tsx`), tombol diam. Pola `ganti-pin.tsx` sudah menanganinya. Ketuk ganda "Tutup" juga bisa memundurkan dua langkah |
+| T24-3 | ringan | task 25 (wajib di sana) | Ketuk "Potret", lihat selama "Membaca nota..." | Foto diam (DESIGN L-10) | Kamera tetap hidup selama `processing`; foto baru diam setelah selesai, tanpa "Membaca nota..." |
+| T24-4 | ringan | boleh ditunda | Potret dan "Batal" berulang kali di HP | Memori stabil | Objek `context` dan `image` dari `ImageManipulator` tidak di-`release()`; bitmap besar menunggu GC |
+| T24-5 | ringan | boleh ditunda | Pembacaan izin kamera gagal | Ada pesan dan jalan keluar | Layar gelap kosong tanpa tombol; hanya tombol Kembali Android |
+
+Wajib dicek di HP: **bangun ulang aplikasi Dev lebih dulu** (tiga modul native baru, APK lama diperkirakan gagal saat dibuka); izin ditolak dua kali lalu diberikan dari pengaturan; pindah aplikasi saat dialog izin dan saat "Membaca nota..." (lebih dari 1 menit juga); orientasi dan sisi terpanjang foto; isi cache setelah batal dan setelah tutup paksa.
+
+### Verifikasi ulang task 24 (30 Des 2026)
+
+`bash scripts/cek.sh`: 70 suite, 842 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Belum diuji di HP.
+
+| No | Status |
+|---|---|
+| T24-1 | **Selesai di jest.** "Potret" nonaktif sampai `onCameraReady`, dan dicabut lagi setiap kamera dilepas (kunci, foto diam, gagal). `onCameraReady` tiruan, jadi pastikan di HP tombolnya memang menjadi aktif |
+| T24-2 | **Selesai** untuk tautan langsung (`canGoBack`, selain itu ke Beranda). Ketuk ganda "Tutup" tidak diubah (ringan, boleh ditunda) |
+| T24-3 | Masih terbuka, task 25 |
+| T24-4 | **Selesai.** `context` dan kedua hasil render di-`release()`, juga saat gagal (test) |
+| T24-5 | **Selesai.** Selama izin dibaca ada tombol tutup; gagal baca atau minta menampilkan "Coba lagi" (test). `getPermission` dan `requestPermission` dari `expo-modules-core` stabil antar render (dari kode), jadi efeknya tidak berputar |
+
+Regresi: tidak ditemukan.
+
+## QA task 25, scan nota menjadi isi form (30 Des 2026)
+
+`bash scripts/cek.sh`: 73 suite, 927 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Tidak ada panggilan API sungguhan. **Belum diuji di HP atau dengan Gemini asli.**
+
+| Kriteria | Hasil |
+|---|---|
+| F-04.1 form terisi total, toko, tanggal, keterangan | Lulus di jest (jawaban tiruan). Ketepatan membaca nota asli belum diuji |
+| F-04.2 periksa, "Simpan", tidak ada yang tercatat sebelumnya | Lulus di jest untuk pengeluaran dan tanpa simpan otomatis. "Bersama fotonya" menunggu task 26 (`photoFile: null`) |
+| F-04.4 tanpa internet: pesan dan tombol catat manual | Pesan dan tombol lulus di jest; waktunya berbeda dari PRD (T25-2) |
+| F-04.5 bukan nota / total tidak terbaca | Lulus di jest |
+| F-04.6 key kosong/salah, kuota, 30 detik; tidak ada data tersimpan | Lulus di jest; izin kamera sudah di task 24 |
+| Keputusan Bos (PROJECT.md): error server lain menampilkan "Gagal. Coba lagi." | **Gagal** (T25-1) |
+| DESIGN L-07/L-10/bagian 7 | Cocok menurut kode |
+
+Tanpa temuan (test atau baca kode): total negatif, desimal, teks "Rp52.000", terlalu besar; tanggal tidak sah, sebelum 2000, masa depan; teks panjang dan emoji terpotong; `candidates` kosong atau diblokir; properti tambahan (termasuk kategori) diabaikan, kategori jadi "Lainnya"; batal, terkunci, dan keluar saat menunggu memutus permintaan dan membuang foto; jawaban lama tidak menimpa percobaan baru; ketuk ganda "Potret", "Coba lagi", "Simpan" (dari kode); foto asli dan sementara dibuang di semua jalur, sisanya disapu saat aplikasi dibuka; key hanya di header, log hanya kode error.
+
+### Temuan
+
+Tidak ada temuan kritis.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T25-1 | sedang (test yang ada membuktikan perilakunya) | **sekarang** | Gemini menjawab 500, 503, atau 404 saat scan | "Gagal. Coba lagi." (keputusan Bos 30 Des) | Form kosong "Total tidak terbaca. Isi sendiri atau foto ulang.", tanpa "Coba lagi" (`src/services/scan.ts`, blok `catch`). API.md baris "lainnya" juga masih menyebut total dikosongkan. Catatan: 2xx bukan JSON tidak melempar, jadi membuang `catch` itu cukup untuk memisahkan keduanya; test terkait perlu disesuaikan |
+| T25-2 | ringan | perlu keputusan Bos | Mode pesawat, "Scan nota" | PRD F-04.4: pesan saat memilih scan | Baru muncul setelah memotret |
+| T25-3 | ringan (dari kode, test) | perlu keputusan Bos | Saat "Membaca nota...", pindah aplikasi sebentar lalu kembali | Ada penjelasan atau hasil tetap ada | Scan dibatalkan diam-diam, kembali ke kamera, harus memotret ulang (kuota bisa terpakai dua kali) |
+
+Wajib dicek di HP: nota asli (total, tanggal dd/mm), skema diterima Gemini (400 karena skema akan tampak sebagai error umum), keyboard nominal saat total kosong, "Isi di Pengaturan", tombol Kembali Android pada form hasil scan.
+
+### Verifikasi ulang task 25 (30 Des 2026)
+
+`bash scripts/cek.sh`: 73 suite, 935 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". Belum diuji di HP atau dengan Gemini asli.
+
+| No | Status |
+|---|---|
+| T25-1 | **Selesai.** Blok `catch` di `scan.ts` dibuang; 400 non-key, 404, 500, 503 menjadi `UNKNOWN` ("Gagal. Coba lagi." dan "Coba lagi"), 2xx rusak tetap membuka form kosong (test). API.md sudah disesuaikan |
+| T25-2, T25-3 | Masih terbuka (ringan, perlu keputusan Bos) |
+
+Regresi pemecahan `use-scan-session.ts`: tidak ditemukan. Urutan efek, kunci ketukan ganda, nomor percobaan, pembatalan permintaan, dan pembuangan foto sama dengan sebelumnya (baca kode, test lulus).
+
+Tambahan: **T25-2 ditutup.** Bos memutuskan pesan "butuh internet" muncul setelah memotret; PRD F-04.4 sudah disesuaikan (PROJECT.md 30 Des), jadi F-04.4 **lulus** di jest. Yang masih terbuka hanya T25-3.
+
+## QA task 26, simpan dan lihat foto, peringatan ganda (30 Des 2026)
+
+`bash scripts/cek.sh`: 75 suite, 968 test lulus, "SEMUA AMAN (4 pemeriksaan, 0 peringatan)". File system tiruan. **Belum diuji di HP.**
+
+| Kriteria | Hasil |
+|---|---|
+| F-04.2 pengeluaran tersimpan bersama fotonya, tidak ada yang tercatat sebelum "Simpan" | Lulus di jest |
+| F-04.3 foto bisa dilihat di detail | Lulus di jest (tampil, layar penuh, tutup, "Foto tidak ditemukan"). Cubit hanya diuji sebagai hitungan |
+| F-04.7 peringatan ganda, "Tetap simpan" / "Batal" | Lulus di jest, hanya untuk hasil scan (keputusan Bos) |
+| API.md transactions dan photos | Cocok menurut kode |
+
+Tanpa temuan (test atau baca kode): gagal salin atau gagal tulis database tidak meninggalkan foto; hapus transaksi menghapus baris lalu fotonya, gagal hapus baris mempertahankan foto; hapus kategori dan ubah transaksi tidak menyentuh foto; hapus data: gagal hapus folder foto memberi `ERASE_INCOMPLETE`, PIN tetap, bisa diulang; ketuk ganda "Simpan" dan "Tetap simpan" tertahan kunci ref; ganda dibandingkan menurut jenis, nominal, dan hari zona HP, tanpa biaya; nama file seperti `../x` ditolak `findPhoto` dan `deletePhoto`; dialog ganda dan penampil foto memakai `visible={... && !isCovered}` sehingga tidak tampil di atas layar kunci.
+
+### Temuan
+
+Tidak ada temuan kritis atau sedang. **Tidak ada yang wajib diperbaiki sekarang.** Semua dari membaca kode, belum direproduksi.
+
+| No | Tingkat | Kapan | Langkah mengulang | Diharapkan | Terjadi |
+|---|---|---|---|---|---|
+| T26-1 | ringan | boleh ditunda | Penyimpanan HP penuh (atau foto sementara dibersihkan sistem), "Simpan" hasil scan | Penyebab jelas, atau bisa simpan tanpa foto | Hanya "Gagal menyimpan. Coba lagi."; form hasil scan tidak bisa disimpan sama sekali, isian harus diketik ulang lewat catat manual |
+| T26-2 | ringan | boleh ditunda | Aplikasi mati di antara salin foto dan tulis baris, atau di antara hapus baris dan hapus file; atau hapus file gagal | Tidak ada file yatim | File tertinggal di `receipts/` tanpa pembersih; baru hilang lewat "Hapus data" |
+| T26-3 | ringan (celah test) | task 27 | - | Ada test penampil foto tersembunyi saat terkunci | Belum ada; perlindungannya hanya terlihat di kode |
+
+Wajib dicek di HP: foto tetap ada setelah aplikasi ditutup dan diperbarui; cubit dan geser di layar penuh, tombol tutup dan ikon status bar terbaca; tombol Kembali Android menutup penampil; kunci aplikasi saat penampil dan dialog ganda terbuka; "Hapus data" benar-benar mengosongkan folder foto.

@@ -47,10 +47,11 @@ type Totals = { income: number; expense: number; transfer: number }
 |---|---|---|
 | `createTransaction(input)` | `id` | `AMOUNT_*`, `DATE_IN_FUTURE`, `DB_WRITE_FAILED` |
 | `updateTransaction(id, input)` | - | sama |
+| `createTransactionWithPhoto(input, tempPhotoUri)` foto disimpan permanen; dibuang lagi bila gagal | `id` | sama dengan `createTransaction`, `UNKNOWN` (foto gagal disalin) |
 | `deleteTransaction(id)` (foto ikut) | - | `DB_WRITE_FAILED` |
 | `listTransactions(range?)` terbaru dulu, dengan nama kategori | daftar | `DB_READ_FAILED`, `RANGE_INVALID` |
 | `getTransaction(id)` | satu atau `null` | |
-| `findSameAmountOnDate(type, amount, occurredAt)` | `boolean` | |
+| `findSameAmountOnDate({ type, amount, occurredAt })` jenis dan nominal sama pada tanggal (zona HP) yang sama; biaya tidak dihitung | `boolean` | `DB_READ_FAILED` |
 
 Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu tanpa kategori; `fee` pada `income` dipaksa 0; teks dipangkas, kosong menjadi `null`.
 
@@ -65,7 +66,12 @@ Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu 
 | `getCategoryBreakdown(range, 'expense'\|'income')` | `{ categoryId, name, total, percent }[]`, jumlahnya sama dengan total |
 
 ### settings
-`getNickname()` (bawaan `"Bayu"`), `setNickname(name)` (dipangkas, 1-20 karakter), `getApiKey/setApiKey` (SecureStore), `getBackupSettings/setAutoBackup`.
+`getNickname()` (bawaan `"Bayu"`), `setNickname(name)` (dipangkas, 1-20 karakter), `getBackupSettings/setAutoBackup`.
+
+| Fungsi | Hasil | Error |
+|---|---|---|
+| `getApiKey()` (SecureStore) | key atau `null` | `DB_READ_FAILED` |
+| `setApiKey(key)` (spasi dan baris baru dibuang; hanya ASCII tampak, tanpa tanda kutip dan `=`) | - | `KEY_MISSING`, `KEY_INVALID`, `DB_WRITE_FAILED`; key lama tetap |
 
 ### auth
 
@@ -87,12 +93,26 @@ Aturan: tanpa kategori pada `expense`/`income` → "Lainnya"; `transfer` selalu 
 | `authorizePinRecovery(title)` | `'success' \| 'cancelled' \| 'failed'` | - |
 | `isBiometricPromptOpen()` | `boolean` | - |
 | `subscribeBiometricPromptClose(listener)` | fungsi pelepas | - |
-| `eraseAllData(db)` | - | `DB_WRITE_FAILED` (tidak ada yang terhapus), `ERASE_INCOMPLETE` |
+| `eraseAllData(db)` (foto nota ikut) | - | `DB_WRITE_FAILED` (tidak ada yang terhapus), `ERASE_INCOMPLETE` (database kosong, foto atau SecureStore belum bersih) |
 
 `prompt` = `{ title, cancelLabel }`. Biometrik hanya kelas kuat (`biometricsSecurityLevel: 'strong'`). `authorizePinRecovery` menerima biometrik atau kunci layar HP (di API 28-29 kelas `weak`, karena `strong` bersama kunci layar tidak didukung AndroidX), dan langsung `success` hanya bila HP tanpa kunci layar.
 
 ### photos
-`preparePhoto(uri) → tempUri` (1280 px, JPEG 70%), `keepPhoto(tempUri) → photoFile`, `deletePhoto(photoFile)`.
+| Fungsi | Hasil | Error |
+|---|---|---|
+| `preparePhoto(uri)` sisi terpanjang maksimal 1280 px, JPEG 70%; foto asli selalu dihapus | `tempUri` | `UNKNOWN` |
+| `readPhotoBase64(uri)` | isi foto sementara (base64) | `UNKNOWN` |
+| `discardTempPhoto(uri)` | - | gagal hapus tidak dilempar |
+| `clearTempPhotos()` (saat aplikasi dimulai) | - | sama |
+| `keepPhoto(tempUri)` menyalin ke folder dokumen `receipts/` (tidak ikut cadangan awan) | `photoFile` (nama file saja) | `UNKNOWN` |
+| `findPhoto(photoFile)` | alamat foto, atau `null` bila tidak ada | - |
+| `deletePhoto(photoFile)` | - | gagal hapus tidak dilempar |
+| `deleteAllPhotos()` | - | `UNKNOWN` |
+
+### scan
+| Fungsi | Hasil | Error |
+|---|---|---|
+| `readReceipt(uri, signal)` tidak menulis database | `{ amount \| null, store, note, occurredAt }` | `KEY_MISSING`, `KEY_INVALID`, `OFFLINE`, `TIMEOUT`, `QUOTA_EXCEEDED`, `DB_READ_FAILED`, `UNKNOWN` (error server lain atau foto tidak bisa dibaca) |
 
 ### queue (fase 5)
 `importInbox() → jumlahBaru`, `listQueue()`, `updateQueueItem(id, fields)`, `approveQueueItem(id, input) → transactionId` (buat transaksi dan hapus item dalam satu transaksi database), `rejectQueueItem(id)`.
@@ -134,15 +154,16 @@ Body: `{ systemInstruction, contents: [{ role: 'user', parts }], generationConfi
 | 400 alasan API key, 401, 403 | `KEY_INVALID` |
 | 429 | `QUOTA_EXCEEDED` |
 | 30 detik | `TIMEOUT` |
-| lainnya, atau JSON tidak sah | `UNKNOWN` (scan: total dikosongkan) |
+| lainnya (500, 503, 404, dll.) | `UNKNOWN` (scan: "Gagal. Coba lagi." dengan tombol "Coba lagi") |
+| 2xx dengan isi rusak atau JSON tidak sah | scan: bukan error, total dikosongkan dan form terbuka |
 
-**Tes key:** kirim permintaan teks sangat pendek; 200 = berhasil.
+**Tes key:** `testApiKey(key)` mengirim permintaan teks sangat pendek; 2xx = berhasil. Key berbentuk salah ditolak (`KEY_MISSING` / `KEY_INVALID`) tanpa memakai jaringan. Yang dites adalah isi isian, dan bila diterima langsung disimpan (`setApiKey`), sehingga key yang ditolak tidak menimpa key lama. 400 dianggap soal key bila `details[].reason` berawalan `API_KEY` atau pesannya menyebut "API key".
 
 **Scan nota** (teks + `inlineData` JPEG base64). Keluaran:
 ```json
 { "isReceipt": true, "total": 52000, "store": "Minimarket", "date": "2026-12-23", "description": "Belanja di Minimarket" }
 ```
-`total`, `store`, `date` boleh `null`. Bukan nota atau total tidak sah → total kosong. Tanggal kosong atau di masa depan → hari ini.
+`total`, `store`, `date`, `description` boleh `null`. Bukan nota (`isReceipt` bukan `true`) → semua isian kosong. Total selain rupiah bulat 1 sampai 999.999.999.999 → total kosong. Toko dan keterangan dijadikan satu baris dan dipotong sepanjang isian (100 dan 200). Tanggal kosong, tidak sah, sebelum tahun 2000, atau di masa depan → hari ini; jam mengikuti jam scan. `generateJson` di `gemini.ts` mengembalikan teks jawaban sebagai `unknown`; pemeriksaannya di `lib/validate-receipt.ts`.
 
 **Chatbot langkah 1, niat** (kirim pertanyaan dan tanggal hari ini, **tanpa** data transaksi):
 ```json

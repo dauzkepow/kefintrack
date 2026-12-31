@@ -10,6 +10,8 @@ const FORBIDDEN_PERMISSIONS = [
   'android.permission.SYSTEM_ALERT_WINDOW',
   'android.permission.READ_EXTERNAL_STORAGE',
   'android.permission.WRITE_EXTERNAL_STORAGE',
+  // Kamera hanya untuk memotret nota, jadi mikrofon tidak boleh ikut.
+  'android.permission.RECORD_AUDIO',
 ]
 const DEBUG_CERTIFICATE_NAME = /CN=Android Debug\b/
 const SIGNER_NAME = /certificate DN: .+/

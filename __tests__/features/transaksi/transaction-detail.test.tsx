@@ -25,6 +25,12 @@ import {
 const mockDatabase: { current?: AppDatabase } = {}
 const mockListeners = new Set<(event: { tableName: string }) => void>()
 const mockGuard = { isActive: false }
+const mockPhotos = new Set<string>()
+
+jest.mock('@/services/photos', () => ({
+  findPhoto: (name: string) => (mockPhotos.has(name) ? `file:///receipts/${name}` : null),
+  deletePhoto: (name: string) => mockPhotos.delete(name),
+}))
 
 jest.mock('@/db/client', () => ({ getDatabase: () => mockDatabase.current }))
 // Pengganti pendengar perubahan expo-sqlite; test yang memanggilnya setelah menulis.
@@ -76,6 +82,7 @@ beforeEach(() => {
   jest.useFakeTimers({ now: NOW })
   jest.clearAllMocks()
   mockListeners.clear()
+  mockPhotos.clear()
   warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
   jest.spyOn(Vibration, 'vibrate').mockImplementation(() => {})
   sqlite = new Database(':memory:')
@@ -387,4 +394,54 @@ it('detail ikut berubah saat kategorinya diganti nama', async () => {
   await act(async () => mockListeners.forEach((listener) => listener({ tableName: 'categories' })))
 
   expect(screen.getByText('Kuliner')).toBeOnTheScreen()
+})
+
+describe('foto nota', () => {
+  const withPhoto: TransactionInput = { ...expense, photoFile: 'nota.jpg' }
+
+  it('menampilkan foto yang bisa dibuka layar penuh dan ditutup', async () => {
+    mockPhotos.add('nota.jpg')
+    await open(TransactionDetailScreen, await createTransaction(db, withPhoto))
+
+    await fireEvent.press(await screen.findByRole('imagebutton', { name: 'Foto nota' }))
+    expect(screen.getByTestId('zoom-area')).toBeOnTheScreen()
+    await fireEvent.press(screen.getByRole('button', { name: 'Tutup' }))
+
+    expect(screen.queryByTestId('zoom-area')).toBeNull()
+  })
+
+  it('menulis "Foto tidak ditemukan" bila filenya hilang', async () => {
+    await open(TransactionDetailScreen, await createTransaction(db, withPhoto))
+
+    expect(await screen.findByText('Foto tidak ditemukan')).toBeOnTheScreen()
+    expect(screen.queryByRole('imagebutton', { name: 'Foto nota' })).toBeNull()
+  })
+
+  it('menulis "Foto tidak ditemukan" bila gambarnya tidak bisa dibuka', async () => {
+    mockPhotos.add('nota.jpg')
+    await open(TransactionDetailScreen, await createTransaction(db, withPhoto))
+
+    await fireEvent(await screen.findByTestId('photo-thumbnail'), 'error')
+
+    expect(screen.getByText('Foto tidak ditemukan')).toBeOnTheScreen()
+  })
+
+  it('tidak menampilkan bagian foto untuk transaksi tanpa foto', async () => {
+    await open(TransactionDetailScreen, await createTransaction(db, expense))
+
+    expect(await screen.findByText('Toko Contoh')).toBeOnTheScreen()
+    expect(screen.queryByText('Foto nota')).toBeNull()
+    expect(screen.queryByText('Foto tidak ditemukan')).toBeNull()
+  })
+
+  it('menghapus fotonya bersama transaksi', async () => {
+    mockPhotos.add('nota.jpg')
+    await open(TransactionDetailScreen, await createTransaction(db, withPhoto))
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Hapus' }))
+    expect(screen.getByText('Foto notanya ikut terhapus.')).toBeOnTheScreen()
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Hapus' }).at(-1)!)
+
+    expect(mockPhotos.size).toBe(0)
+  })
 })

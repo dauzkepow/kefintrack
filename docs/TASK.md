@@ -276,7 +276,7 @@ Aturan untuk semua task:
   - Selesai bila: setelah hapus, aplikasi seperti baru; lewat biometrik data tetap ada
   - Belajar: urutan operasi berbahaya | tulis apa saja yang terhapus, cocokkan dengan kode
 
-- [ ] 21. [mobile] Test dan security fase 3 (F-03.1 sampai F-03.8) — cek: `npm test` + checklist Memeng
+- [x] 21. [mobile] Test dan security fase 3 (F-03.1 sampai F-03.8) — cek: `npm test` + checklist Memeng
   - File: `__tests__/`
   - Langkah: coba lewati kunci (deeplink, tombol kembali, notifikasi); periksa log dan penyimpanan
   - Selesai bila: tidak ada jalan masuk tanpa PIN/biometrik
@@ -291,31 +291,54 @@ Aturan untuk semua task:
 
 ## Fase 4: Scan nota (F-04)
 
-- [ ] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
+- [ ] 71. [refaktor] Saran Miku task 22 (boleh ditunda)
+  Rincian: komponen ApiKeyField (TextField + tombol mata) dan hook useSaveApiKey supaya fungsi di bawah 30 baris; komponen ReadFailedRetry (blok gagal baca tersalin 3 kali) dan SettingsGroup; perjelas komentar `value` di use-api-key-form.ts; tambahkan aturan duplikasi ke CODING-STANDARD (butuh persetujuan Bos).
+
+- [ ] 72. [mobile] Temuan QA task 22 yang ditunda (ringan)
+  Rincian: T22-4 ketikan saat penyimpanan tertimpa; T22-5 tanpa batas panjang key; T22-6 gagal baca SecureStore permanen menghalangi key baru; T22-7 key lama di memori setelah hapus data gagal sebagian; test ketuk ganda `isSaveLocked`. T22-8 teks error format key menyebut Gemini padahal belum dihubungi (perlu teks baru di DESIGN, persetujuan Bos). T22-3 (tempelan tersisip, tanda kutip atau awalan `GEMINI_API_KEY=`) ditangani di task 23.
+
+- [ ] 73. [mobile] Temuan tinjauan task 23 yang ditunda (ringan)
+  Rincian: T23-3 toast tak terlihat bila terkunci sebelum jawaban datang; T23-4 pesan gagal simpan tidak menyebut key sah; T23-5 404/5xx hanya "Gagal. Coba lagi."; T23-6 awalan key terbuang pada key sangat panjang. Saran Miku: satukan teks KEY_MISSING/KEY_INVALID, validasi badan error sebagai `unknown` di gemini.ts, komentar panjang di use-api-key-test.ts.
+
+- [ ] 74. [mobile] Temuan tinjauan task 24 yang ditunda (ringan)
+  Rincian: ketuk ganda "Tutup"; pecah use-camera-access.ts dan use-photo-capture.ts (di atas 30 baris); satukan teks "Coba lagi" ganda. Cek di HP: `onCameraReady` benar-benar terpanggil.
+
+- [ ] 75. [refaktor] Temuan tinjauan task 25 yang ditunda (ringan)
+  Rincian: T25-3 scan dibatalkan tanpa pesan saat pindah aplikasi (perilaku dibiarkan, pesan bisa ditambah bila Bos mau); fitur scan dan transaksi saling impor (teruskan kepala form sebagai prop `header`); pecah use-receipt-scan.ts, use-scan-session.ts, dan `postToGemini`. Di test: pindahkan `useRealTimers` (api-key.test) dan `mockRestore` (scan-flow.test) ke `afterEach`.
+
+- [ ] 76. [mobile] Temuan tinjauan task 26 yang ditunda (ringan)
+  Rincian: T26-1 penyimpanan HP penuh membuat hasil scan tak bisa disimpan tanpa foto; T26-2 foto yatim bila aplikasi mati di tengah simpan/hapus (tidak ada pembersih selain "Hapus data"). Saran Miku: hook useSaveTransaction; pecah createPinchZoom; pindahkan tipe ScanResult ke lib/.
+
+- [ ] 77. [mobile] Temuan security fase 4 yang ditunda (rendah)
+  Rincian: F4-01 sapu foto nota yang tidak dirujuk transaksi mana pun (sekaligus T26-2); F4-04 matikan kamera saat layarnya tertutup layar lain (cek dulu di HP). Sebelum APK harian: pastikan APK tidak memuat datatransport/BarcodeRegistrar dan izinnya sesuai S-01.
+
+- [ ] 78. [mobile] F4-02: export menulis teks (mis. nama toko) sebagai teks, bukan rumus Excel. **Wajib digabung ke task export fase 7.**
+
+- [x] 22. [mobile] API key di Pengaturan (F-04.9) — cek: simpan key, tutup, buka, masih ada dan tersembunyi
   - File: pengaturan, `src/services/settings.ts`
   - Langkah: isian tersembunyi + tombol lihat, simpan di SecureStore
   - Selesai bila: key tidak muncul di log atau repo
   - Belajar: SecureStore | buat API key gratis di AI Studio
 
-- [ ] 23. [mobile] Klien Gemini dan "Tes API key" (F-04.6, F-04.8, F-04.9) — cek: tes dengan key benar, salah, dan mode pesawat
+- [x] 23. [mobile] Klien Gemini dan "Tes API key" (F-04.6, F-04.8, F-04.9) — cek: tes dengan key benar, salah, dan mode pesawat
   - File: `src/services/gemini.ts`
   - Langkah: `fetch` + timeout 30 detik + peta error
   - Selesai bila: tiap penyebab punya pesan sendiri (test dengan `fetch` tiruan)
   - Belajar: status HTTP | tambah test untuk 429
 
-- [ ] 24. [mobile] Kamera dan pengecilan foto (F-04.1, F-04.6) — cek: potret, pratinjau tampil; tolak izin
+- [x] 24. [mobile] Kamera dan pengecilan foto (F-04.1, F-04.6) — cek: potret, pratinjau tampil; tolak izin
   - File: `src/app/kamera.tsx`, `src/services/photos.ts`
   - Langkah: L-10; izin saat dibutuhkan; 1280 px JPEG 70%
   - Selesai bila: ditolak menampilkan tombol "Buka pengaturan HP"
   - Belajar: izin Android | cabut izin kamera lalu coba lagi
 
-- [ ] 25. [mobile] Nota menjadi isi form (F-04.1, F-04.2, F-04.4, F-04.5, F-04.6) — cek: scan 1 nota asli
+- [x] 25. [mobile] Nota menjadi isi form (F-04.1, F-04.2, F-04.4, F-04.5, F-04.6) — cek: scan 1 nota asli
   - File: `src/services/scan.ts`, `src/features/scan/`
   - Langkah: prompt dan skema JSON; validasi; isi form; "Catat manual" / "Foto ulang"
   - Selesai bila: tidak ada yang tersimpan sebelum "Simpan"; bukan nota → total kosong
   - Belajar: JSON berskema | ubah contoh keterangan di prompt, bandingkan
 
-- [ ] 26. [mobile] Simpan foto, lihat foto, peringatan ganda (F-04.2, F-04.3, F-04.7) — cek: simpan hasil scan dua kali
+- [x] 26. [mobile] Simpan foto, lihat foto, peringatan ganda (F-04.2, F-04.3, F-04.7) — cek: simpan hasil scan dua kali
   - File: `src/services/photos.ts`, form, detail
   - Langkah: foto permanen saat Simpan, dihapus bersama transaksi; dialog "Mungkin sudah tercatat"
   - Selesai bila: foto bisa diperbesar; "Batal" tidak menyimpan. Termasuk `findSameAmountOnDate` dan hapus foto di `deleteTransaction` (API.md)

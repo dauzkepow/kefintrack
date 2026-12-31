@@ -10,6 +10,7 @@ import { ScreenHeader } from '@/components/screen-header'
 import { FOOTER_GAP } from '@/constants/layout'
 import { DETAIL_TEXT, FORM_TEXT } from '@/constants/texts'
 import { openTransactionEditor } from '@/features/transaksi/open-transaction'
+import { TransactionPhoto } from '@/features/transaksi/transaction-photo'
 import { TransactionSkeleton } from '@/features/transaksi/transaction-skeleton'
 import { TransactionSummary } from '@/features/transaksi/transaction-summary'
 import { TransactionUnavailable } from '@/features/transaksi/transaction-unavailable'
@@ -48,9 +49,9 @@ function DetailActions({ transaction, deletion }: DetailActionsProps) {
         title={DETAIL_TEXT.deleteTitle}
         // Hanya disebut bila memang ada fotonya, agar tidak membingungkan.
         message={transaction.photoFile ? DETAIL_TEXT.deletePhotoNotice : undefined}
-        dangerLabel={DETAIL_TEXT.delete}
+        confirmLabel={DETAIL_TEXT.delete}
         safeLabel={DETAIL_TEXT.cancel}
-        onDanger={deletion.remove}
+        onConfirm={deletion.remove}
         onSafe={deletion.cancel}
       />
     </View>
@@ -79,6 +80,7 @@ export function TransactionDetail({ id }: TransactionDetailProps) {
       <ScreenHeader title={DETAIL_TEXT.title} backLabel={FORM_TEXT.back} onBack={leaveScreen} />
       <ScrollView className="flex-1" contentContainerClassName="gap-4 px-4 pb-4">
         {shown ? <TransactionSummary transaction={shown} /> : <TransactionSkeleton />}
+        {shown?.photoFile && <TransactionPhoto key={shown.photoFile} photoFile={shown.photoFile} />}
       </ScrollView>
       {shown && <DetailActions transaction={shown} deletion={deletion} />}
     </View>

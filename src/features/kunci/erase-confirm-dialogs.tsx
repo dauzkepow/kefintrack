@@ -21,18 +21,18 @@ export function EraseConfirmDialogs({ erase }: EraseConfirmDialogsProps) {
         isVisible={erase.step === 'first'}
         title={FORGOT_PIN_TEXT.confirmTitle}
         message={FORGOT_PIN_TEXT.confirmMessage}
-        dangerLabel={FORGOT_PIN_TEXT.confirmNext}
+        confirmLabel={FORGOT_PIN_TEXT.confirmNext}
         safeLabel={FORGOT_PIN_TEXT.cancel}
-        onDanger={erase.proceed}
+        onConfirm={erase.proceed}
         onSafe={erase.cancel}
       />
       <ConfirmDialog
         isVisible={erase.step === 'final'}
         title={FORGOT_PIN_TEXT.finalTitle}
         message={FORGOT_PIN_TEXT.finalMessage}
-        dangerLabel={FORGOT_PIN_TEXT.erase}
+        confirmLabel={FORGOT_PIN_TEXT.erase}
         safeLabel={FORGOT_PIN_TEXT.cancel}
-        onDanger={erase.confirm}
+        onConfirm={erase.confirm}
         onSafe={erase.cancel}
       />
     </>

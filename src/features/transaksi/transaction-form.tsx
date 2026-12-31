@@ -8,11 +8,14 @@ import { FieldError } from '@/components/field-error'
 import { ScreenHeader } from '@/components/screen-header'
 import { FOOTER_GAP } from '@/constants/layout'
 import { FIELD_ERROR_TEXT, FORM_TEXT } from '@/constants/texts'
+import { ScanSummary, type ScanResult } from '@/features/scan/scan-summary'
+import { DuplicateDialog } from '@/features/transaksi/duplicate-dialog'
 import { TransactionFields } from '@/features/transaksi/transaction-fields'
 import {
   leaveScreen,
   useAmountFocus,
   useDiscardGuard,
+  type AmountFocusTime,
 } from '@/features/transaksi/use-form-navigation'
 import { useRevealError } from '@/features/transaksi/use-reveal-error'
 import { useTransactionForm } from '@/features/transaksi/use-transaction-form'
@@ -49,19 +52,39 @@ function SaveFooter({ errorCode, isSaving, onSave }: SaveFooterProps) {
   )
 }
 
+/** Prop TransactionForm: transaksi yang diubah, atau hasil scan untuk ditambahkan. */
+type TransactionFormProps = {
+  transaction?: TransactionWithCategory
+  scan?: ScanResult
+}
+
+/**
+ * Menentukan kapan keyboard nominal dibuka: tambah manual setelah pindah layar, hasil scan hanya
+ * bila totalnya kosong (DESIGN L-07).
+ *
+ * @param props lihat `TransactionFormProps`.
+ * @returns waktu fokus.
+ */
+function getAmountFocusTime({ transaction, scan }: TransactionFormProps): AmountFocusTime {
+  if (transaction) return 'never'
+  if (!scan) return 'transition'
+  return scan.receipt.amount === null ? 'mount' : 'never'
+}
+
 /**
  * Menampilkan form transaksi.
  *
- * @param props `transaction` yang diubah; kosong berarti menambah.
- * @returns layar form beserta dialog "Buang isian?". Efek samping: menyimpan transaksi dan
- *   menutup layar.
+ * @param props `transaction` yang diubah; `scan` hasil scan nota; keduanya kosong berarti
+ *   menambah manual.
+ * @returns layar form beserta dialog "Buang isian?" dan "Mungkin sudah tercatat". Efek samping:
+ *   menyimpan transaksi dan foto notanya, lalu menutup layar.
  */
-export function TransactionForm({ transaction }: { transaction?: TransactionWithCategory }) {
+export function TransactionForm({ transaction, scan }: TransactionFormProps) {
   const insets = useSafeAreaInsets()
-  const { values, update, errorCode, isDirty, isSaving, isSaved, save } =
-    useTransactionForm(transaction)
+  const form = useTransactionForm({ transaction, scan })
+  const { values, update, errorCode, isDirty, isEdited, isSaving, isSaved, save } = form
   const { scrollRef, onDateLayout, revealError } = useRevealError()
-  const amountRef = useAmountFocus(!transaction)
+  const amountRef = useAmountFocus(getAmountFocusTime({ transaction, scan }))
   const { isConfirming, discard, keepEditing } = useDiscardGuard(isDirty, isSaved)
 
   /** Menyimpan; bila ada isian yang ditolak, pesannya digulirkan ke layar. */
@@ -83,6 +106,7 @@ export function TransactionForm({ transaction }: { transaction?: TransactionWith
           // Tanpa ini ketukan pertama pada chip hanya menutup keyboard.
           keyboardShouldPersistTaps="handled"
         >
+          {scan && <ScanSummary {...scan} isEdited={isEdited} />}
           <TransactionFields
             values={values}
             update={update}
@@ -96,10 +120,15 @@ export function TransactionForm({ transaction }: { transaction?: TransactionWith
       <ConfirmDialog
         isVisible={isConfirming}
         title={FORM_TEXT.discardTitle}
-        dangerLabel={FORM_TEXT.discard}
+        confirmLabel={FORM_TEXT.discard}
         safeLabel={FORM_TEXT.keepEditing}
-        onDanger={discard}
+        onConfirm={discard}
         onSafe={keepEditing}
+      />
+      <DuplicateDialog
+        duplicate={form.duplicate}
+        onConfirm={form.confirmDuplicate}
+        onCancel={form.cancelDuplicate}
       />
     </View>
   )

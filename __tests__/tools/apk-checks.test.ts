@@ -55,16 +55,18 @@ describe('findManifestProblems', () => {
     expect(findManifestProblems({ badging, manifestTree: manifestTree() })).toHaveLength(1)
   })
 
-  it.each(['SYSTEM_ALERT_WINDOW', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE'])(
-    'menolak izin %s',
-    (permission) => {
-      const badging = `${GOOD_BADGING}\nuses-permission: name='android.permission.${permission}' maxSdkVersion='32'`
+  it.each([
+    'SYSTEM_ALERT_WINDOW',
+    'READ_EXTERNAL_STORAGE',
+    'WRITE_EXTERNAL_STORAGE',
+    'RECORD_AUDIO',
+  ])('menolak izin %s', (permission) => {
+    const badging = `${GOOD_BADGING}\nuses-permission: name='android.permission.${permission}' maxSdkVersion='32'`
 
-      expect(findManifestProblems({ badging, manifestTree: manifestTree() })).toEqual([
-        `izin terlarang android.permission.${permission}`,
-      ])
-    },
-  )
+    expect(findManifestProblems({ badging, manifestTree: manifestTree() })).toEqual([
+      `izin terlarang android.permission.${permission}`,
+    ])
+  })
 
   it.each([
     ['debuggable', 'APK debuggable'],

@@ -10,9 +10,13 @@ import { categories, settings, transactions } from '@/db/schema'
 import { seedDefaultCategories } from '@/db/seed'
 import type { AppDatabase } from '@/db/types'
 import { eraseAllData, getStartupState, saveNewPin, verifyPin } from '@/services/auth'
+import { getApiKey, setApiKey } from '@/services/settings'
 
 const mockStore = new Map<string, string>()
 const mockDeleteItem = jest.fn()
+const mockDeleteAllPhotos = jest.fn()
+
+jest.mock('@/services/photos', () => ({ deleteAllPhotos: () => mockDeleteAllPhotos() }))
 
 jest.mock('expo-secure-store', () => ({
   getItemAsync: async (key: string) => mockStore.get(key) ?? null,
@@ -51,6 +55,7 @@ beforeEach(async () => {
   migrate(connection, { migrationsFolder: 'drizzle' })
   db = connection
   mockStore.clear()
+  mockDeleteAllPhotos.mockReset()
   mockDeleteItem.mockReset().mockImplementation(async (key: string) => {
     mockStore.delete(key)
   })
@@ -85,7 +90,27 @@ it('menghapus semuanya sehingga aplikasi seperti baru', async () => {
   expect(categoryNames()).toContain('Lainnya')
   expect(categoryNames()).not.toContain('Kucing')
   expect(mockStore.size).toBe(0)
+  expect(mockDeleteAllPhotos).toHaveBeenCalledTimes(1)
   await expect(getStartupState(db)).resolves.toBe('create')
+})
+
+it('tetap terkunci dengan PIN lama bila foto gagal dihapus', async () => {
+  mockDeleteAllPhotos.mockImplementation(() => {
+    throw new Error('gagal')
+  })
+
+  await expect(eraseAllData(db)).rejects.toMatchObject({ code: 'ERASE_INCOMPLETE' })
+
+  expect(mockDeleteItem).not.toHaveBeenCalled()
+  await expect(getStartupState(db)).resolves.toBe('locked')
+})
+
+it('menghapus API key Gemini yang disimpan dari Pengaturan', async () => {
+  await setApiKey('kunci-uji')
+
+  await eraseAllData(db)
+
+  await expect(getApiKey()).resolves.toBeNull()
 })
 
 it('menghapus PIN paling akhir', async () => {
@@ -105,6 +130,7 @@ it('tidak menghapus apa pun bila database gagal di tengah', async () => {
 
   expect(countTransactions()).toBe(1)
   expect(categoryNames()).toEqual(before)
+  expect(mockDeleteAllPhotos).not.toHaveBeenCalled()
   expect(mockDeleteItem).not.toHaveBeenCalled()
   await expect(getStartupState(db)).resolves.toBe('locked')
   await expect(verifyPin(PIN)).resolves.toEqual({ ok: true })

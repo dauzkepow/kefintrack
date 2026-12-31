@@ -5,9 +5,11 @@ import { categories, transactions } from '@/db/schema'
 import type { AppDatabase } from '@/db/types'
 import type { CategoryIconKey, CategorySystemKey, CategoryType } from '@/lib/category-types'
 import { AppError } from '@/lib/errors'
+import { periodRange } from '@/lib/period'
 import type { Range } from '@/lib/range'
 import type { TransactionInput } from '@/lib/transaction-types'
 import { validateTransaction } from '@/lib/validate-transaction'
+import { deletePhoto, keepPhoto } from '@/services/photos'
 import { runQuery } from '@/services/run-query'
 
 /** Satu transaksi tersimpan beserta nama, penanda, dan ikon kategorinya (`null` untuk pindah uang). */
@@ -90,6 +92,61 @@ export async function createTransaction(db: AppDatabase, input: TransactionInput
 }
 
 /**
+ * Menyimpan transaksi baru beserta foto notanya. Foto yang sudah disalin dihapus lagi bila
+ * barisnya gagal disimpan, agar tidak ada file yatim.
+ *
+ * @param db database aplikasi.
+ * @param input data transaksi.
+ * @param tempPhotoUri foto sementara hasil scan.
+ * @returns id transaksi; efek samping: menulis file foto dan satu baris.
+ * @throws `AppError` berkode validasi, `DB_WRITE_FAILED`, atau `UNKNOWN` (foto gagal disalin).
+ */
+export async function createTransactionWithPhoto(
+  db: AppDatabase,
+  input: TransactionInput,
+  tempPhotoUri: string,
+): Promise<number> {
+  const photoFile = await keepPhoto(tempPhotoUri)
+  try {
+    return await createTransaction(db, { ...input, photoFile })
+  } catch (error) {
+    deletePhoto(photoFile)
+    throw error
+  }
+}
+
+/**
+ * Memeriksa apakah sudah ada transaksi sejenis dengan nominal sama pada tanggal yang sama
+ * (PRD F-04.7). Tanggal menurut zona waktu HP; biaya tidak ikut dibandingkan.
+ *
+ * @param db database aplikasi.
+ * @param input transaksi yang akan disimpan.
+ * @returns `true` bila ada. Tanpa efek samping.
+ * @throws `AppError('DB_READ_FAILED')`.
+ */
+export async function findSameAmountOnDate(
+  db: AppDatabase,
+  { type, amount, occurredAt }: Pick<TransactionInput, 'type' | 'amount' | 'occurredAt'>,
+): Promise<boolean> {
+  const { from, to } = periodRange('day', occurredAt)
+  return runQuery('DB_READ_FAILED', () => {
+    const match = db
+      .select({ id: transactions.id })
+      .from(transactions)
+      .where(
+        and(
+          eq(transactions.type, type),
+          eq(transactions.amount, amount),
+          between(transactions.occurredAt, from, to),
+        ),
+      )
+      .limit(1)
+      .get()
+    return match !== undefined
+  })
+}
+
+/**
  * Mengganti isi satu transaksi. Waktu dibuat tidak berubah; foto lama tetap bila
  * `input.photoFile` tidak diisi.
  *
@@ -117,18 +174,25 @@ export async function updateTransaction(
 }
 
 /**
- * Menghapus satu transaksi. Menghapus `id` yang sudah tidak ada bukan error.
- * File foto belum ikut dihapus; itu menyusul bersama service `photos`.
+ * Menghapus satu transaksi beserta foto notanya. Menghapus `id` yang sudah tidak ada bukan
+ * error. Foto dihapus sesudah barisnya, agar gagal menghapus tidak menghilangkan foto.
  *
  * @param db database aplikasi.
  * @param id transaksi yang dihapus.
- * @returns selesai bila terhapus; efek samping: menghapus satu baris.
+ * @returns selesai bila terhapus; efek samping: menghapus satu baris dan file fotonya.
  * @throws `AppError('DB_WRITE_FAILED')`.
  */
 export async function deleteTransaction(db: AppDatabase, id: number): Promise<void> {
-  runQuery('DB_WRITE_FAILED', () => {
-    db.delete(transactions).where(eq(transactions.id, id)).run()
-  })
+  const deleted = runQuery('DB_WRITE_FAILED', () =>
+    db
+      .delete(transactions)
+      .where(eq(transactions.id, id))
+      .returning({ photoFile: transactions.photoFile })
+      .all(),
+  )
+  for (const { photoFile } of deleted) {
+    if (photoFile) deletePhoto(photoFile)
+  }
 }
 
 /**

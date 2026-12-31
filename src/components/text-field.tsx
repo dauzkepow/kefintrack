@@ -1,5 +1,5 @@
 /** Isian berlabel: teks, biaya, dan nominal (DESIGN bagian 5). */
-import { useState, type Ref } from 'react'
+import { useState, type ReactNode, type Ref } from 'react'
 import { TextInput, View, type TextInputProps } from 'react-native'
 
 import { AppText } from '@/components/app-text'
@@ -23,13 +23,14 @@ const INPUT_CLASSES = {
   amount: 'font-extrabold text-input text-text',
 }
 
-/** Prop TextField: label, variasi, awalan, hitungan huruf, error, dan prop TextInput. */
+/** Prop TextField: label, variasi, awalan, hitungan huruf, error, tombol akhir, dan prop TextInput. */
 type TextFieldProps = TextInputProps & {
   label: string
   variant?: keyof typeof BOX_CLASSES
   prefix?: string
   counter?: string
   errorMessage?: string
+  trailing?: ReactNode
   ref?: Ref<TextInput>
 }
 
@@ -55,8 +56,8 @@ function getBorderClass(
  * Menampilkan label yang selalu terlihat, kotak isian, dan pesan error.
  *
  * @param props `label` (juga label pembaca layar); `variant`; `prefix` misalnya "Rp";
- *   `counter` hitungan huruf di kanan label; `errorMessage`; `ref` ke TextInput; prop
- *   `TextInput` lainnya.
+ *   `counter` hitungan huruf di kanan label; `errorMessage`; `trailing` elemen di ujung kanan
+ *   kotak, misalnya tombol mata; `ref` ke TextInput; prop `TextInput` lainnya.
  * @returns isian.
  */
 export function TextField({
@@ -65,6 +66,7 @@ export function TextField({
   prefix,
   counter,
   errorMessage,
+  trailing,
   ref,
   ...inputProps
 }: TextFieldProps) {
@@ -99,6 +101,7 @@ export function TextField({
           className={`flex-1 ${INPUT_CLASSES[variant]}`}
           {...inputProps}
         />
+        {trailing}
       </View>
       <FieldError message={errorMessage} />
     </View>

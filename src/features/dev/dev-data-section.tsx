@@ -56,9 +56,9 @@ export function DevDataSection() {
         isVisible={confirmation !== undefined}
         title={confirmation?.title ?? ''}
         message={confirmation?.message}
-        dangerLabel={confirmation?.label ?? ''}
+        confirmLabel={confirmation?.label ?? ''}
         safeLabel={DEV_TEXT.cancel}
-        onDanger={() => {
+        onConfirm={() => {
           setAsked(undefined)
           if (asked) run(asked)
         }}

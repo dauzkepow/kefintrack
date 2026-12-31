@@ -18,6 +18,51 @@ export const ADD_TEXT = {
   scan: 'Scan nota',
 } as const
 
+/** Pesan gagal Gemini yang sama untuk setiap aksi (DESIGN bagian 7); `OFFLINE` berbeda per aksi. */
+export const GEMINI_ERROR_TEXT = {
+  KEY_MISSING: 'API key belum diisi',
+  KEY_INVALID: 'API key salah atau ditolak Gemini',
+  QUOTA_EXCEEDED: 'Kuota Gemini habis. Coba lagi nanti.',
+  TIMEOUT: 'Gemini tidak menjawab dalam 30 detik',
+} satisfies Partial<Record<ErrorCode, string>>
+
+/** Tombol menuju isian API key setelah key ditolak. */
+export const CHECK_KEY_TEXT = 'Periksa API key'
+
+/** Teks layar kamera scan nota (DESIGN L-10, bagian 6 dan 7). */
+export const SCAN_TEXT = {
+  title: ADD_TEXT.scan,
+  hint: 'Pastikan total terlihat jelas',
+  reading: 'Membaca nota...',
+  cancel: 'Batal',
+  permissionDenied: 'Izin kamera belum diberikan',
+  openSettings: 'Buka pengaturan HP',
+  failed: 'Gagal. Coba lagi.',
+  retry: 'Coba lagi',
+  back: 'Kembali',
+  // Label pembaca layar untuk tombol tanpa teks (DESIGN bagian 9).
+  capture: 'Potret',
+  // Hasil scan (DESIGN L-07 dan bagian 7).
+  check: 'Periksa dulu sebelum disimpan',
+  unreadTotal: 'Total tidak terbaca. Isi sendiri atau foto ulang.',
+  retake: 'Foto ulang',
+  manual: 'Catat manual',
+  fillKey: 'Isi di Pengaturan',
+  checkKey: CHECK_KEY_TEXT,
+  errors: {
+    ...GEMINI_ERROR_TEXT,
+    OFFLINE: 'Scan nota butuh internet',
+  } as Partial<Record<ErrorCode, string>>,
+} as const
+
+/** Teks foto nota (DESIGN L-07, L-08, bagian 6 dan 9). */
+export const PHOTO_TEXT = {
+  // Label pembaca layar untuk foto dan tombol tutup layar penuh.
+  label: 'Foto nota',
+  close: ADD_TEXT.close,
+  missing: 'Foto tidak ditemukan',
+} as const
+
 /** Sapaan kepala Beranda; hanya di sini teks menyapa dan beremoji (DESIGN D-1 dan L-04). */
 export const GREETING_TEXT = {
   morning: 'Selamat pagi',
@@ -32,6 +77,30 @@ export const PROFILE_TEXT = {
   group: 'Profil',
   nickname: 'Nama panggilan',
   saved: 'Nama disimpan',
+} as const
+
+/** Teks kelompok "Scan dan chatbot" di Pengaturan (DESIGN L-14 dan bagian 7). */
+export const API_KEY_TEXT = {
+  group: 'Scan dan chatbot',
+  label: 'API key Gemini',
+  saved: 'API key disimpan',
+  // Label pembaca layar tombol mata (DESIGN bagian 9).
+  show: 'Lihat API key',
+  hide: 'Sembunyikan API key',
+} as const
+
+/** Teks "Tes API key" (DESIGN L-14, bagian 6 dan 7). */
+export const API_KEY_TEST_TEXT = {
+  button: 'Tes API key',
+  testing: 'Mengetes...',
+  success: 'API key berhasil dan bisa digunakan',
+  retry: 'Coba lagi',
+  checkKey: CHECK_KEY_TEXT,
+  unknown: 'Gagal. Coba lagi.',
+  errors: {
+    ...GEMINI_ERROR_TEXT,
+    OFFLINE: 'Tes butuh internet',
+  } as Partial<Record<ErrorCode, string>>,
 } as const
 
 /** Teks ringkasan periode di Beranda (DESIGN L-04 dan bagian 9). */
@@ -75,6 +144,11 @@ export const FORM_TEXT = {
   discardTitle: 'Buang isian?',
   discard: 'Buang',
   keepEditing: 'Lanjut isi',
+  duplicateTitle: 'Mungkin sudah tercatat',
+  duplicateMessage: (type: string, amount: string) =>
+    `Sudah ada ${type} ${amount} pada tanggal ini.`,
+  saveAnyway: 'Tetap simpan',
+  cancelSave: 'Batal',
 } as const
 
 /** Teks daftar transaksi (DESIGN L-05 dan bagian 6). */
@@ -137,6 +211,8 @@ export const FIELD_ERROR_TEXT: Partial<Record<ErrorCode, string>> = {
   CATEGORY_NAME_REQUIRED: 'Nama kategori wajib diisi',
   CATEGORY_NAME_TAKEN: 'Nama ini sudah dipakai',
   NICKNAME_REQUIRED: 'Nama panggilan wajib diisi',
+  KEY_MISSING: GEMINI_ERROR_TEXT.KEY_MISSING,
+  KEY_INVALID: GEMINI_ERROR_TEXT.KEY_INVALID,
 }
 
 /** Kata dan singkatan untuk menulis tanggal (DESIGN bagian 2.5). */

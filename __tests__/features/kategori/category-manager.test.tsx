@@ -28,6 +28,7 @@ jest.mock('expo-sqlite', () => ({
 jest.mock('expo-router', () => ({
   router: { canGoBack: () => true, back: jest.fn(), replace: jest.fn(), navigate: jest.fn() },
   useLocalSearchParams: jest.fn(),
+  useFocusEffect: jest.fn(),
 }))
 
 const METRICS = {
